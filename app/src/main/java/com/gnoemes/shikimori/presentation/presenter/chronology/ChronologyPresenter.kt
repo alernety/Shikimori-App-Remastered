@@ -47,14 +47,19 @@ class ChronologyPresenter @Inject constructor(
     override fun initData() {
         chronologyType = settings.chronologyType
 
-        loadData()
-        loadUser()
+        userInteractor.getMyUserId()
+                .subscribe(
+                        { id ->
+                            userId = id
+                            loadData()
+                        },
+                        { error ->
+                            processUserErrors(error)
+                            loadData()
+                        }
+                )
+                .addToDisposables()
     }
-
-    private fun loadUser() =
-            userInteractor.getMyUserId()
-                    .subscribe({ userId = it }, this::processUserErrors)
-                    .addToDisposables()
 
     private fun loadData() {
         (when (data.type) {
