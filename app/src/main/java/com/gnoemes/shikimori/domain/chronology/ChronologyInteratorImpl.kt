@@ -19,6 +19,8 @@ import io.reactivex.Single
 import io.reactivex.functions.BiFunction
 import javax.inject.Inject
 
+private const val GRAPHQL_PAGE_SIZE = 50
+
 class ChronologyInteratorImpl @Inject constructor(
         private val animeRepository: AnimeRepository,
         private val mangaRepository: MangaRepository,
@@ -59,8 +61,22 @@ class ChronologyInteratorImpl @Inject constructor(
 
     private fun getRates(type: Type): Single<List<UserRate>> =
             if (userRepository.getUserStatus() == UserStatus.AUTHORIZED) userRepository.getMyUserId()
-                    .flatMap { id -> rateRepository.getUserRates(id, target = type) }
+                    .flatMap { id -> getAllUserRates(id, type) }
             else Single.just(emptyList())
+
+    private fun getAllUserRates(
+            id: Long,
+            type: Type,
+            page: Int = 1,
+            limit: Int = GRAPHQL_PAGE_SIZE,
+            acc: List<UserRate> = emptyList()
+    ): Single<List<UserRate>> =
+            rateRepository.getUserRates(id, target = type, page = page, limit = limit)
+                    .flatMap { pageRates ->
+                        val merged = acc + pageRates
+                        if (pageRates.size < limit) Single.just(merged)
+                        else getAllUserRates(id, type, page + 1, limit, merged)
+                    }
 
     //TODO refactor
     private val converter = { id: Long, franchise: Franchise, type: ChronologyType ->
