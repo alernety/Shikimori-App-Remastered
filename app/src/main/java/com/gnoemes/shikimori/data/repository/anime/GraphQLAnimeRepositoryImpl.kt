@@ -271,7 +271,7 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
                 id = id.toLongOrNull() ?: 0L,
                 name = name,
                 imageUrl = imageUrl?.appendHostIfNeed(),
-                url = playerUrl,
+                url = playerUrl.appendHostIfNeed(),
                 type = kind.toAnimeVideoType(),
                 hosting = null
         )

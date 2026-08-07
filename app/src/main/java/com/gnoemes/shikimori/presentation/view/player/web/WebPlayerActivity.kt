@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.view.player.web
 
+import com.gnoemes.shikimori.BuildConfig
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -27,6 +28,8 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseThemedActivity
 import com.gnoemes.shikimori.utils.Utils
+import com.gnoemes.shikimori.utils.appendHostIfNeed
+import com.gnoemes.shikimori.utils.toHttps
 import com.gnoemes.shikimori.utils.widgets.VideoWebChromeClient
 import dagger.android.AndroidInjection
 import com.gnoemes.shikimori.databinding.ActivityWebPlayerBinding
@@ -138,6 +141,9 @@ class WebPlayerActivity : BaseThemedActivity() {
 
     companion object {
         private val ANIME_365_REGEX = "smotret-anime\\.com".toRegex()
+        private val YOUTUBE_REGEX = "(youtube\\.com|youtu\\.be)".toRegex()
+        private val VIDEO_ID_REGEX = "(?:https?://)?(?:www\\.)?(?:youtube\\.com/(?:embed/|watch\\?v=|v/|shorts/|live/)|youtu\\.be/)([A-Za-z0-9_-]{11})".toRegex()
+        private val MODERN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -175,20 +181,39 @@ class WebPlayerActivity : BaseThemedActivity() {
                 userAgentString = "Mozilla/5.0 (Linux; Android 4.4; Nexus 5 Build/_BuildID_) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/30.0.0.0 Mobile Safari/537.36"
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                mediaPlaybackRequiresUserGesture = false
             }
         }
 
         if (intent != null) {
-            val url = intent.getStringExtra(AppExtras.ARGUMENT_URL)
+            val url = intent.getStringExtra(AppExtras.ARGUMENT_URL)?.appendHostIfNeed()?.toHttps()
             if (!url.isNullOrBlank()) {
                 val prefs = getSharedPreferences("user_preferences", Context.MODE_PRIVATE)
                 val token = prefs.getString(SettingsExtras.ANIME_365_TOKEN, null)
 
                 val useIFrame = Utils.checkNeedIFrame(url)
+                val isYouTube = url.contains(YOUTUBE_REGEX)
+
+                if (isYouTube) webView.settings.userAgentString = MODERN_USER_AGENT
 
                 if (url.contains(ANIME_365_REGEX) && !token.isNullOrBlank()) webView.loadUrl("$url?access_token=$token")
+                else if (isYouTube) {
+                    val id = VIDEO_ID_REGEX.find(url)?.groupValues?.get(1)
+                    if (id != null) {
+                        val embedUrl = "https://www.youtube-nocookie.com/embed/$id?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+                        val headers = mapOf(
+                                "Referer" to "https://${BuildConfig.APPLICATION_ID}",
+                                "Referrer-Policy" to "strict-origin-when-cross-origin"
+                        )
+                        webView.loadUrl(embedUrl, headers)
+                    } else {
+                        showError()
+                        finish()
+                    }
+                }
                 else if (useIFrame) {
-                    val iframe = "<html><body style='margin:0;padding:0;'><iframe src='$url' width='100%' height='100%'  frameborder='0' allowfullscreen></iframe></body></html>"
+                    val safeUrl = url.replace("'", "\\'")
+                    val iframe = "<html><body style='margin:0;padding:0;'><iframe src='$safeUrl' width='100%' height='100%'  frameborder='0' allowfullscreen></iframe></body></html>"
                     webView.loadData(iframe, "text/html", "utf-8")
                 } else webView.loadUrl(url)
 
@@ -336,6 +361,7 @@ class WebPlayerActivity : BaseThemedActivity() {
                 } else false
             } else false
         }
+
     }
 
     private val windowCallback = object : WindowCallback {

@@ -34,6 +34,10 @@ fun String.appendHostIfNeed(host: String = BuildConfig.ShikimoriBaseUrl): String
     }
 }
 
+fun String.toHttps(): String {
+    return if (startsWith("http://")) "https://" + substring(7) else this
+}
+
 fun String.firstUpperCase(): String? {
     return if (isEmpty()) null else this.substring(0, 1).uppercase() + this.substring(1)
 }
