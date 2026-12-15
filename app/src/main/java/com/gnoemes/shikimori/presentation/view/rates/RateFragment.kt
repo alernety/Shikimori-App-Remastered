@@ -193,7 +193,6 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        // View may be destroyed if fragment is in background (e.g., AuthActivity launched on top)
         val b = _binding ?: return
         outState.putBoolean(DRAWER_KEY, b.drawer?.isDrawerOpen(GravityCompat.START) ?: false)
     }
@@ -304,20 +303,13 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
         getPresenter().onSortChanged(sort)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): RatePresenter = ratePresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_rate
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(data: List<Any>) {
-        //fix auto scroll on sort
         closeDrawer()
         val b = _binding ?: return
         val parcelable = b.includedLayoutDefaultList.recyclerView.layoutManager?.onSaveInstanceState()
@@ -400,7 +392,6 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
     override fun onHideLoading() { _binding?.includedLayoutDefaultList?.refreshLayout?.hideRefresh() }
 
     override fun showEmptySearchView(it: List<Any>) {
-        //TODO create common placeholder
         val item = SeriesPlaceholderItem(R.string.rate_search_empty_title, R.string.rate_search_empty_message)
         val items = it.toMutableList()
         items.add(item)

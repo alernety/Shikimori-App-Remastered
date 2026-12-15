@@ -107,11 +107,9 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
 
     private lateinit var binding: ActivityEmbeddedPlayerBinding
 
-    // Views from merge layouts (not accessible via ViewBinding directly)
     private val forwardView: TextView by lazy { findViewById(R.id.forwardView) }
     private val rewindView: TextView by lazy { findViewById(R.id.rewindView) }
 
-    // Views from controller layout (children of PlayerView)
     private val exoProgress: DefaultTimeBar by lazy { binding.playerView.findViewById(R.id.exo_progress) }
     private val dragProgress: TextView by lazy { binding.playerView.findViewById(R.id.dragProgress) }
     private val prev: ImageButton by lazy { binding.playerView.findViewById(R.id.prev) }
@@ -405,9 +403,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         binding.paramChangesView.visible()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getLayoutActivity(): Int = R.layout.activity_embedded_player
 
@@ -418,9 +413,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
     override val presenter: EmbeddedPlayerPresenter
         get() = playerPresenter
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun setTitle(title: String) {
         binding.includedToolbar.toolbar.title = title
@@ -494,9 +486,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         else controller.updateTrack(source)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Player controller
-    ///////////////////////////////////////////////////////////////////////////
 
     private inner class PlayerController(
             private val settingsSource: PlayerSettingsSource

@@ -38,18 +38,6 @@ import org.joda.time.DateTime
 import org.joda.time.format.ISODateTimeFormat
 import javax.inject.Inject
 
-/**
- * [RatesRepository] implementation that uses Apollo GraphQL for read operations
- * where possible, falling back to the Retrofit REST API when GraphQL queries are
- * not available or cannot satisfy the request parameters.
- *
- * Read endpoints migrated to GraphQL:
- * - [getUserRates] uses [UserRatesQuery] when no [targetId] and a single status
- * - [getAnimeRates] / [getMangaRates] use [UserRatesQuery] with partial Anime/Manga domain
- * - [getRate] remains on REST (no GraphQL equivalent)
- *
- * Mutations (create/update/delete/sync/increment) stay on REST via [UserApi].
- */
 class GraphQLRatesRepositoryImpl @Inject constructor(
     private val apolloClient: ApolloClient,
     private val api: UserApi,
@@ -61,13 +49,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
     private val graphQLFallbackNotifier: GraphQLFallbackNotifier
 ) : RatesRepository {
 
-    // ──────────────────────────────────────────────
-    //  Read: getAnimeRates / getMangaRates
-    //  GraphQL primary path, REST fallback
-    //  Note: GraphQL uses proper page-based pagination (not offset).
-    //  The Shikimori v1 REST API's `page` parameter acts as an offset (skip N items),
-    //  so the REST fallback recalculates the offset from page number.
-    // ──────────────────────────────────────────────
 
     override fun getAnimeRates(id: Long, page: Int, limit: Int, rateStatus: RateStatus, order: UserRateOrderInputType?): Single<List<Rate>> {
         val query = UserRatesQuery(
@@ -83,7 +64,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
         return apolloClient.rxQuery(query)
             .map { response -> response.userRates.map { it.toDomainRate() } }
             .onErrorResumeNext { error ->
-                // Graceful fallback to REST if GraphQL fails
                 FirebaseCrashlytics.getInstance().recordException(error)
                 graphQLFallbackNotifier.notify(error)
                 val offset = (page - 1) * limit
@@ -107,7 +87,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
         return apolloClient.rxQuery(query)
             .map { response -> response.userRates.map { it.toDomainRate() } }
             .onErrorResumeNext { error ->
-                // Graceful fallback to REST if GraphQL fails
                 FirebaseCrashlytics.getInstance().recordException(error)
                 graphQLFallbackNotifier.notify(error)
                 val offset = (page - 1) * limit
@@ -117,10 +96,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
             }
     }
 
-    // ──────────────────────────────────────────────
-    //  Read: getUserRates
-    //  GraphQL primary path, REST fallback
-    // ──────────────────────────────────────────────
 
     override fun getUserRates(
         id: Long,
@@ -131,12 +106,10 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
         limit: Int,
         order: UserRateOrderInputType?
     ): Single<List<UserRate>> {
-        // GraphQL UserRatesQuery doesn't support targetId filtering
         if (targetId != null) {
             return fallbackGetUserRates(id, targetId, target, statuses, page, limit, order)
         }
 
-        // GraphQL UserRatesQuery only accepts a single status value
         if (statuses != null && statuses.contains(",")) {
             return fallbackGetUserRates(id, null, target, statuses, page, limit, order)
         }
@@ -144,18 +117,12 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
         return getUserRatesGraphQL(id, target, statuses, page, limit, order)
     }
 
-    // ──────────────────────────────────────────────
-    //  Read: getRate (no GraphQL equivalent)
-    // ──────────────────────────────────────────────
 
     override fun getRate(id: Long): Single<UserRate> =
         api.getRate(id)
             .map { converter.convertUserRateResponse(null, it) }
             .flatMap { syncRate(it).toSingleDefault(it) }
 
-    // ──────────────────────────────────────────────
-    //  Mutations — all REST
-    // ──────────────────────────────────────────────
 
     override fun syncRate(id: Long): Completable =
         getRate(id)
@@ -201,9 +168,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
             else -> Single.error(IllegalStateException())
         }
 
-    // ──────────────────────────────────────────────
-    //  Private: GraphQL implementation
-    // ──────────────────────────────────────────────
 
     private fun getUserRatesGraphQL(
         userId: Long,
@@ -237,16 +201,12 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
                 response.userRates.map { gqlRate -> gqlRate.toDomainUserRate(userId) }
             }
             .onErrorResumeNext { error ->
-                // Graceful fallback: if GraphQL fails, try REST
                 FirebaseCrashlytics.getInstance().recordException(error)
                 graphQLFallbackNotifier.notify(error)
                 fallbackGetUserRates(userId, null, target, statuses, page, limit, order)
             }
     }
 
-    // ──────────────────────────────────────────────
-    //  Private: REST fallback
-    // ──────────────────────────────────────────────
 
     private fun fallbackGetUserRates(
         id: Long,
@@ -260,9 +220,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
         api.getUserRates(id, targetId, target?.name?.lowercase()?.firstUpperCase(), statuses, page, limit)
             .map { list -> list.mapNotNull { converter.convertUserRateResponse(targetId, it) } }
 
-    // ──────────────────────────────────────────────
-    //  Private: REST mutation helpers
-    // ──────────────────────────────────────────────
 
     private fun createAnimeRate(id: Long, rate: UserRate, userId: Long): Single<UserRate> =
         episodeDbSource.getWatchedEpisodesCount(id)
@@ -337,9 +294,6 @@ class GraphQLRatesRepositoryImpl @Inject constructor(
             .andThen(increment(rate.id!!))
 }
 
-// ──────────────────────────────────────────────────
-//  Mapping helpers: GraphQL generated types → domain
-// ──────────────────────────────────────────────────
 
 private fun Type.toGraphQLTargetType(): UserRateTargetTypeEnum = when (this) {
     Type.ANIME -> UserRateTargetTypeEnum.Anime
@@ -388,16 +342,12 @@ private fun UserRatesQuery.UserRate.toDomainUserRate(userId: Long): UserRate {
         volumes = volumes,
         chapters = chapters,
         text = text,
-        textHtml = null, // GraphQL response does not include textHtml
+        textHtml = null,
         dateCreated = createdAt.parseGraphQLDateTime(),
         dateUpdated = updatedAt.parseGraphQLDateTime()
     )
 }
 
-/**
- * Parse a GraphQL DateTime (ISO 8601 string, or [Any]) to Joda [DateTime].
- * Returns null for unparseable or null values.
- */
 private fun Any?.parseGraphQLDateTime(): DateTime? {
     if (this == null) return null
     return when (this) {
@@ -410,9 +360,6 @@ private fun Any?.parseGraphQLDateTime(): DateTime? {
     }
 }
 
-// ──────────────────────────────────────────────────
-//  GraphQL UserRatesQuery → domain Rate mapping
-// ──────────────────────────────────────────────────
 
 private fun UserRatesQuery.UserRate.toDomainRate(): Rate {
     return Rate(
@@ -486,9 +433,6 @@ private fun UserRatesQuery.Poster1?.toDomainImage(): Image {
     )
 }
 
-// ──────────────────────────────────────────────────
-//  GraphQL enum → domain enum extensions
-// ──────────────────────────────────────────────────
 
 private fun AnimeKindEnum?.toAnimeType(): AnimeType = when (this) {
     AnimeKindEnum.tv -> AnimeType.TV
@@ -531,9 +475,6 @@ private fun MangaStatusEnum?.toDomainStatus(): Status = when (this) {
     else -> Status.NONE
 }
 
-// ──────────────────────────────────────────────────
-//  GraphQL IncompleteDate → Joda DateTime
-// ──────────────────────────────────────────────────
 
 private fun UserRatesQuery.AiredOn?.toDomainDate(): DateTime? {
     if (this == null) return null

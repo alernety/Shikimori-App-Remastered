@@ -106,9 +106,6 @@ class RatePresenter @Inject constructor(
         loadUserOrCategories()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Rate categories logic
-    ///////////////////////////////////////////////////////////////////////////
 
     private fun loadUserOrCategories() {
         if (isUserExist) loadRateCategories()
@@ -191,9 +188,6 @@ class RatePresenter @Inject constructor(
                 .addToDisposables()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Rate list logic
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun loadData() {
         viewState.showLoadAllRatesProgress(true)
@@ -216,7 +210,6 @@ class RatePresenter @Inject constructor(
 
         val totalPages = (totalCount + 49) / 50
         if (totalPages <= 1) {
-            // Single page — load normally via paginator
             super.loadData()
             return
         }
@@ -387,7 +380,6 @@ class RatePresenter @Inject constructor(
             text = rate?.text
     )
 
-    //TODO add manga
     private fun onWatchOnline(rateId: Long) {
         val rateItem = items.find { it is Rate && it.id == rateId } as? Rate
         rateItem?.let { rate ->
@@ -412,7 +404,6 @@ class RatePresenter @Inject constructor(
         }
     }
 
-    //TODO add manga
     private fun checkRateWatchProgress(anime: Boolean, rate: Rate, progress: Int) {
         val animeId = rate.anime?.id ?: return
         seriesInteractor.getTranslationSettings(animeId)
@@ -422,7 +413,6 @@ class RatePresenter @Inject constructor(
                 .addToDisposables()
     }
 
-    //TODO manga
     private fun watchOnlineOrOpenList(rate: Rate, settings: TranslationSetting, progress: Int) {
         val anime = rate.anime ?: return
         val name =
@@ -506,7 +496,6 @@ class RatePresenter @Inject constructor(
         }
     }
 
-    //TODO optimization?
     private fun MutableList<Any>.addSortItem(): MutableList<Any> {
         val sorts = if (isAnime) sortResourceProvider.getAnimeRateSorts() else sortResourceProvider.getMangaRateSorts()
         add(0, RateSortViewModel(rateStatus ?: RateStatus.WATCHING, sort, sorts, isDescendingSort, isAnime))
