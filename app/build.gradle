@@ -206,7 +206,12 @@ dependencies {
     testImplementation "androidx.room:room-testing:" + versions.room
     testImplementation "com.squareup.okhttp3:mockwebserver:" + versions.okHttp
     androidTestImplementation "androidx.room:room-testing:" + versions.room
-    androidTestImplementation "io.mockk:mockk-android:" + versions.mockk
+    androidTestImplementation("io.mockk:mockk-android:" + versions.mockk) {
+        // mockk drags the junit-jupiter aggregate transitively; its META-INF
+        // license files collide in mergeDebugAndroidTestJavaResource. Not used by instrumented tests.
+        exclude group: 'org.junit.jupiter'
+        exclude group: 'org.junit.platform'
+    }
     androidTestImplementation "androidx.test.ext:junit:" + versions.androidXTestJunit
     androidTestImplementation "androidx.test.espresso:espresso-core:" + versions.espressoCore
 
