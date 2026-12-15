@@ -1,0 +1,2 @@
+# Git hooks must keep LF endings (autocrlf=true would checkout CRLF and break sh).
+/.githooks/** text eol=lf
