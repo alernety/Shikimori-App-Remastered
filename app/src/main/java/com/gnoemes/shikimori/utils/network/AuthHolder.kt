@@ -35,7 +35,7 @@ class AuthHolder @Inject constructor(
     fun refresh() {
         disposables.add(
                 updateToken()
-                        .subscribe({
+                        .subscribe({ }, { error ->
                             if (error is HttpException) {
                                 userRepository.clearUser()
                                 tokenRepository.saveToken(null).blockingGet()
