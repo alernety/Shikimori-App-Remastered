@@ -12,6 +12,9 @@ import com.gnoemes.shikimori.data.graphql.type.AnimeStatusEnum
 import com.gnoemes.shikimori.data.graphql.type.MangaKindEnum
 import com.gnoemes.shikimori.data.graphql.type.MangaStatusEnum
 import com.gnoemes.shikimori.data.graphql.type.OrderEnum
+import com.gnoemes.shikimori.data.repository.common.toAnimeType
+import com.gnoemes.shikimori.data.repository.common.toDomainMangaType
+import com.gnoemes.shikimori.data.repository.common.toDomainStatus
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeType
 import com.gnoemes.shikimori.entity.common.domain.Image
@@ -146,28 +149,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun AnimeKindEnum?.toAnimeType(): AnimeType = when (this) {
-        AnimeKindEnum.tv -> AnimeType.TV
-        AnimeKindEnum.movie -> AnimeType.MOVIE
-        AnimeKindEnum.ova -> AnimeType.OVA
-        AnimeKindEnum.ona -> AnimeType.ONA
-        AnimeKindEnum.special -> AnimeType.SPECIAL
-        AnimeKindEnum.music -> AnimeType.MUSIC
-        AnimeKindEnum.tv_13 -> AnimeType.TV_13
-        AnimeKindEnum.tv_24 -> AnimeType.TV_24
-        AnimeKindEnum.tv_48 -> AnimeType.TV_48
-        null -> AnimeType.NONE
-        else -> AnimeType.NONE
-    }
-
-    private fun AnimeStatusEnum?.toDomainStatus(): Status = when (this) {
-        AnimeStatusEnum.anons -> Status.ANONS
-        AnimeStatusEnum.ongoing -> Status.ONGOING
-        AnimeStatusEnum.released -> Status.RELEASED
-        null -> Status.NONE
-        else -> Status.NONE
-    }
-
     private fun AnimeListQuery.AiredOn?.toDomainDate(): DateTime? {
         if (this == null) return null
         val y = year ?: return null
@@ -209,23 +190,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
             x96 = main2xUrl.appendHostIfNeed(),
             x48 = preview2xUrl.appendHostIfNeed()
         )
-    }
-
-    private fun MangaKindEnum?.toDomainMangaType(): MangaType = when (this) {
-        MangaKindEnum.manga -> MangaType.MANGA
-        MangaKindEnum.manhwa -> MangaType.MANHWA
-        MangaKindEnum.manhua -> MangaType.MANHUA
-        MangaKindEnum.novel -> MangaType.NOVEL
-        MangaKindEnum.one_shot -> MangaType.ONE_SHOT
-        MangaKindEnum.doujin -> MangaType.DOUJIN
-        else -> MangaType.UNKNOWN
-    }
-
-    private fun MangaStatusEnum?.toDomainStatus(): Status = when (this) {
-        MangaStatusEnum.anons -> Status.ANONS
-        MangaStatusEnum.ongoing -> Status.ONGOING
-        MangaStatusEnum.released -> Status.RELEASED
-        else -> Status.NONE
     }
 
     private fun MangaListQuery.AiredOn?.toDomainDate(): DateTime? {

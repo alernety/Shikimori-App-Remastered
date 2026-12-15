@@ -12,6 +12,8 @@ import com.gnoemes.shikimori.data.local.db.MangaRateSyncDbSource
 import com.gnoemes.shikimori.data.network.RanobeApi
 import com.gnoemes.shikimori.data.repository.common.FranchiseResponseConverter
 import com.gnoemes.shikimori.data.repository.common.MangaResponseConverter
+import com.gnoemes.shikimori.data.repository.common.toDomainMangaType
+import com.gnoemes.shikimori.data.repository.common.toDomainStatus
 import com.gnoemes.shikimori.entity.common.domain.Franchise
 import com.gnoemes.shikimori.entity.common.domain.Genre
 import com.gnoemes.shikimori.entity.common.domain.Image
@@ -208,23 +210,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
             val d = day ?: 1
             try { DateTime(y, m, d, 0, 0) } catch (_: Exception) { null }
         }
-    }
-
-    private fun MangaKindEnum?.toDomainMangaType(): MangaType = when (this) {
-        MangaKindEnum.manga -> MangaType.MANGA
-        MangaKindEnum.manhwa -> MangaType.MANHWA
-        MangaKindEnum.manhua -> MangaType.MANHUA
-        MangaKindEnum.novel -> MangaType.NOVEL
-        MangaKindEnum.one_shot -> MangaType.ONE_SHOT
-        MangaKindEnum.doujin -> MangaType.DOUJIN
-        else -> MangaType.UNKNOWN
-    }
-
-    private fun MangaStatusEnum?.toDomainStatus(): Status = when (this) {
-        MangaStatusEnum.anons -> Status.ANONS
-        MangaStatusEnum.ongoing -> Status.ONGOING
-        MangaStatusEnum.released -> Status.RELEASED
-        else -> Status.NONE
     }
 
     private fun MangaByIdQuery.Genre.toDomainGenre(): Genre {
