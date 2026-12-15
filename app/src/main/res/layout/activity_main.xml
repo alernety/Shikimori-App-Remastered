@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:orientation="vertical"
     tools:context="com.gnoemes.shikimori.presentation.view.main.MainActivity">
 
@@ -12,8 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginBottom="56dp"
-        android:layout_weight="1"
-        android:fitsSystemWindows="true" />
+        android:layout_weight="1" />
 
     <include
         android:id="@+id/included_layout_bottom_bar"
@@ -22,12 +20,5 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:layout_weight="0" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="55dp"
-        android:background="?attr/colorDivider" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
