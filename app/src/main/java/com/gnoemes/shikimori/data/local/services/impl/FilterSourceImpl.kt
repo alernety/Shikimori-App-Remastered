@@ -136,7 +136,7 @@ class FilterSourceImpl @Inject constructor(
         genreGraphQLSource.getAnimeGenres()
                 .map { genreConverter.apply(it) }
                 .subscribeOn(Schedulers.io())
-                .subscribe({ genres -> genreCache = genres }, {
+                .subscribe({ genres -> genreCache = genres }, { })
     }
 
     private fun convert(action: String, value: String?, text: String?) = FilterItem(action, value, text)
