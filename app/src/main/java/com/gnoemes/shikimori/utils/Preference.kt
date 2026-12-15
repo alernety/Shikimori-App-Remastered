@@ -20,12 +20,20 @@ fun SharedPreferences.putBoolean(key: String, value: Boolean) {
     apply(getEditor().putBoolean(key, value))
 }
 
+fun SharedPreferences.putBooleanSync(key: String, value: Boolean) {
+    getEditor().putBoolean(key, value).commit()
+}
+
 fun SharedPreferences.putFloat(key: String, value: Float) {
     apply(getEditor().putFloat(key, value))
 }
 
 fun SharedPreferences.putInt(key: String, value: Int) {
     apply(getEditor().putInt(key, value))
+}
+
+fun SharedPreferences.putIntSync(key: String, value: Int) {
+    getEditor().putInt(key, value).commit()
 }
 
 fun SharedPreferences.putLong(key: String, value: Long) {
