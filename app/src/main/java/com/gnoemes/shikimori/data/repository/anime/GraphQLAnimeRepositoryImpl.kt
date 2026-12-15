@@ -14,6 +14,8 @@ import com.gnoemes.shikimori.data.local.db.EpisodeDbSource
 import com.gnoemes.shikimori.data.network.AnimeApi
 import com.gnoemes.shikimori.data.repository.common.AnimeResponseConverter
 import com.gnoemes.shikimori.data.repository.common.FranchiseResponseConverter
+import com.gnoemes.shikimori.data.repository.common.toAnimeType
+import com.gnoemes.shikimori.data.repository.common.toDomainStatus
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeDetails
 import com.gnoemes.shikimori.entity.anime.domain.AnimeType
@@ -134,32 +136,6 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
                 x96 = main2xUrl.appendHostIfNeed(),
                 x48 = previewUrl.appendHostIfNeed()
         )
-    }
-
-    private fun AnimeKindEnum?.toAnimeType(): AnimeType {
-        return when (this) {
-            AnimeKindEnum.tv -> AnimeType.TV
-            AnimeKindEnum.movie -> AnimeType.MOVIE
-            AnimeKindEnum.ova -> AnimeType.OVA
-            AnimeKindEnum.ona -> AnimeType.ONA
-            AnimeKindEnum.special -> AnimeType.SPECIAL
-            AnimeKindEnum.music -> AnimeType.MUSIC
-            AnimeKindEnum.tv_13 -> AnimeType.TV_13
-            AnimeKindEnum.tv_24 -> AnimeType.TV_24
-            AnimeKindEnum.tv_48 -> AnimeType.TV_48
-            null -> AnimeType.NONE
-            else -> AnimeType.NONE
-        }
-    }
-
-    private fun AnimeStatusEnum?.toDomainStatus(): Status {
-        return when (this) {
-            AnimeStatusEnum.anons -> Status.ANONS
-            AnimeStatusEnum.ongoing -> Status.ONGOING
-            AnimeStatusEnum.released -> Status.RELEASED
-            null -> Status.NONE
-            else -> Status.NONE
-        }
     }
 
     private fun AnimeRatingEnum?.toAgeRating(): AgeRating? {
