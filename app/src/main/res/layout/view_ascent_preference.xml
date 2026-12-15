@@ -32,12 +32,21 @@
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/redView"
+                android:id="@+id/autoView"
                 style="@style/AscentChipStyle"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginLeft="16dp"
+                app:chipBackgroundColor="?attr/colorSecondaryContainer"
+                app:chipIcon="@drawable/ic_auto_palette"
+                app:chipIconTint="?attr/colorOnSecondaryContainer" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/redView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 app:chipBackgroundColor="@color/colorSecondary_red" />
 
             <com.google.android.material.chip.Chip

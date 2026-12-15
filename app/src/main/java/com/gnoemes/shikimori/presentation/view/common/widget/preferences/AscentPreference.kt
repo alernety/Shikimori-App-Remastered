@@ -14,14 +14,14 @@ class AscentPreference @JvmOverloads constructor(context: Context,
                                                  defStyleInt: Int = 0
 ) : Preference(context, attrs, defStyleInt) {
 
-    private var ascentStyle: Int = R.style.AscentStyle_Orange
+    private var ascentStyle: Int = R.style.AscentStyle_Auto
 
     init {
         layoutResource = R.layout.view_ascent_preference
     }
 
     override fun onGetDefaultValue(a: TypedArray, index: Int): Any {
-        return a.getInt(index, R.style.AscentStyle_Orange)
+        return a.getInt(index, R.style.AscentStyle_Auto)
     }
 
     override fun onSetInitialValue(defaultValue: Any?) {
@@ -53,6 +53,7 @@ class AscentPreference @JvmOverloads constructor(context: Context,
     fun getAscentStyle(): Int = ascentStyle
 
     private fun getIdFromStyle(@StyleRes style: Int): Int = when (style) {
+        R.style.AscentStyle_Auto -> R.id.autoView
         R.style.AscentStyle_Red -> R.id.redView
         R.style.AscentStyle_Orange -> R.id.orangeView
         R.style.AscentStyle_Yellow -> R.id.yellowView
@@ -64,6 +65,7 @@ class AscentPreference @JvmOverloads constructor(context: Context,
     }
 
     private fun getStyleFromId(id: Int): Int = when (id) {
+        R.id.autoView -> R.style.AscentStyle_Auto
         R.id.redView -> R.style.AscentStyle_Red
         R.id.orangeView -> R.style.AscentStyle_Orange
         R.id.yellowView -> R.style.AscentStyle_Yellow

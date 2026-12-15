@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Platform.Theme.Shikimori" parent="Theme.MaterialComponents.DayNight.NoActionBar"/>
+    <style name="Platform.Theme.Shikimori" parent="Theme.Material3.DayNight.NoActionBar"/>
 
     <style name="ShikimoriAppTheme.Base" parent="Platform.Theme.Shikimori">
         <item name="textAppearanceHeadline6">@style/ToolbarTextAppearance</item>
@@ -44,32 +44,62 @@
     </style>
 
     <style name="ShikimoriAppTheme.Default" parent="ShikimoriAppTheme.Base">
-        <item name="colorPrimary">@color/default_colorPrimary</item>
-        <item name="colorPrimaryVariant">@color/default_colorPrimaryVariant</item>
-        <item name="colorSecondary">@color/default_colorSecondary</item>
-        <item name="colorSurface">@color/default_colorSurface</item>
-        <item name="android:colorBackground">@color/default_colorBackground</item>
-        <item name="colorSecondaryTransparent">@color/default_colorSecondaryTransparent</item>
+        <item name="colorPrimary">@color/seed_light_primary</item>
+        <item name="colorPrimaryVariant">@color/seed_light_primary</item>
+        <item name="colorOnPrimary">@color/seed_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/seed_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/seed_light_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/seed_light_inverse_primary</item>
 
-        <item name="colorOnPrimary">@color/default_colorOnPrimary</item>
-        <item name="colorOnPrimarySecondary">@color/default_colorOnPrimarySecondary</item>
-        <item name="colorOnSecondary">@color/default_colorOnSecondary</item>
-        <item name="colorOnSurface">@color/default_colorOnSurface</item>
-        <item name="colorOnBackground">@color/default_colorOnBackground</item>
-        <item name="colorDivider">@color/default_colorDivider</item>
+        <item name="colorSecondary">@color/seed_light_secondary</item>
+        <item name="colorOnSecondary">@color/seed_light_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/seed_light_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/seed_light_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/seed_light_tertiary</item>
+        <item name="colorOnTertiary">@color/seed_light_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/seed_light_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/seed_light_on_tertiary_container</item>
+
+        <item name="colorError">@color/seed_light_error</item>
+        <item name="colorOnError">@color/seed_light_on_error</item>
+        <item name="colorErrorContainer">@color/seed_light_error_container</item>
+        <item name="colorOnErrorContainer">@color/seed_light_on_error_container</item>
+
+        <item name="android:colorBackground">@color/seed_light_background</item>
+        <item name="colorOnBackground">@color/seed_light_on_surface</item>
+        <item name="colorSurface">@color/seed_light_surface</item>
+        <item name="colorOnSurface">@color/seed_light_on_surface</item>
+        <item name="colorSurfaceVariant">@color/seed_light_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/seed_light_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/seed_light_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/seed_light_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/seed_light_surface_dim</item>
+        <item name="colorSurfaceBright">@color/seed_light_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/seed_light_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/seed_light_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/seed_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/seed_light_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/seed_light_surface_container_highest</item>
+        <item name="colorOutline">@color/seed_light_outline</item>
+        <item name="colorOutlineVariant">@color/seed_light_outline_variant</item>
+
+        <item name="colorSecondaryTransparent">@color/default_colorSecondaryTransparent</item>
+        <item name="colorOnPrimarySecondary">@color/seed_light_on_surface_variant</item>
+        <item name="colorDivider">@color/seed_light_outline_variant</item>
         <item name="colorTransparentBackground">@color/default_colorTransparentBackground</item>
         <item name="colorOnTransparentBackground">@color/default_colorOnTransparentBackground</item>
-        <item name="colorDialogSurface">@color/default_colorDialogSurface</item>
+        <item name="colorDialogSurface">@color/seed_light_surface_container_high</item>
         <item name="colorRateMenuBackground">@color/default_colorRateMenuBackground</item>
         <item name="colorRateDialog">@color/default_colorRateDialog</item>
         <item name="colorSnackbarSurface">@color/default_colorSnackBar</item>
 
-        <item name="android:textColor">@color/default_colorOnSurface</item>
-        <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
-        <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
-        <item name="android:windowBackground">@color/default_colorBackground</item>
+        <item name="android:textColor">@color/seed_light_on_surface</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="android:windowBackground">@color/seed_light_background</item>
 
-        <item name="colorPrimaryDark">@color/default_colorPrimaryVariant</item>
+        <item name="colorPrimaryDark">@color/seed_light_primary</item>
         <item name="colorControlHighlight">@color/default_colorRipple</item>
 
         <item name="dialogCustomBackground">@drawable/dialog_surface</item>
@@ -90,32 +120,62 @@
     </style>
 
     <style name="ShikimoriAppTheme.Dark" parent="ShikimoriAppTheme.Base">
-        <item name="colorPrimary">@color/dark_colorPrimary</item>
-        <item name="colorPrimaryVariant">@color/dark_colorPrimaryVariant</item>
-        <item name="colorSecondary">@color/dark_colorSecondary</item>
-        <item name="colorSurface">@color/dark_colorSurface</item>
-        <item name="android:colorBackground">@color/dark_colorBackground</item>
-        <item name="colorSecondaryTransparent">@color/dark_colorSecondaryTransparent</item>
+        <item name="colorPrimary">@color/seed_dark_primary</item>
+        <item name="colorPrimaryVariant">@color/seed_dark_primary</item>
+        <item name="colorOnPrimary">@color/seed_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/seed_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/seed_dark_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/seed_dark_inverse_primary</item>
 
-        <item name="colorOnPrimary">@color/dark_colorOnPrimary</item>
-        <item name="colorOnPrimarySecondary">@color/dark_colorOnPrimarySecondary</item>
-        <item name="colorOnSecondary">@color/dark_colorOnSecondary</item>
-        <item name="colorOnSurface">@color/dark_colorOnSurface</item>
-        <item name="colorOnBackground">@color/dark_colorOnBackground</item>
-        <item name="colorDivider">@color/dark_colorDivider</item>
+        <item name="colorSecondary">@color/seed_dark_secondary</item>
+        <item name="colorOnSecondary">@color/seed_dark_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/seed_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/seed_dark_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/seed_dark_tertiary</item>
+        <item name="colorOnTertiary">@color/seed_dark_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/seed_dark_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/seed_dark_on_tertiary_container</item>
+
+        <item name="colorError">@color/seed_dark_error</item>
+        <item name="colorOnError">@color/seed_dark_on_error</item>
+        <item name="colorErrorContainer">@color/seed_dark_error_container</item>
+        <item name="colorOnErrorContainer">@color/seed_dark_on_error_container</item>
+
+        <item name="android:colorBackground">@color/seed_dark_background</item>
+        <item name="colorOnBackground">@color/seed_dark_on_surface</item>
+        <item name="colorSurface">@color/seed_dark_surface</item>
+        <item name="colorOnSurface">@color/seed_dark_on_surface</item>
+        <item name="colorSurfaceVariant">@color/seed_dark_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/seed_dark_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/seed_dark_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/seed_dark_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/seed_dark_surface_dim</item>
+        <item name="colorSurfaceBright">@color/seed_dark_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/seed_dark_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/seed_dark_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/seed_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/seed_dark_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/seed_dark_surface_container_highest</item>
+        <item name="colorOutline">@color/seed_dark_outline</item>
+        <item name="colorOutlineVariant">@color/seed_dark_outline_variant</item>
+
+        <item name="colorSecondaryTransparent">@color/dark_colorSecondaryTransparent</item>
+        <item name="colorOnPrimarySecondary">@color/seed_dark_on_surface_variant</item>
+        <item name="colorDivider">@color/seed_dark_outline_variant</item>
         <item name="colorTransparentBackground">@color/dark_colorTransparentBackground</item>
         <item name="colorOnTransparentBackground">@color/dark_colorOnTransparentBackground</item>
-        <item name="colorDialogSurface">@color/dark_colorDialogSurface</item>
+        <item name="colorDialogSurface">@color/seed_dark_surface_container_high</item>
         <item name="colorRateMenuBackground">@color/dark_colorRateMenuBackground</item>
         <item name="colorRateDialog">@color/dark_colorRateDialog</item>
         <item name="colorSnackbarSurface">@color/dark_colorSnackBar</item>
 
-        <item name="android:textColor">@color/dark_colorOnSurface</item>
-        <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
-        <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
-        <item name="android:windowBackground">@color/dark_colorBackground</item>
+        <item name="android:textColor">@color/seed_dark_on_surface</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="android:windowBackground">@color/seed_dark_background</item>
 
-        <item name="colorPrimaryDark">@color/dark_colorPrimaryVariant</item>
+        <item name="colorPrimaryDark">@color/seed_dark_primary</item>
         <item name="colorControlHighlight">@color/dark_colorRipple</item>
 
         <item name="dialogCustomBackground">@drawable/dialog_surface_dark</item>
@@ -136,19 +196,48 @@
     </style>
 
     <style name="ShikimoriAppTheme.Amoled" parent="ShikimoriAppTheme.Base">
-        <item name="colorPrimary">@color/amoled_colorPrimary</item>
-        <item name="colorPrimaryVariant">@color/amoled_colorPrimaryVariant</item>
-        <item name="colorSecondary">@color/amoled_colorSecondary</item>
-        <item name="colorSurface">@color/amoled_colorSurface</item>
-        <item name="android:colorBackground">@color/amoled_colorBackground</item>
-        <item name="colorSecondaryTransparent">@color/amoled_colorSecondaryTransparent</item>
+        <item name="colorPrimary">@color/seed_dark_primary</item>
+        <item name="colorPrimaryVariant">@color/seed_dark_primary</item>
+        <item name="colorOnPrimary">@color/seed_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/seed_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/seed_dark_on_primary_container</item>
 
-        <item name="colorOnPrimary">@color/amoled_colorOnPrimary</item>
-        <item name="colorOnPrimarySecondary">@color/amoled_colorOnPrimarySecondary</item>
-        <item name="colorOnSecondary">@color/amoled_colorOnSecondary</item>
-        <item name="colorOnSurface">@color/amoled_colorOnSurface</item>
+        <item name="colorSecondary">@color/seed_dark_secondary</item>
+        <item name="colorOnSecondary">@color/seed_dark_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/seed_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/seed_dark_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/seed_dark_tertiary</item>
+        <item name="colorOnTertiary">@color/seed_dark_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/seed_dark_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/seed_dark_on_tertiary_container</item>
+
+        <item name="colorError">@color/seed_dark_error</item>
+        <item name="colorOnError">@color/seed_dark_on_error</item>
+        <item name="colorErrorContainer">@color/seed_dark_error_container</item>
+        <item name="colorOnErrorContainer">@color/seed_dark_on_error_container</item>
+
+        <item name="android:colorBackground">@color/amoled_colorBackground</item>
         <item name="colorOnBackground">@color/amoled_colorOnBackground</item>
-        <item name="colorDivider">@color/amoled_colorDivider</item>
+        <item name="colorSurface">@color/amoled_colorSurface</item>
+        <item name="colorOnSurface">@color/amoled_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/seed_dark_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/seed_dark_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/seed_dark_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/seed_dark_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceBright">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceContainerLowest">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceContainerLow">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceContainer">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceContainerHigh">@color/amoled_colorSurface</item>
+        <item name="colorSurfaceContainerHighest">@color/amoled_colorSurface</item>
+        <item name="colorOutline">@color/seed_dark_outline</item>
+        <item name="colorOutlineVariant">@color/seed_dark_outline_variant</item>
+
+        <item name="colorSecondaryTransparent">@color/amoled_colorSecondaryTransparent</item>
+        <item name="colorOnPrimarySecondary">@color/seed_dark_on_surface_variant</item>
+        <item name="colorDivider">@color/seed_dark_outline_variant</item>
         <item name="colorTransparentBackground">@color/amoled_colorTransparentBackground</item>
         <item name="colorOnTransparentBackground">@color/amoled_colorOnTransparentBackground</item>
         <item name="colorDialogSurface">@color/amoled_colorDialogSurface</item>
@@ -157,11 +246,11 @@
         <item name="colorSnackbarSurface">@color/amoled_colorSnackBar</item>
 
         <item name="android:textColor">@color/amoled_colorOnSurface</item>
-        <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
-        <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
         <item name="android:windowBackground">@color/amoled_colorBackground</item>
 
-        <item name="colorPrimaryDark">@color/amoled_colorPrimaryVariant</item>
+        <item name="colorPrimaryDark">@color/seed_dark_primary</item>
         <item name="colorControlHighlight">@color/amoled_colorRipple</item>
 
         <item name="dialogCustomBackground">@drawable/dialog_surface_black</item>
@@ -185,37 +274,46 @@
 
     <style name="AscentStyle" />
 
+    <style name="AscentStyle.Auto" parent="AscentStyle" />
+
     <style name="AscentStyle.Red" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_red</item>
         <item name="colorSecondary">@color/colorSecondary_red</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_red_transparent</item>
     </style>
 
     <style name="AscentStyle.Orange" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_orange</item>
         <item name="colorSecondary">@color/colorSecondary_orange</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_orange_transparent</item>
     </style>
 
     <style name="AscentStyle.Yellow" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_yellow</item>
         <item name="colorSecondary">@color/colorSecondary_yellow</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_yellow_transparent</item>
     </style>
 
     <style name="AscentStyle.Green" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_green</item>
         <item name="colorSecondary">@color/colorSecondary_green</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_green_transparent</item>
     </style>
 
     <style name="AscentStyle.Cyan" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_cyan</item>
         <item name="colorSecondary">@color/colorSecondary_cyan</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_cyan_transparent</item>
     </style>
 
     <style name="AscentStyle.Blue" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_blue</item>
         <item name="colorSecondary">@color/colorSecondary_blue</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_blue_transparent</item>
     </style>
 
     <style name="AscentStyle.Purple" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_purple</item>
         <item name="colorSecondary">@color/colorSecondary_purple</item>
         <item name="colorSecondaryTransparent">@color/colorSecondary_purple_transparent</item>
     </style>

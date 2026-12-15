@@ -7,5 +7,6 @@ enum class AscentTheme(val index : Int) {
     GREEN(3),
     CYAN(4),
     BLUE(5),
-    PURPLE(6)
+    PURPLE(6),
+    AUTO(7)
 }

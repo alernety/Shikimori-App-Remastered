@@ -72,6 +72,7 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
     }
 
     private fun getAscentTheme(ascentStyle: Int): Int = when (ascentStyle) {
+        R.style.AscentStyle_Auto -> AscentTheme.AUTO.index
         R.style.AscentStyle_Red -> AscentTheme.RED.index
         R.style.AscentStyle_Orange -> AscentTheme.ORANGE.index
         R.style.AscentStyle_Yellow -> AscentTheme.YELLOW.index
@@ -79,7 +80,7 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
         R.style.AscentStyle_Cyan -> AscentTheme.CYAN.index
         R.style.AscentStyle_Blue -> AscentTheme.BLUE.index
         R.style.AscentStyle_Purple -> AscentTheme.PURPLE.index
-        else -> AscentTheme.ORANGE.index
+        else -> AscentTheme.AUTO.index
     }
 
     private fun getTheme(theme: Int): Int = when (theme) {

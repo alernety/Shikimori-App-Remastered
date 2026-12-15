@@ -11,9 +11,14 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppearanceResolver
 import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.domain.Palette
+import com.gnoemes.shikimori.entity.app.domain.PaletteVariant
 import com.gnoemes.shikimori.entity.app.domain.ResolvedAppearance
 import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
 import org.joda.time.Duration
 import org.joda.time.LocalTime
 
@@ -28,8 +33,8 @@ private fun Context.parsedNightTheme(): Theme? {
 }
 
 private fun Context.parsedAscent(): AscentTheme {
-    val ascentIndex = getThemeSharedPreferences().getInt(ThemeExtras.ASCENT_KEY, AscentTheme.ORANGE.index)
-    return AscentTheme.values().find { it.index == ascentIndex } ?: AscentTheme.ORANGE
+    val ascentIndex = getThemeSharedPreferences().getInt(ThemeExtras.ASCENT_KEY, AscentTheme.AUTO.index)
+    return AscentTheme.values().find { it.index == ascentIndex } ?: AscentTheme.AUTO
 }
 
 private fun themeStyle(theme: Theme): Int = when (theme) {
@@ -46,6 +51,7 @@ private fun ascentStyle(ascent: AscentTheme): Int = when (ascent) {
     AscentTheme.CYAN -> R.style.AscentStyle_Cyan
     AscentTheme.BLUE -> R.style.AscentStyle_Blue
     AscentTheme.PURPLE -> R.style.AscentStyle_Purple
+    AscentTheme.AUTO -> R.style.AscentStyle_Auto
 }
 
 fun Context.resolveAppearance(): ResolvedAppearance = AppearanceResolver.resolve(
@@ -53,7 +59,15 @@ fun Context.resolveAppearance(): ResolvedAppearance = AppearanceResolver.resolve
     nightTheme = parsedNightTheme(),
     isNightTime = isNightTime,
     ascent = parsedAscent(),
+    dynamicColorsSupported = DynamicColors.isDynamicColorAvailable(),
 )
+
+private fun dynamicOverlay(resolved: ResolvedAppearance): Int = when {
+    resolved.palette is Palette.Dynamic &&
+            (resolved.palette as Palette.Dynamic).variant == PaletteVariant.DARK ->
+        MaterialR.style.ThemeOverlay_Material3_DynamicColors_Dark
+    else -> MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
+}
 
 var Context.getCurrentTheme: Int
     get() = themeStyle(parsedTheme() ?: Theme.DEFAULT)
@@ -94,7 +108,18 @@ fun Activity.setTheme(recreationRunnable: Runnable? = null) {
 
     if (parsedNightTheme() != null) scheduleNightTheme(recreationRunnable)
 
-    theme.applyStyle(ascentStyle(resolved.ascent), true)
+    when {
+        resolved.ascent != AscentTheme.AUTO -> theme.applyStyle(ascentStyle(resolved.ascent), true)
+        resolved.palette is Palette.Dynamic -> applyDynamicPalette(resolved)
+    }
+}
+
+private fun Activity.applyDynamicPalette(resolved: ResolvedAppearance) {
+    DynamicColors.applyToActivityIfAvailable(
+        this,
+        DynamicColorsOptions.Builder().setThemeOverlay(dynamicOverlay(resolved)).build()
+    )
+    if (resolved.theme == Theme.AMOLED) theme.applyStyle(R.style.ThemeOverlay_Shikimori_AmoledSurfaces, true)
 }
 
 val themeHandler: Handler by lazy { Handler() }
@@ -118,6 +143,24 @@ fun Activity.scheduleNightTheme(runnable: Runnable?) {
 }
 
 fun Context.wrapTheme(@StyleRes style: Int): ContextThemeWrapper {
-    val baseWrap = ContextThemeWrapper(this, style)
-    return ContextThemeWrapper(baseWrap, themeStyle(resolveAppearance().theme))
+    val resolved = resolveAppearance()
+    val themed = ContextThemeWrapper(ContextThemeWrapper(this, style), themeStyle(resolved.theme))
+    return when {
+        resolved.ascent != AscentTheme.AUTO -> {
+            themed.theme.applyStyle(ascentStyle(resolved.ascent), true)
+            themed
+        }
+
+        resolved.palette is Palette.Dynamic -> {
+            val dynamic = DynamicColors.wrapContextIfAvailable(themed, dynamicOverlay(resolved))
+            if (dynamic is ContextThemeWrapper) {
+                if (resolved.theme == Theme.AMOLED) dynamic.theme.applyStyle(R.style.ThemeOverlay_Shikimori_AmoledSurfaces, true)
+                dynamic
+            } else {
+                themed
+            }
+        }
+
+        else -> themed
+    }
 }
