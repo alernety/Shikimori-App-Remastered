@@ -8,48 +8,63 @@ import android.util.Log
 import androidx.annotation.StyleRes
 import androidx.appcompat.view.ContextThemeWrapper
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.app.domain.AppearanceResolver
 import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.domain.ResolvedAppearance
 import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import org.joda.time.Duration
 import org.joda.time.LocalTime
 
+private fun Context.parsedTheme(): Theme? {
+    val themeIndex = getThemeSharedPreferences().getInt(ThemeExtras.THEME_KEY, Theme.DEFAULT.index)
+    return Theme.values().find { it.index == themeIndex }
+}
+
+private fun Context.parsedNightTheme(): Theme? {
+    val themeIndex = getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_KEY, Constants.NO_ID.toInt())
+    return Theme.values().find { it.index == themeIndex }
+}
+
+private fun Context.parsedAscent(): AscentTheme {
+    val ascentIndex = getThemeSharedPreferences().getInt(ThemeExtras.ASCENT_KEY, AscentTheme.ORANGE.index)
+    return AscentTheme.values().find { it.index == ascentIndex } ?: AscentTheme.ORANGE
+}
+
+private fun themeStyle(theme: Theme): Int = when (theme) {
+    Theme.DEFAULT -> R.style.ShikimoriAppTheme_Default
+    Theme.DARK -> R.style.ShikimoriAppTheme_Dark
+    Theme.AMOLED -> R.style.ShikimoriAppTheme_Amoled
+}
+
+private fun ascentStyle(ascent: AscentTheme): Int = when (ascent) {
+    AscentTheme.RED -> R.style.AscentStyle_Red
+    AscentTheme.ORANGE -> R.style.AscentStyle_Orange
+    AscentTheme.YELLOW -> R.style.AscentStyle_Yellow
+    AscentTheme.GREEN -> R.style.AscentStyle_Green
+    AscentTheme.CYAN -> R.style.AscentStyle_Cyan
+    AscentTheme.BLUE -> R.style.AscentStyle_Blue
+    AscentTheme.PURPLE -> R.style.AscentStyle_Purple
+}
+
+fun Context.resolveAppearance(): ResolvedAppearance = AppearanceResolver.resolve(
+    theme = parsedTheme() ?: Theme.DEFAULT,
+    nightTheme = parsedNightTheme(),
+    isNightTime = isNightTime,
+    ascent = parsedAscent(),
+)
+
 var Context.getCurrentTheme: Int
-    get() {
-        val themeIndex = getThemeSharedPreferences().getInt(ThemeExtras.THEME_KEY, Theme.DEFAULT.index)
-        return when (Theme.values().find { it.index == themeIndex } ?: Theme.DEFAULT) {
-            Theme.DEFAULT -> R.style.ShikimoriAppTheme_Default
-            Theme.DARK -> R.style.ShikimoriAppTheme_Dark
-            Theme.AMOLED -> R.style.ShikimoriAppTheme_Amoled
-        }
-    }
+    get() = themeStyle(parsedTheme() ?: Theme.DEFAULT)
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.THEME_KEY, value)
 
 var Context.getCurrentNightTheme: Int
-    get() {
-        val themeIndex  = getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_KEY, Constants.NO_ID.toInt())
-        return when(Theme.values().find { it.index == themeIndex } ?: return Constants.NO_ID.toInt()) {
-            Theme.DEFAULT -> R.style.ShikimoriAppTheme_Default
-            Theme.DARK -> R.style.ShikimoriAppTheme_Dark
-            Theme.AMOLED -> R.style.ShikimoriAppTheme_Amoled
-        }
-    }
+    get() = parsedNightTheme()?.let(::themeStyle) ?: Constants.NO_ID.toInt()
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.NIGHT_THEME_KEY, value)
 
 var Context.getCurrentAscentTheme: Int
-    get() {
-        val themeIndex = getThemeSharedPreferences().getInt(ThemeExtras.ASCENT_KEY, AscentTheme.ORANGE.index)
-        return when (AscentTheme.values().find { it.index == themeIndex } ?: AscentTheme.ORANGE) {
-            AscentTheme.RED -> R.style.AscentStyle_Red
-            AscentTheme.ORANGE -> R.style.AscentStyle_Orange
-            AscentTheme.YELLOW -> R.style.AscentStyle_Yellow
-            AscentTheme.GREEN -> R.style.AscentStyle_Green
-            AscentTheme.CYAN -> R.style.AscentStyle_Cyan
-            AscentTheme.BLUE -> R.style.AscentStyle_Blue
-            AscentTheme.PURPLE -> R.style.AscentStyle_Purple
-        }
-    }
+    get() = ascentStyle(parsedAscent())
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.ASCENT_KEY, value)
 
 var Context.getNightThemeStartTime: LocalTime
@@ -74,18 +89,12 @@ fun Context.getThemeSharedPreferences(): SharedPreferences {
 }
 
 fun Activity.setTheme(recreationRunnable: Runnable? = null) {
-    val nightTheme = getCurrentNightTheme
-    val nightThemeExist = nightTheme != Constants.NO_ID.toInt()
-    when {
-        !nightThemeExist -> setTheme(getCurrentTheme)
-        isNightTime -> setTheme(nightTheme)
-        else -> setTheme(getCurrentTheme)
+    val resolved = resolveAppearance()
+    setTheme(themeStyle(resolved.theme))
 
-    }
+    if (parsedNightTheme() != null) scheduleNightTheme(recreationRunnable)
 
-    if (nightThemeExist) scheduleNightTheme(recreationRunnable)
-
-    theme.applyStyle(getCurrentAscentTheme, true)
+    theme.applyStyle(ascentStyle(resolved.ascent), true)
 }
 
 val themeHandler: Handler by lazy { Handler() }
@@ -110,11 +119,5 @@ fun Activity.scheduleNightTheme(runnable: Runnable?) {
 
 fun Context.wrapTheme(@StyleRes style: Int): ContextThemeWrapper {
     val baseWrap = ContextThemeWrapper(this, style)
-    val nightTheme = getCurrentNightTheme
-    val wrapStyle = when {
-        nightTheme == Constants.NO_ID.toInt() -> getCurrentTheme
-        isNightTime -> nightTheme
-        else -> getCurrentTheme
-    }
-    return ContextThemeWrapper(baseWrap, wrapStyle)
+    return ContextThemeWrapper(baseWrap, themeStyle(resolveAppearance().theme))
 }
