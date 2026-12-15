@@ -277,17 +277,11 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
     override fun onEpisodeSelected(episodeId: Long, episode: Int, isAlternative: Boolean) =
             getPresenter().onEpisodeSelected(episodeId, episode, isAlternative)
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): SeriesPresenter = seriesPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_series
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(newItems: List<TranslationViewModel>) {
         adapter.bindItems(newItems)

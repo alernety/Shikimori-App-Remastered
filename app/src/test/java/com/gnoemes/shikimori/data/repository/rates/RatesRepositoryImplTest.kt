@@ -265,7 +265,6 @@ class RatesRepositoryImplTest {
                 repository.createRate(animeId, Type.UNKNOWN, userRate, userId).blockingAwait()
                 assert(false) { "Expected IllegalStateException" }
             } catch (e: IllegalStateException) {
-                // expected
             }
         }
     }
@@ -475,7 +474,6 @@ class RatesRepositoryImplTest {
                 repository.increment(userRate).blockingAwait()
                 assert(false) { "Expected IllegalArgumentException" }
             } catch (e: IllegalArgumentException) {
-                // expected
             }
         }
     }
