@@ -38,3 +38,6 @@ build_*.txt
 # Hive bead tracking database
 .hive/
 __pycache__/
+
+# Local verification artifacts (screenshots, test notes, credentials)
+.verify/
