@@ -33,9 +33,6 @@ class AnimeApiResponseTest {
             .create()
     }
 
-    /**
-     * Inline DateTime deserializer matching the production DateTimeResponseConverterImpl logic.
-     */
     private class DateTimeDeserializer : JsonDeserializer<DateTime> {
         @Throws(JsonParseException::class)
         override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): DateTime {
@@ -86,7 +83,6 @@ class AnimeApiResponseTest {
         assertNotNull(anime.dateAired)
         assertNotNull(anime.dateReleased)
 
-        // Image assertions
         assertNotNull(anime.image)
         assertNotNull(anime.image.original)
         assertNotNull(anime.image.preview)
@@ -233,11 +229,9 @@ class AnimeApiResponseTest {
         assertTrue(details.favoured)
         assertEquals(123L, details.topicId)
 
-        // Names
         assertEquals(listOf("Steins;Gate"), details.namesEnglish)
         assertEquals(listOf("シュタインズ・ゲート"), details.namesJapanese)
 
-        // Genres
         assertNotNull(details.genres)
         assertEquals(2, details.genres!!.size)
         assertEquals(1L, details.genres[0].id)
@@ -245,7 +239,6 @@ class AnimeApiResponseTest {
         assertEquals("Научная фантастика", details.genres[0].nameRu)
         assertEquals("genre", details.genres[0].type)
 
-        // User rate
         assertNotNull(details.userRate)
         assertEquals(456L, details.userRate!!.id)
         assertEquals(789L, details.userRate.userId)
@@ -253,7 +246,6 @@ class AnimeApiResponseTest {
         assertEquals(RateStatus.COMPLETED, details.userRate.status)
         assertEquals("Great show!", details.userRate.text)
 
-        // Videos
         assertNotNull(details.videoResponses)
         assertEquals(2, details.videoResponses!!.size)
         assertEquals(1L, details.videoResponses[0].id)
@@ -262,14 +254,12 @@ class AnimeApiResponseTest {
         assertEquals("youtube", details.videoResponses[0].hosting)
         assertEquals(AnimeVideoType.ENDING, details.videoResponses[1].type)
 
-        // Studios
         assertNotNull(details.studioResponses)
         assertEquals(1, details.studioResponses!!.size)
         assertEquals(1L, details.studioResponses[0].id)
         assertEquals("White Fox", details.studioResponses[0].name)
         assertTrue(details.studioResponses[0].isReal)
 
-        // Stats
         assertNotNull(details.rateScoresStats)
         assertEquals(2, details.rateScoresStats!!.size)
         assertEquals("9", details.rateScoresStats[0].name)

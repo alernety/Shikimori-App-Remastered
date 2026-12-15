@@ -101,9 +101,6 @@ class StatisticDialogFragment : BaseBottomSheetDialogFragment() {
         statusesBinding?.root?.visibleIf { statuses.isNotEmpty() }
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onDestroyView() {
         super.onDestroyView()

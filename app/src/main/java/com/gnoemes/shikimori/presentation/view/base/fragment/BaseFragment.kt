@@ -58,10 +58,6 @@ abstract class BaseFragment<Presenter : BasePresenter<V>, V : BaseNetworkView>
         setHasOptionsMenu(true)
     }
 
-    /**
-     * Initialize base bindings without adding the base layout to the container.
-     * Used by subclasses that manage their own root view hierarchy (e.g. BaseDetailsFragment).
-     */
     protected fun initBaseBinding(inflater: LayoutInflater, container: ViewGroup?) {
         _baseBinding = FragmentBaseBinding.inflate(inflater, container, false)
         val b = _baseBinding ?: return
@@ -105,18 +101,12 @@ abstract class BaseFragment<Presenter : BasePresenter<V>, V : BaseNetworkView>
         super.onDestroyView()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     protected abstract fun getPresenter(): Presenter
 
     @LayoutRes
     protected abstract fun getFragmentLayout(): Int
 
-    ///////////////////////////////////////////////////////////////////////////
-    // UI METHODS
-    ///////////////////////////////////////////////////////////////////////////
 
     protected fun postViewAction(action: () -> Unit) {
         viewHandler.post { action.invoke() }
@@ -136,9 +126,6 @@ abstract class BaseFragment<Presenter : BasePresenter<V>, V : BaseNetworkView>
         activity?.inputMethodManager()?.hideSoftInputFromWindow(activity?.currentFocus?.windowToken, 0)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onBackPressed() = getPresenter().onBackPressed()
 

@@ -28,16 +28,6 @@ import io.reactivex.Single
 import org.joda.time.DateTime
 import javax.inject.Inject
 
-/**
- * [SearchRepository] implementation backed by GraphQL via [ApolloClient].
- *
- * Uses existing list queries (AnimeListQuery, MangaListQuery, CharacterListQuery, PersonListQuery)
- * which already support the `$search` parameter for full-text search.
- *
- * Handles all 6 methods of [SearchRepository]:
- * - getAnimeList / getMangaList / getRanobeList / getCharacterList / getPersonList
- * - getList (dispatches to the appropriate method based on [Type])
- */
 class GraphQLSearchRepositoryImpl @Inject constructor(
     private val apolloClient: ApolloClient
 ) : SearchRepository {
@@ -68,12 +58,11 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
             Type.MANGA -> getMangaList(queryMap)
             Type.RANOBE -> getRanobeList(queryMap)
             Type.CHARACTER -> getCharacterList(queryMap)
-            Type.PERSON -> getCharacterList(queryMap) // matches existing SearchRepositoryImpl behavior
+            Type.PERSON -> getCharacterList(queryMap)
             else -> Single.error(IllegalArgumentException("$type search is not supported"))
         })
             .map { it }
 
-    // ── Query builders ──────────────────────────────────────────────
 
     private fun toAnimeListQuery(filters: Map<String, String>): AnimeListQuery = AnimeListQuery(
         page = Optional.presentIfNotNull(filters["page"]?.toIntOrNull()),
@@ -131,7 +120,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         isMangaka = Optional.presentIfNotNull(filters["isMangaka"]?.toBooleanStrictOrNull())
     )
 
-    // ── Domain conversion: AnimeListQuery → domain Anime ──────────
 
     private fun AnimeListQuery.Anime.toDomainAnime(): Anime = Anime(
         id = id.toLongOrNull() ?: 0L,
@@ -196,7 +184,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         return try { DateTime(y, m, d, 0, 0) } catch (_: Exception) { null }
     }
 
-    // ── Domain conversion: MangaListQuery → domain Manga ──────────
 
     private fun MangaListQuery.Manga.toDomainManga(isRanobe: Boolean): Manga = Manga(
         id = id.toLongOrNull() ?: 0L,
@@ -229,7 +216,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         MangaKindEnum.manhwa -> MangaType.MANHWA
         MangaKindEnum.manhua -> MangaType.MANHUA
         MangaKindEnum.novel -> MangaType.NOVEL
-        // MangaType.LIGHT_NOVEL exists but MangaKindEnum has no light_novel value
         MangaKindEnum.one_shot -> MangaType.ONE_SHOT
         MangaKindEnum.doujin -> MangaType.DOUJIN
         else -> MangaType.UNKNOWN
@@ -258,7 +244,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         return try { DateTime(y, m, d, 0, 0) } catch (_: Exception) { null }
     }
 
-    // ── Domain conversion: CharacterListQuery → domain Character ──
 
     private fun CharacterListQuery.Character.toDomainCharacter(): Character = Character(
         id = id.toLongOrNull() ?: 0L,
@@ -278,7 +263,6 @@ class GraphQLSearchRepositoryImpl @Inject constructor(
         )
     }
 
-    // ── Domain conversion: PersonListQuery → domain Person ────────
 
     private fun PersonListQuery.Person.toDomainPerson(): Person = Person(
         id = id.toLongOrNull() ?: 0L,

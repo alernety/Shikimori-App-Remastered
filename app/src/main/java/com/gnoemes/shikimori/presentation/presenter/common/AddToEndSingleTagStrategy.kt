@@ -27,6 +27,5 @@ class AddToEndSingleTagStrategy : StateStrategy {
     override fun <View : MvpView?> afterApply(
             currentState: MutableList<ViewCommand<View>>,
             incomingCommand: ViewCommand<View>) {
-        //Just do nothing
     }
 }

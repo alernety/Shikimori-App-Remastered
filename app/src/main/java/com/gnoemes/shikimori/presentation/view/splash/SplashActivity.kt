@@ -11,7 +11,6 @@ class SplashActivity : MvpActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        //Todo check user status
 
         startActivity(Intent(this, MainActivity::class.java))
         finish()

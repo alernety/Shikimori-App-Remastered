@@ -118,7 +118,6 @@ class RateViewModelConverterImpl @Inject constructor(
         }
 
         if (it.anime != null && it.anime.type == AnimeType.MOVIE) {
-            //Not implemented
         } else if (status == Status.ANONS) {
             if (it.anime != null && it.anime.episodes != 0) {
                 appendDotIfNotEmpty()

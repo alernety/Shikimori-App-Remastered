@@ -35,7 +35,6 @@ class FilterFragment : BaseBottomSheetInjectionDialogFragment<FilterPresenter, F
     @ProvidePresenter
     fun providePresenter(): FilterPresenter = presenterProvider.get().apply {
         type = arguments?.getSerializable(TYPE_KEY) as? Type ?: Type.ANIME
-        //copy of filters
         @Suppress("DEPRECATION")
         val raw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             arguments?.getSerializable(FILTERS_KEY, HashMap::class.java)
@@ -127,18 +126,12 @@ class FilterFragment : BaseBottomSheetInjectionDialogFragment<FilterPresenter, F
         presenter.onSortChanged(Gson().fromJson(url, FilterItem::class.java))
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getDialogLayout(): Int = R.layout.fragment_filter
 
     override val presenter: FilterPresenter
         get() = filterPresenter
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(items: List<Any>) {
         adapter.bindItems(items)

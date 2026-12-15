@@ -31,7 +31,6 @@ import ru.terrakok.cicerone.NavigatorHolder
 import java.util.regex.Pattern
 import javax.inject.Inject
 
-//TODO split screens/refactor/in-app browser
 class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
     @Inject
@@ -109,9 +108,6 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
         super.onDestroy()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override val presenter: AuthPresenter
         get() = authPresenter
@@ -122,9 +118,6 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
     override fun getNavigatorHolder(): NavigatorHolder = localNavigatorHolder
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onSignIn() {
         binding.webView.loadUrl(SHIKIMORI_SIGN_IN_URL)
@@ -193,7 +186,6 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
     private inner class Anime365AuthClient : WebViewClient() {
 
-        //TODO remove
         private var finishCounter = 0
         private val TOKEN_URL = "$ANIME_365/api/accessToken?app=sapp"
 
@@ -208,7 +200,6 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
-            //TODO remove
             if (url == ANIME_365_SIGN_IN) finishCounter++
 
             if (finishCounter > 1) {
@@ -229,7 +220,6 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
                         processCode(s)
                     }
                 } else {
-                    //TODO remove, add js interface
                     Toast.makeText(
                         applicationContext,
                         "Авторизация на вашей версии Android временно не возможна",

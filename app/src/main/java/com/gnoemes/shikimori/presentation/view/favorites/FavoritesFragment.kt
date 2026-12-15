@@ -70,9 +70,6 @@ class FavoritesFragment : BaseFragment<FavoritesPresenter, FavoritesView>(), Fav
         _viewBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): FavoritesPresenter = favoritePresenter
 
@@ -81,9 +78,6 @@ class FavoritesFragment : BaseFragment<FavoritesPresenter, FavoritesView>(), Fav
     private val defaultAdapter: FavoritesAdapter
         get() = FavoritesAdapter(imageLoader, getPresenter()::onContentClicked)
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(items: List<FavoriteViewModel>) {
         items.forEach { contentHolders[it.type]?.bind(it) }

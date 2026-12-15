@@ -45,9 +45,6 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
         fun newInstance() = BottomTabContainer()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // UI METHODS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
@@ -86,9 +83,6 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
         } ?: false
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     private fun getContainerName(): String = tag!!
 

@@ -32,7 +32,6 @@ class FilterGenresFragment : BaseBottomSheetInjectionDialogFragment<FilterGenres
     @ProvidePresenter
     fun providePresenter(): FilterGenresPresenter = presenterProvider.get().apply {
         type = arguments?.getSerializable(TYPE_KEY) as? Type ?: Type.ANIME
-        //copy of filters
         @Suppress("DEPRECATION")
         val raw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             arguments?.getSerializable(FILTERS_KEY, HashMap::class.java)
@@ -102,18 +101,12 @@ class FilterGenresFragment : BaseBottomSheetInjectionDialogFragment<FilterGenres
         _binding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override val presenter: FilterGenresPresenter
         get() = filterPresenter
 
     override fun getDialogLayout(): Int = R.layout.fragment_filter_genres
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(items: List<Any>) {
         adapter.bindItems(items)

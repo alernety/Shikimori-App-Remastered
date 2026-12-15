@@ -60,20 +60,16 @@ public class MvpDialogFragment extends AppCompatDialogFragment {
     public void onDestroy() {
         super.onDestroy();
 
-        //We leave the screen and respectively all fragments will be destroyed
         if (getActivity().isFinishing()) {
             getMvpDelegate().onDestroy();
             return;
         }
 
-        // When we rotate device isRemoving() return true for fragment placed in backstack
-        // http://stackoverflow.com/questions/34649126/fragment-back-stack-and-isremoving
         if (mIsStateSaved) {
             mIsStateSaved = false;
             return;
         }
 
-        // See https://github.com/Arello-Mobile/Moxy/issues/24
         boolean anyParentIsRemoving = false;
         Fragment parent = getParentFragment();
         while (!anyParentIsRemoving && parent != null) {
@@ -86,9 +82,6 @@ public class MvpDialogFragment extends AppCompatDialogFragment {
         }
     }
 
-    /**
-     * @return The {@link MvpDelegate} being used by this Fragment.
-     */
     public MvpDelegate getMvpDelegate() {
         if (mMvpDelegate == null) {
             mMvpDelegate = new MvpDelegate<>(this);

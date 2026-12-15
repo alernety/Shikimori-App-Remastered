@@ -94,7 +94,6 @@ class WebPlayerActivity : BaseThemedActivity() {
                 MotionEvent.ACTION_MOVE -> {
                     val elapsed = System.currentTimeMillis() - downTime
                     if (!isLongPressed && elapsed > ViewConfiguration.getLongPressTimeout().toLong()) {
-                        // Long-press detected!
                         isLongPressed = true
                         isDragging = true
                         binding.rotationView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
@@ -106,7 +105,6 @@ class WebPlayerActivity : BaseThemedActivity() {
                         v.translationY = (startTranslationY + event.rawY - downRawY).coerceIn(-rangeY, rangeY)
                         return@setOnTouchListener true
                     } else {
-                        // Waiting for long-press — consume move to prevent view from cancelling
                         return@setOnTouchListener true
                     }
                 }
@@ -117,7 +115,6 @@ class WebPlayerActivity : BaseThemedActivity() {
                         settingsSource.rotationButtonX = v.translationX
                         settingsSource.rotationButtonY = v.translationY
                     } else {
-                        // Short tap — toggle orientation
                         toggleOrientation()
                     }
                     showRotationButton()
@@ -220,11 +217,9 @@ class WebPlayerActivity : BaseThemedActivity() {
             } else showError()
         } else onBackPressed()
 
-        // Show button for both preview and episode
         showRotationButton()
         setupRotationButton()
 
-        // Load saved position and clamp to visible area
         binding.rotationView.post {
             val v = binding.rotationView
             val parent = binding.frame
@@ -244,7 +239,6 @@ class WebPlayerActivity : BaseThemedActivity() {
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
         if (ev?.action == MotionEvent.ACTION_UP) {
-            // Show rotation button on any tap anywhere on screen
             showRotationButton()
         }
         return super.dispatchTouchEvent(ev)
@@ -263,7 +257,6 @@ class WebPlayerActivity : BaseThemedActivity() {
         if (isAutoRotationEnabled) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
-        // Clamp button to visible screen area after new layout
         binding.rotationView.post {
             val v = binding.rotationView
             val parent = binding.frame

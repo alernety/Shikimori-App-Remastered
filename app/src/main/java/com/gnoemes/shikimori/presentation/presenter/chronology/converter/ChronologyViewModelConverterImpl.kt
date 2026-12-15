@@ -78,7 +78,6 @@ class ChronologyViewModelConverterImpl @Inject constructor(
         }
 
         if (it.anime.type == AnimeType.MOVIE) {
-            //Not implemented
         } else if (it.anime.status == Status.ANONS) {
             if (it.anime.episodes != 0) {
                 appendDotIfNotEmpty()

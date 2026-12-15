@@ -123,17 +123,11 @@ class TopicFragment : BasePaginationFragment<CommentViewModel, TopicPresenter, T
         _fragmentBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): TopicPresenter = topicPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_topic
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(data: List<Any>) {
         commentsAdapter.bindItems(data, isPrevious)
@@ -151,7 +145,6 @@ class TopicFragment : BasePaginationFragment<CommentViewModel, TopicPresenter, T
         fragmentBinding?.commentsLayout?.commentsMore?.text = text
     }
 
-    //TODO holder and implementation for manga
     override fun setLinkedContent(linked: LinkedContent?) {
         val b = fragmentBinding ?: return
         context?.let { context ->

@@ -109,7 +109,6 @@ class TranslationsViewModelConverterImpl @Inject constructor(
             t.videoId,
             t.animeId,
             t.episodeId,
-            //TODO multi language
             "russian",
             if (t.author.contains(unknownAuthor)) "" else t.author,
             simpleAuthor,

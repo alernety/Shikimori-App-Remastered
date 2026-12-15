@@ -14,8 +14,6 @@ import java.lang.reflect.Type
 class UserHistoryResponseSerializator : JsonDeserializer<UserHistoryResponse> {
 
     override fun deserialize(json: JsonElement?, typeOfT: Type?, context: JsonDeserializationContext): UserHistoryResponse {
-        //generic method don't work for any class besides string.
-        //https://stackoverflow.com/questions/40850733/json-deserialization-java-lang-double-cannot-be-cast-to-java-lang-long
         fun getValue(key: String): String? {
             val jsonObj = json?.asJsonObject?.get(key) ?: return null
             return if (!jsonObj.isJsonNull) context.deserialize(jsonObj, object : TypeToken<String>() {}.rawType)
@@ -55,7 +53,6 @@ class UserHistoryResponseSerializator : JsonDeserializer<UserHistoryResponse> {
         val id = getLongValue("id")!!
         val dateCreated = getDateTimeValue("created_at")!!
         val description = getValue("description")!!
-        //image path contains anime/manga
         val isAnime = json?.toString()?.contains("anime") ?: true
         val target = getLinkedValue(isAnime)
 

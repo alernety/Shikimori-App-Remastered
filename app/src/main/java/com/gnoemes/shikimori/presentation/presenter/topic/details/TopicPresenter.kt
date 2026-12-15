@@ -79,10 +79,6 @@ class TopicPresenter @Inject constructor(
         val commentsLoaded = page * limit
         if (commentsLoaded >= commentsSize) viewState.showCommentsMore(false)
         else {
-            // configure message for load more comments
-            // Load more $limit from $size
-            // or
-            // Load more $last
             fun configureMore() {
                 val diff = (commentsSize - commentsLoaded).toInt().let { if (it - limit <= 0) null else it }
                 val load = if (diff == null) (commentsSize - commentsLoaded).toInt() else limit

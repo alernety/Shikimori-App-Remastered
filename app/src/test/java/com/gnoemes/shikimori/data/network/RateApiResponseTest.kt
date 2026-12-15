@@ -91,12 +91,10 @@ class RateApiResponseTest {
         assertNotNull(rate.createdDateTime)
         assertNotNull(rate.updatedDateTime)
 
-        // Anime
         assertNotNull(rate.anime)
         assertEquals(12345L, rate.anime!!.id)
         assertEquals("Steins;Gate", rate.anime.name)
 
-        // Manga should be null
         assertNull(rate.manga)
     }
 
@@ -151,10 +149,8 @@ class RateApiResponseTest {
         assertNull(rate.createdDateTime)
         assertNull(rate.updatedDateTime)
 
-        // Anime should be null
         assertNull(rate.anime)
 
-        // Manga
         assertNotNull(rate.manga)
         assertEquals(67890L, rate.manga!!.id)
         assertEquals("Berserk", rate.manga.name)

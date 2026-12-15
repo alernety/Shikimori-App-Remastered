@@ -41,9 +41,6 @@ class MapDeserializerDoubleAsIntFix : JsonDeserializer<Map<String, Any?>> {
             } else if (prim.isNumber) {
 
                 val num = prim.asNumber
-                // here you can handle double int/long values
-                // and return any type you want
-                // this solution will transform 3.0 float to long values
                 return if (ceil(num.toDouble()) == num.toLong().toDouble())
                     num.toLong()
                 else {

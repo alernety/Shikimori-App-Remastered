@@ -42,7 +42,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
     private val mangaConverter: MangaResponseConverter
 ) : RanobeRepository {
 
-    // ── GraphQL-backed methods ──────────────────────────────────────
 
     override fun getList(filters: Map<String, String>): Single<List<Manga>> =
         apolloClient.rxQuery(toListQuery(filters))
@@ -67,7 +66,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
                 manga.externalLinks?.map { it.toDomainLink() } ?: emptyList()
             }
 
-    // ── Retrofit fallback (not in GraphQL schema) ──────────────────
 
     override fun getSimilar(id: Long): Single<List<Manga>> =
         api.getSimilar(id).map(mangaConverter)
@@ -75,7 +73,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
     override fun getFranchise(id: Long): Single<Franchise> =
         api.getFranchise(id).map(franchiseConverter)
 
-    // ── Private data fetching ──────────────────────────────────────
 
     private fun toListQuery(filters: Map<String, String>): MangaListQuery = MangaListQuery(
         page = Optional.presentIfNotNull(filters["page"]?.toIntOrNull()),
@@ -110,7 +107,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
             .filter { it.id != null && it.targetId != null && it.chapters != null }
             .flatMapCompletable { syncDbSource.saveRate(it) }
 
-    // ── Domain conversion: MangaListQuery.Manga → domain types ────
 
     private fun MangaListQuery.Manga.toDomainManga(): Manga = Manga(
         id = id.toLongOrNull() ?: 0L,
@@ -157,7 +153,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
         }
     }
 
-    // ── Domain conversion: MangaByIdQuery.Manga → domain types ────
 
     private fun MangaByIdQuery.Manga.toDomainDetails(mangaId: Long): MangaDetails = MangaDetails(
         id = mangaId,
@@ -184,7 +179,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
         rateStatusesStats = statusesStats?.map { Statistic(it.status.rawValue, it.count) } ?: emptyList()
     )
 
-    // ── Sub-type converters (MangaByIdQuery) ───────────────────────
 
     private fun MangaByIdQuery.Poster?.toDomainDetailsImage(): Image = when (this) {
         null -> Image(null, null, null, null)
@@ -270,7 +264,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
         else -> null
     }
 
-    // ── Inline field converters (externalLinks, characterRoles, personRoles) ──
 
     private fun MangaByIdQuery.ExternalLink.toDomainLink(): Link = Link(
         id = id?.toString()?.toLongOrNull() ?: 0L,
@@ -316,7 +309,6 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
         return Pair(domainPerson, roles)
     }
 
-    // ── Parsing utilities ──────────────────────────────────────────
 
     private fun tryParseDateTime(value: Any?): DateTime? {
         return when (value) {

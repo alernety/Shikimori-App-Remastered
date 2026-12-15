@@ -49,7 +49,6 @@ class MangaDetailsViewModelConverterImpl @Inject constructor(
 
         val info = mutableListOf<Any>()
 
-        //ongoing or anons indicator
         if (it.status == Status.ANONS || it.status == Status.ONGOING) {
             val color = if (it.status == Status.ONGOING) R.color.status_ongoing else R.color.status_anons
             val description = convertStatus(it.status).colorSpan(context.color(color))
@@ -57,7 +56,6 @@ class MangaDetailsViewModelConverterImpl @Inject constructor(
             info.add(InfoItem(description, context.getString(R.string.common_status)))
         }
 
-        //release date (or next episode date for ongoings)
         if (it.status == Status.ANONS && it.dateAired != null) {
             val description = it.dateAired.toString("dd MMMM yyyy")
             val category = context.getString(R.string.details_release_date)
@@ -72,21 +70,18 @@ class MangaDetailsViewModelConverterImpl @Inject constructor(
             info.add(InfoItem(description, category))
         }
 
-        //type
         run {
             val description = getLocalizedType(it.type)
             val category = context.getString(R.string.common_type)
             info.add(InfoItem(description, category))
         }
 
-        //volumes
         if (it.volumes != 0) {
             val description = it.volumes.toString()
             val category = context.getString(R.string.common_volumes)
             info.add(InfoItem(description, category))
         }
 
-        //chapters
         if (it.chapters != 0) {
             val description = it.chapters.toString()
             val category = context.getString(R.string.common_chapters)

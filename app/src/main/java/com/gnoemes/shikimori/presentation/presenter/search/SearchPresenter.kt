@@ -16,7 +16,6 @@ import com.gnoemes.shikimori.utils.appendLoadingLogic
 import io.reactivex.Single
 import javax.inject.Inject
 
-//TODO studios
 @InjectViewState
 class SearchPresenter @Inject constructor(
         private val interactor: SearchInteractor,

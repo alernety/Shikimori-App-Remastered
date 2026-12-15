@@ -59,7 +59,6 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
 
         val info = mutableListOf<Any>()
 
-        //ongoing or anons indicator
         if (it.status == Status.ANONS || it.status == Status.ONGOING) {
             val color = if (it.status == Status.ONGOING) R.color.status_ongoing else R.color.status_anons
             val description = convertStatus(it.status).colorSpan(context.color(color))
@@ -67,7 +66,6 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
             info.add(InfoItem(description, context.getString(R.string.common_status)))
         }
 
-        //release date (or next episode date for ongoings)
         if (it.status == Status.ANONS && it.dateAired != null) {
             val description = it.dateAired.toTitleDate()
             val category = context.getString(R.string.details_release_date)
@@ -108,14 +106,12 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
             }
         }
 
-        //type
         run {
             val description = getLocalizedType(it.type)
             val category = context.getString(R.string.common_type)
             info.add(InfoItem(description, category))
         }
 
-        //episodes
         if (it.episodes > 1 || (it.status == Status.ONGOING && it.episodes == 0)) {
             val category = context.getString(R.string.common_episodes)
             if (it.status == Status.ONGOING) {
@@ -127,7 +123,6 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
             }
         }
 
-        //duration
         if (it.duration != 0) {
             val description = Duration.standardMinutes(it.duration.toLong()).let {
                 when {
@@ -140,7 +135,6 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
             info.add(InfoItem(description, category))
         }
 
-        //age rating
         if (it.ageRating != null && it.ageRating != AgeRating.NONE) {
             val description = convertRating(it.ageRating)
             if (description != null) {
@@ -149,7 +143,6 @@ class AnimeDetailsViewModelConverterImpl @Inject constructor(
             }
         }
 
-        //creators
         creators
                 .asSequence()
                 .filter { it.second.contains("Director") || it.second.contains("Original Creator") }

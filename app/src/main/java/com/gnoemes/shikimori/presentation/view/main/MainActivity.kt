@@ -63,8 +63,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
-        // The included layout has an ID in activity_main.xml, so ViewBinding
-        // auto-generates binding.includedLayoutBottomBar of type LayoutBottomBarBinding.
         bottomBinding = binding.includedLayoutBottomBar
 
         initBottomNav()
@@ -157,9 +155,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         }
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getLayoutActivity(): Int = R.layout.activity_main
 
@@ -227,9 +222,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     override val localNavigator: Navigator
         get() = getNavigator()
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun setTitle(title: String) = Unit
 

@@ -2,7 +2,6 @@ package com.gnoemes.shikimori.entity.common.presentation
 
 import java.io.Serializable
 
-//TODO generic sort interface for different lists
 sealed class RateSort(val order: Int) : Serializable {
     object Name : RateSort(0)
     object Progress : RateSort(1)

@@ -90,7 +90,6 @@ class CommentApiResponseTest {
         assertFalse(comment.isSummary)
         assertTrue(comment.isEditable)
 
-        // User
         assertEquals(42L, comment.user.id)
         assertEquals("Commentator", comment.user.nickname)
     }

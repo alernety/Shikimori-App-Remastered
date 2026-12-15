@@ -57,7 +57,6 @@ class RatesRepositoryImpl @Inject constructor(
                 else -> Single.error(IllegalStateException())
             }
 
-    //Call only if my user
     override fun syncRate(id: Long): Completable =
             getRate(id)
                     .flatMapCompletable { syncRate(it) }
@@ -156,7 +155,6 @@ class RatesRepositoryImpl @Inject constructor(
                     .filter { it.targetId != null }
                     .flatMapSingle { episodeDbSource.getWatchedEpisodesCount(it.targetId!!) }
                     .flatMapCompletable { count ->
-                        //count already increased by 1 in series interactor in updateRate() method so need sync only ANIME_RATE TABLE
                         animeSyncSource.getRate(rate.id!!)
                                 .onErrorResumeNext { getRate(rate.id) }
                                 .flatMapCompletable { animeSyncSource.saveRate(it.copy(episodes = count)) }

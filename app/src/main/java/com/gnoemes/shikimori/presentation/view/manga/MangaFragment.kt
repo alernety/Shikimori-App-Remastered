@@ -84,18 +84,12 @@ class MangaFragment : BaseDetailsFragment<MangaPresenter, MangaView>(), MangaVie
         getPresenter().onMangaClicked(id)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): MangaPresenter = mangaPresenter
 
     override val titleRes: Int
         get() = R.string.common_manga
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showRateDialog(title: String, userRate: UserRate?) {
         val dialog = EditRateFragment.newInstance(rate = userRate, isAnime = false, title = title)

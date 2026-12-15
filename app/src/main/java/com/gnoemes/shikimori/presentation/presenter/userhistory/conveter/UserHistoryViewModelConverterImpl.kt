@@ -38,7 +38,6 @@ class UserHistoryViewModelConverterImpl @Inject constructor(
         )
     }
 
-    //TODO refactor?
     override fun groupItems(items: List<UserHistoryViewModel>): List<Any> {
         val newList = mutableListOf<Any>()
 

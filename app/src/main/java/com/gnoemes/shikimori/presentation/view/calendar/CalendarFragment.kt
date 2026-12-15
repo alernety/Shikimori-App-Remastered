@@ -122,17 +122,11 @@ class CalendarFragment : BaseFragment<CalendarPresenter, CalendarView>(), Calend
         _fragmentPlaceholdersBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): CalendarPresenter = calendarPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_calendar
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(items: List<CalendarViewModel>) {
         adapter.bindItems(items)

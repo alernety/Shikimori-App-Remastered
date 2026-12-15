@@ -75,7 +75,6 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
         api.getFranchise(id)
             .map(franchiseConverter)
 
-    // ── Private data fetching ──────────────────────────────────────
 
     private fun toListQuery(filters: Map<String, String>): MangaListQuery = MangaListQuery(
         page = Optional.presentIfNotNull(filters["page"]?.toIntOrNull()),
@@ -110,7 +109,6 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
             .filter { it?.id != null && it.targetId != null && it.chapters != null }
             .flatMapCompletable { syncDbSource.saveRate(it) }
 
-    // ── Domain conversion: MangaListQuery.Manga → domain types ────
 
     private fun MangaListQuery.Manga.toDomainManga(): Manga = Manga(
         id = id.toLongOrNull() ?: 0L,
@@ -157,7 +155,6 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
         }
     }
 
-    // ── Domain conversion: MangaByIdQuery.Manga → domain types ────
 
     private fun MangaByIdQuery.Manga.toDomainDetails(mangaId: Long): MangaDetails = MangaDetails(
         id = mangaId,
@@ -184,11 +181,7 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
         rateStatusesStats = statusesStats?.map { Statistic(it.status.rawValue, it.count) } ?: emptyList()
     )
 
-    // ── Sub-type converters ────────────────────────────────────────
 
-    /**
-     * Full poster from MangaByIdQuery (has originalUrl, previewUrl, mainUrl).
-     */
     private fun MangaByIdQuery.Poster?.toDomainImage(): Image = when (this) {
         null -> Image(null, null, null, null)
         else -> Image(
@@ -274,7 +267,6 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
             Genre.values().firstOrNull { it.equalsName(normalizedName) }
         }
 
-    // ── Inline field converters (externalLinks, characterRoles, personRoles) ──
 
     private fun MangaByIdQuery.ExternalLink.toDomainLink(): Link = Link(
         id = id?.toString()?.toLongOrNull() ?: 0L,
@@ -320,7 +312,6 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
         return Pair(domainPerson, roles)
     }
 
-    // ── Parsing utilities ──────────────────────────────────────────
 
     private fun Any?.tryParseDateTime(): DateTime? {
         return when (this) {

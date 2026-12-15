@@ -177,15 +177,12 @@ class MangaApiResponseTest {
         assertEquals("berserk", details.franchise)
         assertTrue(details.favoured)
 
-        // Genres
         assertNotNull(details.genres)
         assertEquals(2, details.genres!!.size)
         assertEquals("Action", details.genres[0].name)
 
-        // User rate is null
         assertNull(details.userRate)
 
-        // Stats
         assertNotNull(details.rateScoresStats)
         assertEquals(2, details.rateScoresStats!!.size)
         assertEquals(500, details.rateScoresStats[0].value)

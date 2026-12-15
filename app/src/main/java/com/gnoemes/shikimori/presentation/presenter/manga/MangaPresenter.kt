@@ -153,7 +153,6 @@ class MangaPresenter @Inject constructor(
     }
 
     override fun onWatchOnline() {
-        //TODO chapters screen
     }
 
     private val title: String

@@ -18,14 +18,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/**
- * Tests for [ScreenshotPagerAdapter] covering the inflate path.
- *
- * Validates the fix for the ClassCastException where instantiateItem previously used
- * `R.id.included_layout_progress` (the FrameLayout root of the <include> tag) to find
- * the SpinKitView, instead of `R.id.progressBar` (the actual SpinKitView id in
- * layout_progress.xml). The fix changed it to `R.id.progressBar`.
- */
 @DisplayName("ScreenshotPagerAdapter")
 class ScreenshotPagerAdapterTest {
 
@@ -46,7 +38,6 @@ class ScreenshotPagerAdapterTest {
         )
     }
 
-    /** Mocks the Glide chain: Glide.with() -> asBitmap() -> load() -> into() */
     private fun mockGlideChain() {
         val mockRequestManager = mockk<RequestManager>()
         val mockRequestBuilder = mockk<RequestBuilder<android.graphics.Bitmap>>(relaxed = true)
@@ -57,10 +48,6 @@ class ScreenshotPagerAdapterTest {
         every { mockRequestBuilder.into(any()) } returns mockk(relaxed = true)
     }
 
-    /**
-     * Sets up common mocks for [LayoutInflater] and [ViewGroup] container.
-     * Returns the inflated mock view with all view lookups configured.
-     */
     private fun setupInflateMocks(): Pair<ViewGroup, FrameLayout> {
         val mockLayoutInflater = mockk<LayoutInflater>()
         val mockContainer = mockk<ViewGroup>(relaxed = true)
@@ -75,7 +62,6 @@ class ScreenshotPagerAdapterTest {
         every { LayoutInflater.from(mockContext) } returns mockLayoutInflater
         every { mockLayoutInflater.inflate(any<Int>(), isNull()) } returns mockInflatedView
 
-        // Return the correct views for each findViewById call
         every { mockInflatedView.findViewById<TouchImageView>(R.id.imageView) } returns mockPhotoView
         every { mockInflatedView.findViewById<SpinKitView>(R.id.progressBar) } returns mockProgressBar
 
@@ -128,54 +114,35 @@ class ScreenshotPagerAdapterTest {
 
     @Test
     fun `instantiateItem inflates layout and resolves progressBar SpinKitView`() {
-        // -- Arrange --
         val (mockContainer, mockInflatedView) = setupInflateMocks()
 
-        // -- Act --
         val result = adapter.instantiateItem(mockContainer, 0)
 
-        // -- Assert --
-        // The inflated view should be returned
         assertEquals(mockInflatedView, result)
 
-        // findViewById should resolve the SpinKitView using R.id.progressBar (the fix)
         verify { mockInflatedView.findViewById<SpinKitView>(R.id.progressBar) }
 
-        // findViewById should resolve the TouchImageView using R.id.imageView
         verify { mockInflatedView.findViewById<TouchImageView>(R.id.imageView) }
 
-        // The view should be added to the container
         verify { mockContainer.addView(mockInflatedView) }
     }
 
     @Test
     fun `instantiateItem does not use included_layout_progress id for SpinKitView`() {
-        // -- Arrange --
-        // This test specifically guards against regression to the buggy id.
-        // The old code used R.id.included_layout_progress (the FrameLayout root
-        // of the <include> tag) which caused a ClassCastException when cast to SpinKitView.
         val (mockContainer, mockInflatedView) = setupInflateMocks()
 
-        // -- Act --
         adapter.instantiateItem(mockContainer, 0)
 
-        // -- Assert --
-        // Verify progressBar id IS used (the correct fix)
         verify(exactly = 1) { mockInflatedView.findViewById<SpinKitView>(R.id.progressBar) }
 
-        // Verify included_layout_progress id is NOT used for SpinKitView lookup
-        // (this was the bug: using the FrameLayout's include id instead of the SpinKitView's id)
         verify(exactly = 0) { mockInflatedView.findViewById<SpinKitView>(R.id.included_layout_progress) }
     }
 
     @Test
     fun `instantiateItem works for all positions in adapter`() {
-        // -- Arrange --
-        // Should not throw for any valid position
         repeat(items.size) { position ->
             val (mockContainer, _) = setupInflateMocks()
 
-            // -- Act & Assert --
             assertDoesNotThrow(
                 { adapter.instantiateItem(mockContainer, position) },
                 "instantiateItem should not throw at position $position"

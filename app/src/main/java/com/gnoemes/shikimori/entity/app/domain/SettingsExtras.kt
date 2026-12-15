@@ -2,17 +2,11 @@ package com.gnoemes.shikimori.entity.app.domain
 
 object SettingsExtras {
 
-    ////////////////////////////////////////////////////////////////////////
-    // USER
-    ////////////////////////////////////////////////////////////////////////
     const val USER_BRIEF = "USER_BRIEF"
     const val USER_STATUS = "USER_STATUS"
     const val USER_ID = "USER_ID"
     const val ANIME_365_TOKEN = "ANIME_365_TOKEN"
 
-    ////////////////////////////////////////////////////////////////////////
-    // GENERAL
-    ////////////////////////////////////////////////////////////////////////
     const val IS_ROMADZI_NAMING = "IS_ROMADZI_NAMING"
     const val ALLOW_R18_CONTENT = "ALLOW_R18_CONTENT"
     const val DOWNLOAD_FOLDER = "DOWNLOAD_FOLDER"
@@ -27,14 +21,8 @@ object SettingsExtras {
     const val RATE_SWIPE_TO_RIGHT_ACTION = "RATE_SWIPE_TO_RIGHT_ACTION"
     const val BACKUP_SETTINGS = "BACKUP_SETTINGS"
 
-    ////////////////////////////////////////////////////////////////////////
-    // NOTIFICATIONS
-    ////////////////////////////////////////////////////////////////////////
     const val IS_NOTIFICATIONS_ENABLED = "IS_NOTIFICATIONS_ENABLED"
 
-    ////////////////////////////////////////////////////////////////////////
-    // PLAYER
-    ////////////////////////////////////////////////////////////////////////
     const val PLAYER_IS_GESTURES_ENABLED = "PLAYER_IS_GESTURES_ENABLED"
     const val PLAYER_IS_VOLUME_BRIGHTNESS_GESTURES_ENABLED = "PLAYER_IS_VOLUME_BRIGHTNESS_GESTURES_ENABLED"
     const val PLAYER_IS_VOLUME_AND_BRIGHTNESS_INVERTED = "PLAYER_IS_VOLUME_AND_BRIGHTNESS_INVERTED"
@@ -47,9 +35,6 @@ object SettingsExtras {
     const val PLAYER_ROTATION_BUTTON_X = "player_rotation_button_x"
     const val PLAYER_ROTATION_BUTTON_Y = "player_rotation_button_y"
 
-    ////////////////////////////////////////////////////////////////////////
-    // OTHER
-    ////////////////////////////////////////////////////////////////////////
     const val NEW_VERSION_AVAILABLE = "NEW_VERSION_AVAILABLE"
     const val DONATION_LINK = "DONATION_LINK"
 

@@ -2,14 +2,8 @@ package com.gnoemes.shikimori.utils.date;
 
 import org.joda.time.DateTime;
 
-/**
- * Util class for date and time
- */
 public interface DateTimeUtils {
 
-    /**
-     * Returns current date
-     */
     DateTime getNowDateTime();
 
     boolean isToday(DateTime time);
