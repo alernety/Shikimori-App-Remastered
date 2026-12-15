@@ -131,6 +131,10 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
         binding.webView.loadUrl(ANIME_365_SIGN_IN)
     }
 
+    override fun showSystemMessage(message: String?) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
     override fun setTitle(title: String) {}
 
     private inner class ShikimoriAuthClient : WebViewClient() {
