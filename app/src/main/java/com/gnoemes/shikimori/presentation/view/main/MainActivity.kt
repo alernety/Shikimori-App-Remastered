@@ -67,7 +67,13 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
 
         initBottomNav()
         initContainer()
+        initInsets()
         if (savedInstanceState == null) syncValues()
+    }
+
+    private fun initInsets() {
+        bottomBinding.bottomNav.applySystemBarInsets(bottom = true)
+        findViewById<View>(R.id.activity_container).applySystemBarInsets(bottom = true)
     }
 
     private fun initBottomNav() {

@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="56dp"
     android:layout_gravity="bottom"
-    android:fitsSystemWindows="true"
     app:backgroundTint="?attr/colorPrimary"
     app:elevation="0dp"
     app:itemBackground="?attr/selectableItemBackgroundBorderless"
@@ -18,7 +17,7 @@
         android:id="@+id/navbarDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_gravity="bottom"
+        android:layout_gravity="top"
         android:background="?attr/colorDivider" />
 </com.google.android.material.bottomnavigation.BottomNavigationView>
 

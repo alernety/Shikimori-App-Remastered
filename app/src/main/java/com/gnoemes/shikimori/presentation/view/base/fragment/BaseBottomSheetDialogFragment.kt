@@ -46,11 +46,6 @@ abstract class BaseBottomSheetDialogFragment : MvpDialogFragment() {
                     setCanceledOnTouchOutside(true)
                     setOnShowListener {
                         bottomSheet = (it as BottomSheetDialog).findViewById(com.google.android.material.R.id.design_bottom_sheet)!!
-                        if (peekHeight != -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            @Suppress("DEPRECATION")
-                            it.window?.statusBarColor = Color.TRANSPARENT
-                        }
-
                         bottomSheet.background = context.drawable(windowBackground)
 
                         if (peekHeight == -1) bottomSheet.layoutParams = bottomSheet.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
