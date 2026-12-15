@@ -93,3 +93,12 @@ _Avoid_: Link, connection
 **Sync**:
 Pushing locally detected progress (e.g. a newly aired episode) into the user's server-side rate. Sync applies only to the authenticated user's own rates.
 _Avoid_: Update, refresh
+### Design & Appearance
+
+**Theme**:
+The user's chosen appearance of the app: Default (light), Dark, or Amoled (pure-black surfaces). May switch automatically during configured night hours.
+_Avoid_: Mode, style, skin
+
+**Ascent**:
+The user's chosen accent color, from a fixed palette, tinting interactive elements app-wide.
+_Avoid_: Accent, accent color, highlight, tint
