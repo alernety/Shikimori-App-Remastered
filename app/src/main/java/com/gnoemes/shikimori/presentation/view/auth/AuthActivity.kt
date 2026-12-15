@@ -95,6 +95,7 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView(shikimori: Boolean) {
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         binding.webView.apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
