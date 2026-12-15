@@ -47,6 +47,16 @@ over=$(git diff --cached --name-only --diff-filter=ACMRT -z |
 		printf '%s\t%s\n' "$size" "$file"
 	done)
 
+# Comment ratchet: comment lines in app/src must not exceed .comment-ratchet.
+# Comments are banned in this repo; see docs/adr/ and the /delete-comment skill.
+if command -v python >/dev/null 2>&1; then
+	python tools/lint_comments.py || exit 1
+elif command -v python3 >/dev/null 2>&1; then
+	python3 tools/lint_comments.py || exit 1
+else
+	echo "pre-commit: python not found; skipping comment ratchet check." >&2
+fi
+
 [ -z "$over" ] && exit 0
 
 count=$(printf '%s\n' "$over" | wc -l | tr -d ' ')

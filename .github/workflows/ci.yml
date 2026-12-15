@@ -37,6 +37,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Comment ratchet
+        run: python3 tools/lint_comments.py
+
       - name: Compute source hash
         id: source-hash
         run: |

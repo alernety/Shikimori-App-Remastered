@@ -37,3 +37,4 @@ build_*.txt
 
 # Hive bead tracking database
 .hive/
+__pycache__/
