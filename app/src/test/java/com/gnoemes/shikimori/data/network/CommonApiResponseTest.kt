@@ -44,9 +44,6 @@ class CommonApiResponseTest {
         }
     }
 
-    // ========================
-    // ImageResponse
-    // ========================
 
     @Test
     fun `deserialize image response`() {
@@ -79,9 +76,6 @@ class CommonApiResponseTest {
         assertNull(image.x48)
     }
 
-    // ========================
-    // GenreResponse
-    // ========================
 
     @Test
     fun `deserialize genre response`() {
@@ -113,9 +107,6 @@ class CommonApiResponseTest {
         assertNull(genre.nameRu)
     }
 
-    // ========================
-    // LinkResponse
-    // ========================
 
     @Test
     fun `deserialize link response`() {
@@ -134,9 +125,6 @@ class CommonApiResponseTest {
         assertEquals("https://example.com", link.url)
     }
 
-    // ========================
-    // RolesResponse
-    // ========================
 
     @Test
     fun `deserialize roles response with character`() {
@@ -220,9 +208,6 @@ class CommonApiResponseTest {
         assertNull(roles.person)
     }
 
-    // ========================
-    // CharacterResponse
-    // ========================
 
     @Test
     fun `deserialize character response`() {
@@ -250,9 +235,6 @@ class CommonApiResponseTest {
         assertNotNull(character.image)
     }
 
-    // ========================
-    // PersonResponse
-    // ========================
 
     @Test
     fun `deserialize person response`() {
@@ -280,9 +262,6 @@ class CommonApiResponseTest {
         assertNotNull(person.image)
     }
 
-    // ========================
-    // RelatedResponse
-    // ========================
 
     @Test
     fun `deserialize related response with anime`() {
@@ -334,9 +313,6 @@ class CommonApiResponseTest {
         assertEquals(2L, related.manga!!.id)
     }
 
-    // ========================
-    // FranchiseResponse
-    // ========================
 
     @Test
     fun `deserialize franchise response`() {
@@ -389,7 +365,6 @@ class CommonApiResponseTest {
 
         val franchise = gson.fromJson(json, FranchiseResponse::class.java)
 
-        // Relations
         assertEquals(2, franchise.relations.size)
         assertEquals(1L, franchise.relations[0].id)
         assertEquals(100L, franchise.relations[0].sourceId)
@@ -400,7 +375,6 @@ class CommonApiResponseTest {
         assertEquals(RelationType.SEQUEL, franchise.relations[0].relation)
         assertEquals(RelationType.PREQUEL, franchise.relations[1].relation)
 
-        // Nodes
         assertEquals(2, franchise.nodes.size)
         assertEquals(100L, franchise.nodes[0].id)
         assertEquals(1262304000L, franchise.nodes[0].date)
@@ -442,9 +416,6 @@ class CommonApiResponseTest {
         assertTrue(franchise.nodes.isEmpty())
     }
 
-    // ========================
-    // StudioResponse
-    // ========================
 
     @Test
     fun `deserialize studio response`() {
@@ -487,9 +458,6 @@ class CommonApiResponseTest {
         assertNull(studio.imageUrl)
     }
 
-    // ========================
-    // ClubResponse
-    // ========================
 
     @Test
     fun `deserialize club response`() {
@@ -545,9 +513,6 @@ class CommonApiResponseTest {
         assertNull(club.policyComment)
     }
 
-    // ========================
-    // StatisticResponse
-    // ========================
 
     @Test
     fun `deserialize statistic response`() {
@@ -559,9 +524,6 @@ class CommonApiResponseTest {
         assertEquals(150, stat.value)
     }
 
-    // ========================
-    // FavoriteResponse
-    // ========================
 
     @Test
     fun `deserialize favorite response`() {

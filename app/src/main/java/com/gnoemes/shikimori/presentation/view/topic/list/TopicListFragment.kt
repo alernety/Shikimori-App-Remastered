@@ -102,17 +102,11 @@ class TopicListFragment : BasePaginationFragment<TopicViewModel, TopicListPresen
         super.onDestroyView()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): TopicListPresenter = topicPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_topic_list
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun setMyClubsEmptyText() {
         placeholdersBinding?.emptyContentView?.setText(R.string.forum_my_clubs_empty)

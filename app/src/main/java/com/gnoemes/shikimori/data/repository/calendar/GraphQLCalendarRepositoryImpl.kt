@@ -17,17 +17,6 @@ import org.joda.time.DateTime
 import org.joda.time.format.ISODateTimeFormat
 import javax.inject.Inject
 
-/**
- * [CalendarRepository] implementation that uses Apollo GraphQL for user rate lookups
- * where possible, falling back to the Retrofit REST API for calendar data when no
- * GraphQL calendar query is available in the Shikimori GraphQL schema.
- *
- * Read endpoints migrated to GraphQL:
- * - [getCalendarRates] uses [UserRatesQuery] for anime user rates
- *
- * Endpoints still on REST:
- * - [getData] falls back to Retrofit because the GraphQL schema has no `calendar` query
- */
 class GraphQLCalendarRepositoryImpl @Inject constructor(
     private val apolloClient: ApolloClient,
     private val calendarApi: CalendarApi,
@@ -55,16 +44,7 @@ class GraphQLCalendarRepositoryImpl @Inject constructor(
         }
 }
 
-// ──────────────────────────────────────────────────
-//  Mapping: GraphQL generated types → domain types
-// ──────────────────────────────────────────────────
 
-/**
- * Convert a [UserRatesQuery.UserRate] (Apollo generated) to the domain [UserRate].
- *
- * Since the generated `anime`/`manga` fields are only present when the corresponding
- * `@include` directive is `true`, we derive [targetType] and [targetId] accordingly.
- */
 private fun UserRatesQuery.UserRate.toDomainUserRate(userId: Long): UserRate {
     val targetType = when {
         anime != null -> Type.ANIME
@@ -92,9 +72,6 @@ private fun UserRatesQuery.UserRate.toDomainUserRate(userId: Long): UserRate {
     )
 }
 
-/**
- * Convert a [UserRateStatusEnum] (Apollo GraphQL) to the domain [RateStatus].
- */
 private fun UserRateStatusEnum?.toDomainRateStatus(): RateStatus? = when (this) {
     UserRateStatusEnum.watching -> RateStatus.WATCHING
     UserRateStatusEnum.planned -> RateStatus.PLANNED
@@ -105,10 +82,6 @@ private fun UserRateStatusEnum?.toDomainRateStatus(): RateStatus? = when (this) 
     else -> null
 }
 
-/**
- * Parse a GraphQL DateTime (ISO 8601 string) to Joda [DateTime].
- * Returns null for unparseable or null values.
- */
 private fun Any?.parseGraphQLDateTime(): DateTime? {
     if (this == null) return null
     return when (this) {

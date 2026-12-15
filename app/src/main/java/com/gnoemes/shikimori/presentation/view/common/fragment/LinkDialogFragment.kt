@@ -61,9 +61,6 @@ class LinkDialogFragment : BaseBottomSheetDialogFragment() {
         (parentFragment as? LinkCallback)?.onLinkAction(action)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onDestroyView() {
         super.onDestroyView()

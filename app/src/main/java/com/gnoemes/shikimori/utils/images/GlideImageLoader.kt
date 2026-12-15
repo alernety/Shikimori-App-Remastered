@@ -87,18 +87,14 @@ class GlideImageLoader @Inject constructor(
             return
         }
 
-        // Load the REST URL immediately so the user sees something
         if (restFallback != null) {
             loadListItemDirect(image, restFallback)
         }
 
-        // Then try to upgrade to a higher-quality URL via GraphQL batcher
         batcher.resolve(entityType, entityId) { gqlUrl ->
-            // Guard: skip if the ImageView was recycled and repurposed for a different entity
             if (image.getTag(R.id.glide_entity_tag) != entityId) return@resolve
             if (gqlUrl != null) {
                 imageCache[key] = gqlUrl
-                // Only upgrade if the batcher found a different (better) URL
                 if (gqlUrl != restFallback) {
                     loadListItemDirect(image, gqlUrl)
                 }

@@ -138,17 +138,11 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         infoContentBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): UserPresenter = userPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_user_profile
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun setHead(data: UserHeadViewModel) {
         infoContentBinding?.lastOnlineView?.text = data.lastOnline

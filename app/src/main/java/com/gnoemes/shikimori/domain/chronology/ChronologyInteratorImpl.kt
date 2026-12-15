@@ -78,7 +78,6 @@ class ChronologyInteratorImpl @Inject constructor(
                         else getAllUserRates(id, type, page + 1, limit, merged)
                     }
 
-    //TODO refactor
     private val converter = { id: Long, franchise: Franchise, type: ChronologyType ->
         BiFunction<List<LinkedContent>, List<UserRate>, List<ChronologyItem>> { linkedItems, rates ->
             val items = mutableListOf<ChronologyItem>()
@@ -111,7 +110,6 @@ class ChronologyInteratorImpl @Inject constructor(
                     ChronologyType.ALL -> franchise.nodes
                 }
             })
-                    //TODO refactor
                     .forEach { relation ->
                         if (relation is FranchiseRelation) {
                             val item = linkedItems.find { it.linkedId == relation.targetId }

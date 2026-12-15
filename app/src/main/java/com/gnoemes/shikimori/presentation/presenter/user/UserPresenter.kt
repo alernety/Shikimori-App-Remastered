@@ -195,7 +195,6 @@ class UserPresenter @Inject constructor(
 
     private fun onMessageClicked() {
         if (checkUserStatus()) return
-        //TODO
     }
 
     private fun onAboutClicked() {

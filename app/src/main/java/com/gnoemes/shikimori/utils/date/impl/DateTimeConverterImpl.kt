@@ -8,7 +8,6 @@ import org.joda.time.*
 import org.joda.time.format.DateTimeFormat
 import javax.inject.Inject
 
-//TODO shitty code, refactor sometime
 class DateTimeConverterImpl @Inject constructor(
         private val resourceProvider: DateTimeResourceProvider,
         private val dateUtils: DateTimeUtils

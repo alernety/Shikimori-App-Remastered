@@ -18,26 +18,11 @@ public abstract class SupportFragmentNavigator implements Navigator {
     private int containerId;
     protected LinkedList<String> localStackCopy;
 
-    /**
-     * Creates SupportFragmentNavigator.
-     *
-     * @param fragmentManager support fragment manager
-     * @param containerId     id of the fragments container layout
-     */
     public SupportFragmentNavigator(FragmentManager fragmentManager, int containerId) {
         this.fragmentManager = fragmentManager;
         this.containerId = containerId;
     }
 
-    /**
-     * Override this method to setup custom fragment transaction animation.
-     *
-     * @param command             current navigation command. Will be only {@link Forward} or {@link Replace}
-     * @param currentFragment     current fragment in container
-     *                            (for {@link Replace} command it will be screen previous in new chain, NOT replaced screen)
-     * @param nextFragment        next screen fragment
-     * @param fragmentTransaction fragment transaction
-     */
     protected void setupFragmentTransactionAnimation(Command command,
                                                      Fragment currentFragment,
                                                      Fragment nextFragment,
@@ -48,7 +33,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
     public void applyCommands(Command[] commands) {
         fragmentManager.executePendingTransactions();
 
-        //copy stack before apply commands
         copyStackToLocal();
 
         for (Command command : commands) {
@@ -65,11 +49,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
         }
     }
 
-    /**
-     * Perform transition described by the navigation command
-     *
-     * @param command the navigation command to apply
-     */
     protected void applyCommand(Command command) {
         if (command instanceof Forward) {
             forward((Forward) command);
@@ -82,9 +61,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
         }
     }
 
-    /**
-     * Performs {@link Forward} command transition
-     */
     protected void forward(Forward command) {
         KeyScreen screen = (KeyScreen) command.getScreen();
         Fragment fragment = createFragment(screen.getScreenKey(), screen.getTransitionData());
@@ -110,9 +86,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
         localStackCopy.add(screen.getScreenKey());
     }
 
-    /**
-     * Performs {@link Back} command transition
-     */
     protected void back() {
         if (localStackCopy.size() > 0) {
             fragmentManager.popBackStack();
@@ -122,9 +95,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
         }
     }
 
-    /**
-     * Performs {@link Replace} command transition
-     */
     protected void replace(Replace command) {
         KeyScreen screen = (KeyScreen) command.getScreen();
         Fragment fragment = createFragment(screen.getScreenKey(), screen.getTransitionData());
@@ -169,9 +139,6 @@ public abstract class SupportFragmentNavigator implements Navigator {
         }
     }
 
-    /**
-     * Performs {@link BackTo} command transition
-     */
     protected void backTo(BackTo command) {
         String key = command.getScreen() != null ? command.getScreen().getScreenKey() : null;
 
@@ -198,40 +165,16 @@ public abstract class SupportFragmentNavigator implements Navigator {
         localStackCopy.clear();
     }
 
-    /**
-     * Creates Fragment matching {@code screenKey}.
-     *
-     * @param screenKey screen key
-     * @param data      initialization data
-     * @return instantiated fragment for the passed screen key
-     */
     protected abstract Fragment createFragment(String screenKey, Object data);
 
-    /**
-     * Shows system message.
-     *
-     * @param message message to show
-     */
     protected abstract void showSystemMessage(String message);
 
-    /**
-     * Called when we try to back from the root.
-     */
     protected abstract void exit();
 
-    /**
-     * Called when we tried to back to some specific screen (via {@link BackTo} command),
-     * but didn't found it.
-     *
-     * @param screenKey screen key
-     */
     protected void backToUnexisting(String screenKey) {
         backToRoot();
     }
 
-    /**
-     * Called if we can't create a screen.
-     */
     protected void unknownScreen(Command command) {
         throw new RuntimeException("Can't create a screen for passed screenKey.");
     }

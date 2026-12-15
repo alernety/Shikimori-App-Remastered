@@ -2,21 +2,10 @@ package com.gnoemes.shikimori.utils.date;
 
 public interface DateTimeResourceProvider {
 
-    /**
-     * Returns "Today" string
-     */
     String getTodayMessage();
 
-    /**
-     * Returns "Tomorrow" string
-     */
     String getTomorrowMessage();
 
-    /**
-     * Returns format string
-     * <p>
-     * example: Today, 18 april
-     */
     String getCalendarDateFormat();
 
     String getFallString();

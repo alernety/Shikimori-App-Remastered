@@ -86,18 +86,12 @@ override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         getPresenter().onAnimeClicked(id)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): AnimePresenter = animePresenter
 
     override val titleRes: Int
         get() = R.string.common_anime
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showRateDialog(title: String, userRate: UserRate?) {
         val dialog = EditRateFragment.newInstance(rate = userRate, title = title)

@@ -10,29 +10,14 @@ import moxy.viewstate.strategy.StateStrategyType
 @StateStrategyType(AddToEndSingleStrategy::class)
 interface BaseView : MvpView {
 
-    /**
-     * Hide keyboard
-     */
     fun hideSoftInput()
 
-    /**
-     * Show loading Dialog
-     */
     fun onShowLoading() = Unit
 
-    /**
-     * Hide loading dialog
-     */
     fun onHideLoading() = Unit
 
-    /**
-     * Set title
-     */
     fun setTitle(title: String)
 
-    /**
-     * Set title
-     */
     fun setTitle(@StringRes stringRes: Int)
 
     fun showEmptyView() = Unit

@@ -76,7 +76,6 @@ class UserApiResponseTest {
         assertNotNull(user.dateLastOnline)
         assertNotNull(user.dateBirth)
 
-        // Image assertions
         assertNotNull(user.image)
         assertEquals("https://x160.jpg", user.image.x160)
         assertEquals("https://x148.jpg", user.image.x148)
@@ -210,23 +209,19 @@ class UserApiResponseTest {
         assertTrue(details.isFriend)
         assertFalse(details.isIgnored)
 
-        // Stats
         assertNotNull(details.stats)
         assertTrue(details.stats.hasAnime)
         assertTrue(details.stats.hasManga)
 
-        // Full statuses
         assertEquals(2, details.stats.status.anime.size)
         assertEquals(RateStatus.COMPLETED, details.stats.status.anime[0].name)
         assertEquals(100, details.stats.status.anime[0].size)
         assertEquals(ShikimoriType.ANIME, details.stats.status.anime[0].type)
 
-        // Scores
         assertEquals(2, details.stats.scores.anime.size)
         assertEquals("10", details.stats.scores.anime[0].name)
         assertEquals(5, details.stats.scores.anime[0].value)
 
-        // Ratings manga is null
         assertNull(details.stats.ratings.manga)
     }
 

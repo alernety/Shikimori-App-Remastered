@@ -40,21 +40,6 @@ import io.reactivex.Single
 import org.joda.time.DateTime
 import javax.inject.Inject
 
-/**
- * [AnimeRepository] implementation backed by GraphQL via [ApolloClient],
- * with a Retrofit [AnimeApi] fallback for operations not yet covered by the GraphQL schema.
- *
- * GraphQL methods:
- * - [getDetails] via [AnimeByIdQuery]
- * - [getScreenshots] via [AnimeByIdQuery] (inline `screenshots` field)
- * - [getLinks] via [AnimeByIdQuery] (inline `externalLinks` field)
- * - [getRoles] via [AnimeStaffQuery] (separate query for `characterRoles` + `personRoles` fields)
- *
- * Fallback (Retrofit):
- * - [getSimilar] — not in current GraphQL schema (uses [/api/animes/{id}/similar])
- * - [getFranchise] — not in current GraphQL schema
- * - [getLocalWatchedAnimeIds] — local DB operation
- */
 class GraphQLAnimeRepositoryImpl @Inject constructor(
         private val apolloClient: ApolloClient,
         private val api: AnimeApi,
@@ -95,7 +80,6 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
                         )
                     }
 
-    // --- Retrofit fallback methods ---
 
     override fun getFranchise(id: Long) =
             api.getFranchise(id).map(franchiseConverter)
@@ -108,9 +92,6 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
                     .filter { it.id != null && it.targetId != null && it.episodes != null }
                     .flatMapCompletable { syncDbSource.saveRate(it) }
 
-    // ========================
-    // Mapping extensions
-    // ========================
 
     private fun AnimeByIdQuery.Anime.toAnimeDetails(): AnimeDetails {
         return AnimeDetails(
@@ -203,7 +184,6 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
         return try {
             DateTime(year, month, day, 0, 0)
         } catch (e: Exception) {
-            // fallback to date string parsing if available
             date?.toString()?.let { parseDateTime(it) }
         }
     }
@@ -349,9 +329,6 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
         return Pair(domainPerson, roles)
     }
 
-    /**
-     * Helper to return null if a list is empty (to match null expectations in domain models).
-     */
     private fun <E> List<E>?.nullIfEmpty(): List<E>? {
         return if (this.isNullOrEmpty()) null else this
     }

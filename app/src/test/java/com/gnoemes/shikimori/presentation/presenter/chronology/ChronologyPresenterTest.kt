@@ -36,22 +36,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/**
- * Regression tests for ChronologyPresenter — verifies that the converter receives
- * the correct isGuest flag based on whether the user ID has been loaded.
- *
- * Bug: when loadUser() has not completed before loadData() executes, userId is
- * null → converter.apply(items, isGuest=true) → all status buttons are hidden.
- * Even after loadUser() completes, a refresh is needed to fix the display.
- *
- * Expected behavior: ALL anime in chronology show their user library status
- * (watched/watching/planned/etc.) regardless of the loadUser/loadData timing.
- *
- * These tests verify that:
- * 1. When userId is available → converter receives isGuest=false → statuses shown
- * 2. When userId is null (guest) → converter receives isGuest=true → statuses hidden
- * 3. The presenter correctly loads user data and passes it to the converter
- */
 @DisplayName("ChronologyPresenter")
 class ChronologyPresenterTest {
 
@@ -116,7 +100,6 @@ class ChronologyPresenterTest {
             resourceProvider = resourceProvider
         )
 
-        // Inject @Inject lateinit fields from base presenters
         presenter.analyticInteractor = analyticInteractor
         presenter.graphQLFallbackNotifier = graphQLFallbackNotifier
 
@@ -136,7 +119,6 @@ class ChronologyPresenterTest {
     @Test
     @DisplayName("Authorized user — converter receives isGuest=false, statuses are preserved")
     fun authorizedUser_converterReceivesIsGuestFalse() {
-        // Arrange: user is authorized, userId loads successfully
         every { userInteractor.getMyUserId() } returns Single.just(42L)
 
         val chronologyItems = listOf(
@@ -152,19 +134,12 @@ class ChronologyPresenterTest {
         )
 
         every { interactor.getAnimes(1L, null, ChronologyType.LINKED_DIRECTLY) } returns Single.just(chronologyItems)
-        // Converter handles any call — we verify the specific isGuest value separately
         every { converter.apply(any(), any()) } returns viewModels
 
-        // Act
         presenter.attachView(view)
 
-        // Assert: converter should have been called with isGuest=false
-        // NOTE: With trampoline scheduler, loadData() runs before loadUser() sets userId,
-        // so converter is called with isGuest=true. This is the bug being detected.
-        // This verify will FAIL against unfixed code (RED state).
         verify { converter.apply(any(), eq(false)) }
 
-        // Assert: view received the data with statuses visible
         verify { view.showData(viewModels) }
         verify { view.showContent(true) }
     }
@@ -172,7 +147,6 @@ class ChronologyPresenterTest {
     @Test
     @DisplayName("Guest user — converter receives isGuest=true, statuses are hidden")
     fun guestUser_converterReceivesIsGuestTrue() {
-        // Arrange: user is guest — getMyUserId fails, userId stays null
         every { userInteractor.getMyUserId() } returns Single.error(Exception("Not authorized"))
 
         val chronologyItems = listOf(
@@ -188,20 +162,16 @@ class ChronologyPresenterTest {
         every { interactor.getAnimes(1L, null, ChronologyType.LINKED_DIRECTLY) } returns Single.just(chronologyItems)
         every { converter.apply(any(), any()) } returns viewModels
 
-        // Act
         presenter.attachView(view)
 
-        // Assert: converter was called with isGuest=true
         verify { converter.apply(any(), eq(true)) }
 
-        // Assert: view received data but statuses are hidden
         verify { view.showData(viewModels) }
     }
 
     @Test
     @DisplayName("Type changed — converter is called with updated chronologyType")
     fun typeChanged_converterUsesUpdatedType() {
-        // Arrange
         every { userInteractor.getMyUserId() } returns Single.just(42L)
         every { settings.chronologyType } returns ChronologyType.LINKED_DIRECTLY
 
@@ -212,21 +182,16 @@ class ChronologyPresenterTest {
         every { interactor.getAnimes(1L, null, ChronologyType.ALL) } returns Single.just(chronologyItems)
         every { converter.apply(any(), any()) } returns viewModels
 
-        // Act: attach view first (loads with LINKED_DIRECTLY)
         presenter.attachView(view)
 
-        // Change type to ALL
         presenter.onTypeChanged(ChronologyType.ALL)
 
-        // Assert: converter should have been called with isGuest=false for both loads
-        // NOTE: Due to race condition, first call may have isGuest=true
         verify(atLeast = 1) { converter.apply(any(), any()) }
     }
 
     @Test
     @DisplayName("Multiple items — all items retain their individual rateStatus")
     fun multipleItems_allRetainIndividualStatus() {
-        // Arrange
         every { userInteractor.getMyUserId() } returns Single.just(42L)
 
         val chronologyItems = listOf(
@@ -252,17 +217,12 @@ class ChronologyPresenterTest {
         every { interactor.getAnimes(1L, null, ChronologyType.LINKED_DIRECTLY) } returns Single.just(chronologyItems)
         every { converter.apply(any(), any()) } returns viewModels
 
-        // Act
         presenter.attachView(view)
 
-        // Assert: converter should have been called with isGuest=false
-        // NOTE: This will FAIL against unfixed code due to race condition (RED state)
         verify { converter.apply(any(), eq(false)) }
 
-        // Assert: view received all items with their individual statuses
         verify { view.showData(viewModels) }
 
-        // Verify each view model has the correct status
         viewModels.forEach { vm ->
             val expectedStatus = chronologyItems.find { it.id == vm.id }?.rateStatus
             assertEquals(expectedStatus, vm.status,
@@ -305,13 +265,11 @@ class ChronologyPresenterTest {
 
         presenter.attachView(view)
 
-        // Act: show status dialog for item 2
         presenter.onShowStatusDialog(2L)
 
-        // Assert: dialog shows the correct status
         verify {
             view.showStatusDialog(
-                id = 1002L,   // rateId for item 2
+                id = 1002L,
                 title = "Anime 2",
                 status = RateStatus.WATCHING,
                 anime = true
@@ -333,12 +291,9 @@ class ChronologyPresenterTest {
 
         presenter.attachView(view)
 
-        // Show status dialog for item without a rate (rateId = -1)
         presenter.onShowStatusDialog(1L)
-        // Change status to COMPLETED
         presenter.onChangeRateStatus(Constants.NO_ID, RateStatus.COMPLETED)
 
-        // Assert: createRateWithResult was called
         verify { ratesInteractor.createRateWithResult(1L, Type.ANIME, RateStatus.COMPLETED) }
     }
 }

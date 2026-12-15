@@ -28,10 +28,7 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
                 .addToDisposables()
     }
 
-    //TODO process exceptions
     protected open fun processErrors(throwable: Throwable) {
-//        val errorUtils = ErrorUtils()
-//        errorUtils.processErrors(throwable, router, viewState)
         when ((throwable as? BaseException)?.tag) {
             NetworkException.TAG -> viewState.apply { showNetworkView(); showContent(false); showSystemMessage(throwable.localizedMessage) }
             ServiceCodeException.TAG -> viewState.apply { showNetworkView(); showContent(false); showSystemMessage("HTTP error ${(throwable as ServiceCodeException).serviceCode}") }

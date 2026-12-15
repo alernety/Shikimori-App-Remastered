@@ -8,7 +8,6 @@ import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewControl
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationView
 import io.reactivex.Single
 
-//TODO rename presenter or add more abstractions to paginator based on type (pageOffset, dateOffset etc.)
 abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> : BaseNetworkPresenter<View>(), ViewController<Items> {
 
     private var paginator: PageOffsetPaginator<Items>? = null

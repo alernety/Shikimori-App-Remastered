@@ -57,7 +57,6 @@ class SeriesSyncInteractorImpl @Inject constructor(
                     .applyErrorHandlerAndSchedulers()
 
 
-    //uses items to get actual watched episodes (not changes)
     private fun syncPatch(animeId: Long, rateId: Long): Completable =
             (if (rateId == Constants.NO_ID) ratesInteractor.createRateWithResult(animeId, Type.ANIME, RateStatus.WATCHING)
             else Single.just(UserRate(rateId, targetId = animeId, targetType = Type.ANIME)))

@@ -90,7 +90,6 @@ class EditRateFragment : BaseBottomSheetDialogFragment() {
 
         binding?.toolbar?.let { it.title = arguments?.getString(TITLE) }
 
-        //need rate from arguments
         binding?.deleteBtn?.let {
             it.visibleIf { arguments?.getParcelable<UserRate>(RATE_KEY)?.status != null }
             it.onClick { callback?.onDeleteRate(rate?.id ?: Constants.NO_ID); dismiss() }
@@ -224,9 +223,6 @@ class EditRateFragment : BaseBottomSheetDialogFragment() {
         cb.ratingBar.rating = rating.div(2f)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getDialogLayout(): Int = R.layout.fragment_edit_rate
 

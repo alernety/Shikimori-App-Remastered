@@ -86,9 +86,6 @@ class UserHistoryFragment : BasePaginationFragment<UserHistoryViewModel, UserHis
         super.onDestroyView()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): UserHistoryPresenter = historyPresenter
 
@@ -97,9 +94,6 @@ class UserHistoryFragment : BasePaginationFragment<UserHistoryViewModel, UserHis
     override val adapter: BasePaginationAdapter
         get() = historyAdapter
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun setTitle(title: String) {
         val text = String.format(context!!.getString(R.string.profile_history_format), title)

@@ -144,18 +144,12 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
             if (url.contains(CHECK_ALL_PREVIOUS_ACTION)) presenter.onCheckAllPrevious(url.replace(CHECK_ALL_PREVIOUS_ACTION, "").toInt())
         }
     }
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override val presenter: EpisodesPresenter
         get() = episodesPresenter
 
     override fun getDialogLayout(): Int = R.layout.fragment_episodes
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(newItems: List<EpisodeViewModel>) {
         adapter.bindItems(newItems)

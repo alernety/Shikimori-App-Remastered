@@ -33,7 +33,6 @@ abstract class BaseDialogFragment : MvpDialogFragment(), BaseFragmentView {
         super.onDestroyView()
     }
 
-    //TODO mb don't use bottom sheet
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return BottomSheetDialog(context!!.wrapTheme(com.google.android.material.R.style.Theme_MaterialComponents_BottomSheetDialog), context!!.getCurrentAscentTheme)
                 .apply {

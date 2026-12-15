@@ -63,7 +63,6 @@ class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMain
         super.onViewCreated(view, savedInstanceState)
         val vb = _viewBinding ?: return
 
-        // Base toolbar is not inflated (onCreateView overridden without super), no need to hide it
 
         vb.pagesContainerView.adapter = PagerAdapter(this)
         vb.pagesContainerView.offscreenPageLimit = 3
@@ -81,9 +80,6 @@ class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMain
         _viewBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): ShikimoriMainPresenter = mainPresenter
 
@@ -95,9 +91,6 @@ class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMain
     override val localNavigator: Navigator
         get() = (parentFragment as RouterProvider).localNavigator
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     inner class PagerAdapter(
             fragment: Fragment

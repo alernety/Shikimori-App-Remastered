@@ -160,25 +160,16 @@ class SearchFragment : BasePaginationFragment<SearchItem, SearchPresenter, Searc
         override fun onQueryTextChange(newText: String?): Boolean = false
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): SearchPresenter = searchPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_search
 
-    ///////////////////////////////////////////////////////////////////////////
-    // CALLBACKS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun onFiltersSelected(tag: String?, appliedFilters: HashMap<String, MutableList<FilterItem>>) {
         getPresenter().onFilterSelected(appliedFilters)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showFilter(type: Type, filters: HashMap<String, MutableList<FilterItem>>) {
         val tag = "filterDialog"

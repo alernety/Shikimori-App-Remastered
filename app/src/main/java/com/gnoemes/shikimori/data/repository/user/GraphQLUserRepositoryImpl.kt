@@ -16,19 +16,6 @@ import io.reactivex.Single
 import org.joda.time.DateTime
 import javax.inject.Inject
 
-/**
- * Partial GraphQL-migrated [UserRepository].
- *
- * Uses [CurrentUserQuery] for fetching the current user profile (read-only) via
- * Apollo/GraphQL, while delegating all other endpoints to [UserApi] (REST):
- *   - auth-related calls
- *   - messages
- *   - history
- *   - friends
- *   - favourites
- *
- * Per migration plan: only read endpoints migrate; mutations stay on REST.
- */
 class GraphQLUserRepositoryImpl @Inject constructor(
     private val apolloClient: ApolloClient,
     private val api: UserApi,
@@ -95,12 +82,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         )
     }
 
-    /**
-     * Safely parse an [Any] value (expected ISO 8601 string from GraphQL
-     * `ISO8601DateTime` scalar) into a Joda-Time [DateTime].
-     *
-     * Returns [DateTime(0)] (epoch) if parsing fails.
-     */
     private fun parseIso8601(value: Any?): DateTime {
         if (value == null) return DateTime(0)
         return when (value) {
@@ -114,7 +95,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         }
     }
 
-    //endregion
 
     //region REST — messages
 
@@ -123,7 +103,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
             .flatMap { api.getUserMessages(it.id, type) }
             .map(messageConverter)
 
-    //endregion
 
     //region REST — profile details
 
@@ -131,7 +110,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         api.getUserProfile(id)
             .map(detailsConverter::convertResponse)
 
-    //endregion
 
     //region REST — friends
 
@@ -139,7 +117,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         api.getUserFriends(id)
             .map(converter)
 
-    //endregion
 
     //region REST — favourites
 
@@ -147,7 +124,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         api.getUserFavourites(id)
             .map(favoriteConverter)
 
-    //endregion
 
     //region REST — clubs
 
@@ -155,17 +131,14 @@ class GraphQLUserRepositoryImpl @Inject constructor(
         api.getUserClubs(id)
             .map(clubConverter)
 
-    //endregion
 
     //region REST — history
 
     override fun getHistory(id: Long, page: Int, limit: Int): Single<List<UserHistory>> =
         api.getUserHistory(id, page, limit)
             .map(historyConverter)
-            // server returns N+1 elements, if next page exists
             .map { if (it.isNotEmpty()) it.take(limit) else it }
 
-    //endregion
 
     //region REST — social actions
 
@@ -177,7 +150,6 @@ class GraphQLUserRepositoryImpl @Inject constructor(
 
     override fun removeFriend(id: Long): Completable = api.deleteFriend(id)
 
-    //endregion
 
     //region Local — user state
 
@@ -187,5 +159,4 @@ class GraphQLUserRepositoryImpl @Inject constructor(
 
     override fun clearUser() = userSource.clearUser()
 
-    //endregion
 }

@@ -129,7 +129,6 @@ class AnimeRateSyncRoomDaoTest {
         dao.insert(entity2).blockingAwait()
 
         val result = dao.getEpisodeCount(100L).blockingGet()
-        // Should return episodes from the second insert (replace) since same animeId
         assertEquals(12, result.toInt())
     }
 }

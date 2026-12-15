@@ -5,7 +5,6 @@ import io.reactivex.Single
 
 interface ChapterDbSource {
 
-//    fun saveChapters(chapters : List<Chapter>) : Completable
 
     fun chapterReaded(mangaId: Long, chapterId: Int): Completable
 

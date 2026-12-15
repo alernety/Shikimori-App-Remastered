@@ -11,7 +11,6 @@ import com.gnoemes.shikimori.entity.common.presentation.shikimori.*
 import com.gnoemes.shikimori.utils.toLink
 import com.gnoemes.shikimori.utils.widgets.ShikimoriLinkMovementMethod
 
-//TODO handle url links
 class ShikimoriTextView @JvmOverloads constructor(
         context: Context,
         attrs: AttributeSet? = null,
@@ -62,7 +61,6 @@ class ShikimoriTextView @JvmOverloads constructor(
     }
 
     private fun appendText(builder: SpannableStringBuilder, it: Text) {
-        // html trims first whitespace
         if (it.text.startsWith(" ")) builder.append(" ")
         builder.append(Html.fromHtml(it.text))
     }

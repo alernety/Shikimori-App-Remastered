@@ -89,13 +89,6 @@ class ChronologyInteratorImplTest {
         weight = weight
     )
 
-    /**
-     * Creates a franchise with proper chain structure:
-     * prequel(0→current) + sequel(current→101) + sequel(101→102) + sequel(102→103)
-     *
-     * This ensures enterNode is found (PREQUEL targeting current item),
-     * and the converter traverses the full chain.
-     */
     private fun createSequelFranchise(
         currentId: Long,
         sequelIds: List<Long>
@@ -103,7 +96,6 @@ class ChronologyInteratorImplTest {
         val relations = mutableListOf<FranchiseRelation>()
         val nodes = mutableListOf<FranchiseNode>()
 
-        // Prequel pointing TO current (makes enterNode non-null)
         relations.add(FranchiseRelation(
             id = 0L,
             sourceId = 0L,
@@ -114,7 +106,6 @@ class ChronologyInteratorImplTest {
             relation = RelationType.PREQUEL
         ))
 
-        // Sequel chain: current → sequel_1 → sequel_2 → ...
         var prevId = currentId
         sequelIds.forEachIndexed { index, sequelId ->
             relations.add(FranchiseRelation(
@@ -129,7 +120,6 @@ class ChronologyInteratorImplTest {
             prevId = sequelId
         }
 
-        // Nodes for all items including prequel and current
         nodes.add(createFranchiseNode(0L, 0))
         nodes.add(createFranchiseNode(currentId, 1))
         sequelIds.forEachIndexed { index, id ->
@@ -198,7 +188,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
 
-        // Converter walks the prequel→sequel chain: current + 3 sequels = 4 items
         assertEquals(4, result.size, "Should have 4 items: current + 3 sequels")
 
         val currentResult = result.find { it.id == currentId }
@@ -226,7 +215,6 @@ class ChronologyInteratorImplTest {
 
         val searchQuery = mapOf("ids" to "0,1,201,202")
 
-        // No user rates at all
         every { userRepository.getUserStatus() } returns UserStatus.AUTHORIZED
         every { userRepository.getMyUserId() } returns Single.just(1L)
         every { rateRepository.getUserRates(1L, target = Type.ANIME, page = any(), limit = any()) } returns Single.just(emptyList())
@@ -236,7 +224,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
 
-        // current + 1 sequel = 2 items
         assertEquals(3, result.size, "Prequel + current + sequel")
         result.forEach { item ->
             assertNull(item.rateStatus, "Item ${item.id} should have null status when user has no rates")
@@ -258,7 +245,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
 
-        // current + 1 sequel = 2 items (prequel node itself is not in results)
         assertEquals(2, result.size, "Current + 1 sequel")
         result.forEach { item ->
             assertNull(item.rateStatus, "Guest user items should all have null status")
@@ -292,7 +278,7 @@ class ChronologyInteratorImplTest {
         assertEquals(5, result.size, "ALL mode should include all nodes")
 
         val expectedStatuses = mapOf(
-            0L to null,         // prequel has no rate
+            0L to null,
             currentId to RateStatus.COMPLETED,
             401L to RateStatus.WATCHING,
             402L to RateStatus.DROPPED,
@@ -331,7 +317,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, "Test Franchise", ChronologyType.MAIN).blockingGet()
 
-        // current + 1 sequel = 2 items (prequel node itself is not in results)
         assertEquals(2, result.size, "Current + 1 sequel")
         val currentResult = result.find { it.id == currentId }
         assertEquals(RateStatus.COMPLETED, currentResult?.rateStatus, "Current item should have COMPLETED status")
@@ -347,7 +332,6 @@ class ChronologyInteratorImplTest {
 
         val searchQuery = mapOf("ids" to "0,1,601,602,603,604")
 
-        // Only rates for current and 602
         val userRates = listOf(
             createUserRate(2001L, currentId, RateStatus.COMPLETED),
             createUserRate(2002L, 602L, RateStatus.WATCHING)
@@ -362,7 +346,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
 
-        // current + 4 sequels = 5 items
         assertEquals(5, result.size, "Should return all 5 items (current + 4 sequels)")
 
         val currentResult = result.find { it.id == currentId }
@@ -382,20 +365,15 @@ class ChronologyInteratorImplTest {
     @Test
     @DisplayName("Rate truncation — interactor must paginate getUserRates to fetch all rates beyond GraphQL 50-row cap")
     fun rateTruncation_interactorMustPaginate() {
-        // Pagination in ChronologyInteratorImpl: getAllUserRates() recurses while
-        // pageRates.size >= GRAPHQL_PAGE_SIZE(50). Page 1 must be FULL (50 items)
-        // to trigger fetching page 2. Page 2 then provides the missing rate.
         val currentId = 1L
-        val missingRateTargetId = 99L // Rate for this item is only on page 2
+        val missingRateTargetId = 99L
 
         val (franchise, allAnime) = createSequelFranchise(currentId, listOf(missingRateTargetId))
 
         val searchQuery = mapOf("ids" to "0,1,99")
 
-        // Page 1: full page of 50 rates — does NOT include the watched item (99L)
         val firstPageRates = (1L..50L).map { createUserRate(1000L + it, it, RateStatus.COMPLETED) }
 
-        // Page 2: has the missing rate for the sequel item
         val secondPageRates = listOf(
             createUserRate(1002L, missingRateTargetId, RateStatus.WATCHING)
         )
@@ -403,7 +381,6 @@ class ChronologyInteratorImplTest {
         every { userRepository.getUserStatus() } returns UserStatus.AUTHORIZED
         every { userRepository.getMyUserId() } returns Single.just(1L)
 
-        // Stub page=1 to return full page (triggers recursion), page=2 to return missing rate
         every {
             rateRepository.getUserRates(1L, target = Type.ANIME, page = 1, limit = any())
         } returns Single.just(firstPageRates)
@@ -417,7 +394,6 @@ class ChronologyInteratorImplTest {
 
         val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
 
-        // The sequel item should have its rate status from page 2
         val missingItem = result.find { it.id == missingRateTargetId }
         assertNotNull(missingItem, "Item $missingRateTargetId should be in results")
         assertEquals(
@@ -426,7 +402,6 @@ class ChronologyInteratorImplTest {
                 "interactor must paginate getUserRates to fetch all user rates beyond the GraphQL 50-row cap"
         )
 
-        // Verify the interactor attempted to fetch page 2
         verify { rateRepository.getUserRates(1L, target = Type.ANIME, page = 2, limit = any()) }
     }
 }

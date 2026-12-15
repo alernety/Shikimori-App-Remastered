@@ -24,7 +24,6 @@ class TopicAdapterDelegate(
         private val navigationCallback: (Type, Long) -> Unit
 ) : AbsListItemAdapterDelegate<TopicViewModel, Any, TopicAdapterDelegate.ViewHolder>() {
 
-    //fallback adapter
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = true
 
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder =

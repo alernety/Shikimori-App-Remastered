@@ -5,10 +5,6 @@ import com.google.gson.Gson
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
-/**
- * Tests for Auth API response models.
- * TokenResponse does not use DateTime, so no custom Gson adapter needed.
- */
 class AuthApiResponseTest {
 
     private val gson = Gson()

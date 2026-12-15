@@ -119,10 +119,8 @@ class FilterSourceImpl @Inject constructor(
                     .toMutableList()
         }
 
-        // Trigger async preload from GraphQL for subsequent calls
         preloadGenresAsync()
 
-        // Fall back to XML-based genres synchronously
         return getGenresFromResources(anime)
     }
 
@@ -134,15 +132,11 @@ class FilterSourceImpl @Inject constructor(
                     .map { (name, value) -> convert(FilterType.GENRE.value, value, name) }
                     .toMutableList()
 
-    /**
-     * Asynchronously preload genres from GraphQL so subsequent calls use fresh server data.
-     * On failure silently keeps the XML fallback — errors are non-fatal for filtering.
-     */
     private fun preloadGenresAsync() {
         genreGraphQLSource.getAnimeGenres()
                 .map { genreConverter.apply(it) }
                 .subscribeOn(Schedulers.io())
-                .subscribe({ genres -> genreCache = genres }, { /* XML fallback remains active */ })
+                .subscribe({ genres -> genreCache = genres }, {
     }
 
     private fun convert(action: String, value: String?, text: String?) = FilterItem(action, value, text)
@@ -187,23 +181,19 @@ class FilterSourceImpl @Inject constructor(
 
         return mutableListOf<FilterItem>()
                 .apply {
-                    //last seasons
                     add(getSeasonFilter(nextSeason, getSeasonYear(seasonQue, nextSeason)))
                     add(getSeasonFilter(season, getSeasonYear(seasonQue, season)))
                     add(getSeasonFilter(prevSeason, getSeasonYear(seasonQue, prevSeason)))
                     add(getSeasonFilter(getPrevSeason(prevSeason), getSeasonYear(seasonQue, getPrevSeason(prevSeason))))
 
-                    //last two years
                     add(getYearFilter(getSeasonYear(seasonQue, nextSeason)))
                     val lastYearSingle = getSeasonYear(seasonQue, nextSeason) - 1
                     add(getYearFilter(lastYearSingle))
 
-                    //Ranges
                     add(getYearFilter(IntRange(2016, lastYearSingle - 1)))
                     add(getYearFilter(2011..2015))
                     add(getYearFilter(2000..2010))
 
-                    //older
                     add(FilterItem(SearchConstants.SEASON, "1950_1999", context.getString(R.string.filter_older)))
                 }
     }

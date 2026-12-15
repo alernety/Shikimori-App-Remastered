@@ -23,8 +23,6 @@ class ShikiAuthenticator @Inject constructor(
 
         if (storedToken == requestToken) {
             synchronized(refreshLock) {
-                // Re-check token after acquiring lock — if another thread already refreshed,
-                // the stored token will have changed and we can skip.
                 val currentToken = "Bearer ${holder.getToken()?.authToken}"
                 if (currentToken == requestToken) {
                     holder.refresh()

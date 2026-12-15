@@ -13,7 +13,6 @@ data class MessageResponse(
         @field:SerializedName("body") val body: String,
         @field:SerializedName("html_body") val htmlBody: String,
         @field:SerializedName("created_at") var dateCreated: DateTime,
-        //TODO Linked content, not only anime (api bug, linked type inside child)
         @field:SerializedName("linked") val linked: AnimeResponse?,
         @field:SerializedName("from") val userFrom: UserBriefResponse,
         @field:SerializedName("to") val userTo: UserBriefResponse

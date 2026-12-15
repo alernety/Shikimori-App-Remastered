@@ -81,17 +81,11 @@ class SimilarFragment : BaseFragment<SimilarPresenter, SimilarView>(), SimilarVi
         getPresenter().onChangeRateStatus(id, newStatus)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): SimilarPresenter = similarPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_default_list
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun showData(items: List<Any>) {
         adapter.bindItems(items)

@@ -48,9 +48,6 @@ abstract class BaseActivity<Presenter : BasePresenter<View>, View : BaseView> : 
         super.onPause()
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     @LayoutRes
     protected abstract fun getLayoutActivity(): Int
@@ -61,9 +58,6 @@ abstract class BaseActivity<Presenter : BasePresenter<View>, View : BaseView> : 
 
     protected abstract val presenter: Presenter
 
-    ///////////////////////////////////////////////////////////////////////////
-    // MVP
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun hideSoftInput() {
         inputMethodManager()?.hideSoftInputFromWindow(currentFocus?.windowToken, 0)

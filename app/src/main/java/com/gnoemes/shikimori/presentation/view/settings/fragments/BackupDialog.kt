@@ -127,15 +127,9 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
         _baseBinding = null
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // GETTERS
-    ///////////////////////////////////////////////////////////////////////////
 
     override fun getDialogLayout(): Int = R.layout.dialog_backup
 
-    ///////////////////////////////////////////////////////////////////////////
-    // METHODS
-    ///////////////////////////////////////////////////////////////////////////
 
     private fun createBackupPrivate(): File {
         val prefs = context!!.getDefaultSharedPreferences().all
@@ -318,7 +312,6 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
                 ?: Constants.NO_ID
     }
 
-    //TODO reflection?
     private val allFields: Map<String, Any> by lazy {
         mapOf(
                 ThemeExtras.THEME_KEY to 0,
