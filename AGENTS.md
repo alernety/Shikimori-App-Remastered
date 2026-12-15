@@ -95,3 +95,17 @@ Test dependencies exist in `app/build.gradle:165-177` — JUnit 5 (Jupiter), Moc
 - `libs/` contains pre-built `.aar`/`.jar` files (drawer-behavior, kotlin-permissions, cicerone, flexbox, ExoPlayer 2.9.6) — some duplicate Gradle deps. `drawer-behavior` is used as source (`com.infideap.drawerbehavior.AdvanceDrawerLayout`) despite the AAR being commented out.
 - Gradle daemon uses JetBrains JDK 21 toolchain (`gradle/gradle-daemon-jvm.properties`).
 - No ktlint, detekt, spotless, `.editorconfig`, or `lint.xml` configured. Follow existing code — 4-space indent.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub issues in the fork `alernety/Shikimori-App-Remastered` (gh default pinned there; upstream `gnoemes/…` is read-only). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles; label string equals role name. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
