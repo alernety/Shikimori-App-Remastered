@@ -1,0 +1,89 @@
+#!/bin/sh
+# pre-commit: reject staged files larger than 5,000 tokens (tokens = bytes / 4).
+#
+# Only files ADDED/COPIED/MODIFIED/RENAMED in this commit are checked, and only
+# their staged (index) content. Files not authored by agents (lockfiles,
+# codegen, vendored binaries, legal boilerplate) are skipped — see should_skip()
+# below; extend that list there rather than weakening the limit.
+#
+# Install (once per clone):  git config core.hooksPath .githooks
+
+MAX_TOKENS=5000
+MAX_BYTES=$((MAX_TOKENS * 4))
+
+# Skip: lockfiles, codegen, vendored/binary assets, legal boilerplate.
+should_skip() {
+	case "$1" in
+	# lockfiles / dependency resolutions
+	*.lock|*.lockfile|*lock.json|*lock.yaml|*lock.yml) return 0 ;;
+	package-lock.json|npm-shrinkwrap.json|yarn.lock|pnpm-lock.yaml|bun.lockb) return 0 ;;
+	composer.lock|Podfile.lock|Podfile.resolved|Cargo.lock|gradle.lockfile) return 0 ;;
+	*/verification-metadata.xml) return 0 ;;
+	# codegen / build tool output
+	*.min.js|*.min.css|*.map) return 0 ;;
+	*.pb.go|*.pb.cc|*.pb.h|*.grpc.pb.go|*_pb2.py|*.pb.rb) return 0 ;;
+	*.generated.*|*.Designer.cs|*.g.dart|*.freezed.dart) return 0 ;;
+	*/generated/*|*/gen/|google-services.json) return 0 ;;
+	# vendored trees
+	*/vendor/*|*/third_party/*|*/node_modules/*|*/dist/) return 0 ;;
+	# binaries & non-source assets (bytes/4 is meaningless for these)
+	*.png|*.jpg|*.jpeg|*.gif|*.webp|*.bmp|*.ico|*.tif|*.tiff) return 0 ;;
+	*.aar|*.jar|*.war|*.apk|*.zip|*.gz|*.tar|*.7z|*.rar|*.xz) return 0 ;;
+	*.so|*.dll|*.dylib|*.a|*.o|*.class|*.dex|*.exe|*.bin) return 0 ;;
+	*.ttf|*.otf|*.woff|*.woff2|*.eot) return 0 ;;
+	*.mp3|*.mp4|*.wav|*.ogg|*.webm|*.pdf|*.jks|*.keystore) return 0 ;;
+	# legal boilerplate
+	LICENSE*|NOTICE*|COPYING*) return 0 ;;
+	esac
+	return 1
+}
+
+# "size<TAB>path" lines for every oversized staged file (empty when all ok).
+over=$(git diff --cached --name-only --diff-filter=ACMRT -z |
+	while IFS= read -r -d '' file; do
+		should_skip "$file" && continue
+		size=$(git cat-file -s ":$file" 2>/dev/null) || continue
+		[ -n "$size" ] && [ "$size" -gt "$MAX_BYTES" ] || continue
+		printf '%s\t%s\n' "$size" "$file"
+	done)
+
+[ -z "$over" ] && exit 0
+
+count=$(printf '%s\n' "$over" | wc -l | tr -d ' ')
+violations=""
+while read -r sz file; do
+	[ -n "$sz" ] || continue
+	violations="$violations
+  $file - $sz bytes ~ $(( (sz + 3) / 4 )) tokens (limit: $MAX_TOKENS)"
+done <<EOF_LIST
+$over
+EOF_LIST
+
+cat >&2 <<MSG
+
+pre-commit: $count staged file(s) exceed the $MAX_TOKENS-token limit
+(limit = $MAX_BYTES bytes, since tokens ~= bytes / 4)
+$violations
+
+HOW TO SPLIT THE FILE:
+  1. Find natural seams - one class / one screen / one concern per file.
+     In this repo that usually means: split a God-Activity or God-Presenter
+     into focused classes, or move helper/extension code into its own file
+     in the same package (presentation/, entity/, data/).
+  2. Move each chunk into its own new file, keeping every file under
+     $MAX_BYTES bytes:
+       # start from the original, then trim it down to the first chunk
+       git mv path/to/Big.kt path/to/BigPartA.kt
+       # create the remaining files with descriptive names (no part1/part2):
+       #   git add path/to/BigPartB.kt path/to/BigPartC.kt
+  3. Fix references: imports, DI @Provides/@Inject sites, layout ids,
+     XML resource names.
+  4. Re-check sizes (each new file < $MAX_BYTES bytes), then commit again.
+
+If this file is a lockfile, generated artifact, vendored or binary asset,
+it is skipped automatically - add a matching pattern to should_skip() in
+.githooks/pre-commit instead of splitting it.
+Bypass (not recommended): git commit --no-verify
+
+MSG
+exit 1
