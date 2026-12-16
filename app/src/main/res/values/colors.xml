@@ -59,7 +59,7 @@
     <color name="amoled_colorTransparentBackground">#99000000</color>
     <color name="amoled_colorOnTransparentBackground">#99ffffff</color>
     <color name="amoled_colorDialogSurface">#212121</color>
-    <color name="amoled_colorRateMenuBackground">#0d0d0d</color>
+    <color name="amoled_colorRateMenuBackground">#212121</color>
     <color name="amoled_colorRateDialog">#212121</color>
     <color name="amoled_colorSnackBar">#212121</color>
 
