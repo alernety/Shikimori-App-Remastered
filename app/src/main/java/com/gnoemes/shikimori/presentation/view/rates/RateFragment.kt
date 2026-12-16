@@ -48,6 +48,7 @@ import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.OverlapHeaderScrollingBehavior
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.internal.NavigationMenuView
 import com.google.android.material.snackbar.Snackbar
 import javax.inject.Inject
@@ -202,6 +203,9 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
         b.drawer.apply {
             val toggle = ActionBarDrawerToggle(
                     activity, b.drawer, b.toolbar, R.string.rate_drawer_open, R.string.rate_drawer_close)
+
+            toggle.drawerArrowDrawable.setColor(
+                    MaterialColors.getColor(b.toolbar, com.google.android.material.R.attr.colorOnSurface))
 
             addDrawerListener(toggle)
             setViewScale(Gravity.START, 0.9f)
