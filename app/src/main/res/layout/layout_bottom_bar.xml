@@ -7,7 +7,7 @@
     android:layout_gravity="bottom"
     app:elevation="0dp"
     app:itemBackground="?attr/selectableItemBackgroundBorderless"
-    app:itemIconTint="@drawable/bottom_nav_item_color"
+    app:itemIconTint="@drawable/bottom_nav_item_icon_color"
     app:itemTextColor="@drawable/bottom_nav_item_color"
     app:layout_behavior="@string/appbar_scrolling_view_behavior"
     app:menu="@menu/menu_bottom">
