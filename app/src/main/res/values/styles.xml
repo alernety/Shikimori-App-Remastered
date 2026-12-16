@@ -100,7 +100,7 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="CircleShapeAppearance" parent="ShapeAppearance.MaterialComponents">
+    <style name="CircleShapeAppearance" parent="ShapeAppearance.Material3.Corner.Full">
         <item name="cornerSizeBottomLeft">24dp</item>
         <item name="cornerSizeBottomRight">24dp</item>
         <item name="cornerSizeTopRight">24dp</item>
@@ -111,7 +111,7 @@
         <item name="cornerFamilyBottomRight">rounded</item>
     </style>
 
-    <style name="CircleButtonStyle" parent="Widget.MaterialComponents.Button.OutlinedButton">
+    <style name="CircleButtonStyle" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:padding">0dp</item>
@@ -135,7 +135,7 @@
         <item name="rippleColor">@color/selector_button_ripple_color</item>
     </style>
 
-    <style name="FilledCircleButtonStyle" parent="Widget.MaterialComponents.Button.OutlinedButton">
+    <style name="FilledCircleButtonStyle" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:padding">0dp</item>
@@ -149,7 +149,7 @@
         <item name="shapeAppearance">@style/CircleShapeAppearance</item>
     </style>
 
-    <style name="AscentChipStyle" parent="Widget.MaterialComponents.Chip.Choice">
+    <style name="AscentChipStyle" parent="Widget.Material3.Chip.Filter">
         <item name="checkedIcon">@drawable/ic_circle_check</item>
         <item name="checkedIconVisible">true</item>
         <item name="android:stateListAnimator" tools:targetApi="lollipop">@null</item>
@@ -158,7 +158,7 @@
         <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
-    <style name="ActionChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+    <style name="ActionChipStyle" parent="Widget.Material3.Chip.Assist">
         <item name="android:textColor">?attr/colorSecondary</item>
         <item name="chipBackgroundColor">@drawable/selector_action_chip_background_color</item>
         <item name="chipStrokeColor">@drawable/selector_action_chip_stroke_color</item>
@@ -169,7 +169,7 @@
         </item>
     </style>
 
-    <style name="FilterChipStyle" parent="Widget.MaterialComponents.Chip.Filter">
+    <style name="FilterChipStyle" parent="Widget.Material3.Chip.Filter">
         <item name="android:textColor">?attr/colorSecondary</item>
         <item name="chipBackgroundColor">@color/selector_filter_chip_background_color</item>
         <item name="chipSurfaceColor">@android:color/transparent</item>
@@ -182,7 +182,7 @@
         <item name="android:outlineAmbientShadowColor" tools:targetApi="p">?attr/colorSecondaryTransparent</item>
     </style>
 
-    <style name="EntryChipStyle" parent="Widget.MaterialComponents.Chip.Entry">
+    <style name="EntryChipStyle" parent="Widget.Material3.Chip.Input">
         <item name="android:textColor">?attr/colorSecondary</item>
         <item name="chipBackgroundColor">?attr/colorSecondaryTransparent</item>
         <item name="chipStrokeColor">?attr/colorSecondaryTransparent</item>
@@ -195,7 +195,7 @@
         </item>
     </style>
 
-    <style name="ActionUnelevatedButtonStyle" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+    <style name="ActionUnelevatedButtonStyle" parent="Widget.Material3.Button.UnelevatedButton">
         <item name="android:textColor">@drawable/selector_action_button_text_color</item>
         <item name="backgroundTint">@drawable/selector_action_button_background_color</item>
         <item name="strokeColor">@drawable/selector_action_button_stroke_color</item>
@@ -209,7 +209,7 @@
         <item name="android:letterSpacing" tools:targetApi="lollipop">0.03</item>
     </style>
 
-    <style name="OutlinedButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Icon">
+    <style name="OutlinedButtonStyle" parent="Widget.Material3.Button.TextButton.Icon">
         <item name="android:textColor">@color/selector_circle_button_text_color</item>
         <item name="backgroundTint">@color/selector_circle_button_background_color</item>
         <item name="strokeColor">@color/selector_circle_button_stroke_color</item>
@@ -224,26 +224,26 @@
         <item name="android:letterSpacing" tools:targetApi="lollipop">0.03</item>
     </style>
 
-    <style name="BackDropCardStyle" parent="Widget.MaterialComponents.CardView">
+    <style name="BackDropCardStyle" parent="Widget.Material3.CardView.Elevated">
         <item name="shapeAppearance">@style/BackDropShapeStyle</item>
         <item name="cardPreventCornerOverlap">true</item>
     </style>
 
-    <style name="BackDropShapeStyle" parent="ShapeAppearance.MaterialComponents">
+    <style name="BackDropShapeStyle" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerSize">16sp</item>
         <item name="cornerSizeBottomRight">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerFamily">rounded</item>
     </style>
 
-    <style name="RightRoundShapeStyle" parent="ShapeAppearance.MaterialComponents">
+    <style name="RightRoundShapeStyle" parent="ShapeAppearance.Material3.SmallComponent">
         <item name="cornerSize">4dp</item>
         <item name="cornerSizeTopLeft">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerFamily">rounded</item>
     </style>
 
-    <style name="LeftRoundShapeStyle" parent="ShapeAppearance.MaterialComponents">
+    <style name="LeftRoundShapeStyle" parent="ShapeAppearance.Material3.SmallComponent">
         <item name="cornerSize">4dp</item>
         <item name="cornerSizeTopRight">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
