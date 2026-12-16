@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Active icon sits on the colorSecondaryContainer pill, so it must use the
+         container's foreground color; colorSecondary equals the container color in
+         ascent styles, which made the checked icon invisible. -->
+    <item android:color="?attr/colorOnSecondaryContainer" android:state_checked="true" />
+    <item android:color="?attr/colorOnTransparentBackground" android:state_checked="false" />
+</selector>
