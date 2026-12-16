@@ -20,9 +20,20 @@
     </style>
 
     <style name="ShikimoriAppTheme.Launch" parent="Theme.SplashScreen">
+        <item name="colorPrimary">@color/seed_light_primary</item>
         <item name="windowSplashScreenBackground">@color/seed_light_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launch_screen_logo</item>
         <item name="postSplashScreenTheme">@style/ShikimoriAppTheme.Base</item>
+    </style>
+
+    <style name="ShikimoriAppTheme.Launch.Dark" parent="ShikimoriAppTheme.Launch">
+        <item name="colorPrimary">@color/seed_dark_primary</item>
+        <item name="windowSplashScreenBackground">@color/seed_dark_background</item>
+    </style>
+
+    <style name="ShikimoriAppTheme.Launch.Amoled" parent="ShikimoriAppTheme.Launch">
+        <item name="colorPrimary">@color/seed_dark_primary</item>
+        <item name="windowSplashScreenBackground">@color/amoled_colorBackground</item>
     </style>
 
     <style name="ShikimoriAppTheme.Player" parent="ShikimoriAppTheme.Base">
