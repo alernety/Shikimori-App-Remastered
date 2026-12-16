@@ -122,6 +122,13 @@
     <color name="colorSecondary_blue_transparent">#1f2196f3</color>
     <color name="colorSecondary_purple">#e358fb</color>
     <color name="colorSecondary_purple_transparent">#1fe358fb</color>
+    <color name="colorAccentLight_red">#c62828</color>
+    <color name="colorAccentLight_orange">#d84315</color>
+    <color name="colorAccentLight_yellow">#9a6700</color>
+    <color name="colorAccentLight_green">#2e7d32</color>
+    <color name="colorAccentLight_cyan">#00838f</color>
+    <color name="colorAccentLight_blue">#1565c0</color>
+    <color name="colorAccentLight_purple">#8e24aa</color>
 
     <color name="status_anons">#ff2d58</color>
     <color name="status_ongoing">#0088ff</color>

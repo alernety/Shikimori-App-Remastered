@@ -8,6 +8,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ViewAscentPreferenceBinding
+import com.gnoemes.shikimori.utils.visibleIf
 
 class AscentPreference @JvmOverloads constructor(context: Context,
                                                  attrs: AttributeSet? = null,
@@ -33,6 +34,8 @@ class AscentPreference @JvmOverloads constructor(context: Context,
         holder.itemView.isClickable = false
         val binding = ViewAscentPreferenceBinding.bind(holder.itemView)
         with(binding) {
+            ascentSummaryView.text = context.getString(R.string.settings_theme_ascent_auto_summary)
+            ascentSummaryView.visibleIf { ascentStyle == R.style.AscentStyle_Auto }
             var id = getIdFromStyle(ascentStyle)
             chipGroup.check(id)
             chipGroup.setOnCheckedChangeListener { group, checkedId ->

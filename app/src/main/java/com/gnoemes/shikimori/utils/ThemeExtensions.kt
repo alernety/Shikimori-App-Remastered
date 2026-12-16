@@ -43,14 +43,14 @@ private fun themeStyle(theme: Theme): Int = when (theme) {
     Theme.AMOLED -> R.style.ShikimoriAppTheme_Amoled
 }
 
-private fun ascentStyle(ascent: AscentTheme): Int = when (ascent) {
-    AscentTheme.RED -> R.style.AscentStyle_Red
-    AscentTheme.ORANGE -> R.style.AscentStyle_Orange
-    AscentTheme.YELLOW -> R.style.AscentStyle_Yellow
-    AscentTheme.GREEN -> R.style.AscentStyle_Green
-    AscentTheme.CYAN -> R.style.AscentStyle_Cyan
-    AscentTheme.BLUE -> R.style.AscentStyle_Blue
-    AscentTheme.PURPLE -> R.style.AscentStyle_Purple
+private fun ascentStyle(ascent: AscentTheme, light: Boolean): Int = when (ascent) {
+    AscentTheme.RED -> if (light) R.style.AscentStyle_Red_Light else R.style.AscentStyle_Red
+    AscentTheme.ORANGE -> if (light) R.style.AscentStyle_Orange_Light else R.style.AscentStyle_Orange
+    AscentTheme.YELLOW -> if (light) R.style.AscentStyle_Yellow_Light else R.style.AscentStyle_Yellow
+    AscentTheme.GREEN -> if (light) R.style.AscentStyle_Green_Light else R.style.AscentStyle_Green
+    AscentTheme.CYAN -> if (light) R.style.AscentStyle_Cyan_Light else R.style.AscentStyle_Cyan
+    AscentTheme.BLUE -> if (light) R.style.AscentStyle_Blue_Light else R.style.AscentStyle_Blue
+    AscentTheme.PURPLE -> if (light) R.style.AscentStyle_Purple_Light else R.style.AscentStyle_Purple
     AscentTheme.AUTO -> R.style.AscentStyle_Auto
 }
 
@@ -78,7 +78,7 @@ var Context.getCurrentNightTheme: Int
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.NIGHT_THEME_KEY, value)
 
 var Context.getCurrentAscentTheme: Int
-    get() = ascentStyle(parsedAscent())
+    get() = ascentStyle(parsedAscent(), resolveAppearance().theme == Theme.DEFAULT)
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.ASCENT_KEY, value)
 
 var Context.getNightThemeStartTime: LocalTime
@@ -109,7 +109,8 @@ fun Activity.setTheme(recreationRunnable: Runnable? = null) {
     if (parsedNightTheme() != null) scheduleNightTheme(recreationRunnable)
 
     when {
-        resolved.ascent != AscentTheme.AUTO -> theme.applyStyle(ascentStyle(resolved.ascent), true)
+        resolved.ascent != AscentTheme.AUTO ->
+            theme.applyStyle(ascentStyle(resolved.ascent, resolved.theme == Theme.DEFAULT), true)
         resolved.palette is Palette.Dynamic -> applyDynamicPalette(resolved)
     }
 }
@@ -147,7 +148,7 @@ fun Context.wrapTheme(@StyleRes style: Int): ContextThemeWrapper {
     val themed = ContextThemeWrapper(ContextThemeWrapper(this, style), themeStyle(resolved.theme))
     return when {
         resolved.ascent != AscentTheme.AUTO -> {
-            themed.theme.applyStyle(ascentStyle(resolved.ascent), true)
+            themed.theme.applyStyle(ascentStyle(resolved.ascent, resolved.theme == Theme.DEFAULT), true)
             themed
         }
 
