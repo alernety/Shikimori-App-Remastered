@@ -38,9 +38,9 @@
                 android:layout_height="40dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginLeft="16dp"
-                app:chipBackgroundColor="?attr/colorSecondaryContainer"
+                app:chipBackgroundColor="?attr/colorPrimary"
                 app:chipIcon="@drawable/ic_auto_palette"
-                app:chipIconTint="?attr/colorOnSecondaryContainer" />
+                app:chipIconTint="?attr/colorOnPrimary" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/redView"

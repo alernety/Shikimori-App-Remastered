@@ -25,7 +25,7 @@ class AscentPreference @JvmOverloads constructor(context: Context,
     }
 
     override fun onSetInitialValue(defaultValue: Any?) {
-        if (defaultValue is Int) setAscentStyle(defaultValue)
+        if (defaultValue is Int) setAscentStyle(styleOf(defaultValue))
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
@@ -47,10 +47,32 @@ class AscentPreference @JvmOverloads constructor(context: Context,
         this.ascentStyle = ascentStyle
 
         notifyChanged()
-        persistInt(ascentStyle)
+        persistInt(indexOf(ascentStyle))
     }
 
     fun getAscentStyle(): Int = ascentStyle
+
+    private fun styleOf(index: Int): Int = when (index) {
+        0 -> R.style.AscentStyle_Red
+        1 -> R.style.AscentStyle_Orange
+        2 -> R.style.AscentStyle_Yellow
+        3 -> R.style.AscentStyle_Green
+        4 -> R.style.AscentStyle_Cyan
+        5 -> R.style.AscentStyle_Blue
+        6 -> R.style.AscentStyle_Purple
+        else -> R.style.AscentStyle_Auto
+    }
+
+    private fun indexOf(@StyleRes ascentStyle: Int): Int = when (ascentStyle) {
+        R.style.AscentStyle_Red -> 0
+        R.style.AscentStyle_Orange -> 1
+        R.style.AscentStyle_Yellow -> 2
+        R.style.AscentStyle_Green -> 3
+        R.style.AscentStyle_Cyan -> 4
+        R.style.AscentStyle_Blue -> 5
+        R.style.AscentStyle_Purple -> 6
+        else -> 7
+    }
 
     private fun getIdFromStyle(@StyleRes style: Int): Int = when (style) {
         R.style.AscentStyle_Auto -> R.id.autoView
