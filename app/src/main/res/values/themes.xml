@@ -21,19 +21,26 @@
 
     <style name="ShikimoriAppTheme.Launch" parent="Theme.SplashScreen">
         <item name="colorPrimary">@color/seed_light_primary</item>
-        <item name="windowSplashScreenBackground">@color/seed_light_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launch_screen_logo</item>
+        <!-- System splash (API 31+) is drawn by the OS from this manifest theme before
+             SplashActivity.onCreate() runs, so it can never follow the user's theme.
+             Transparent keeps it white-free for every theme; the adaptive Material You
+             icon floats over the wallpaper. The themed variants below cover API < 31,
+             where the compat splash resolves the theme applied at runtime. -->
+        <item name="windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/ShikimoriAppTheme.Base</item>
     </style>
 
     <style name="ShikimoriAppTheme.Launch.Dark" parent="ShikimoriAppTheme.Launch">
         <item name="colorPrimary">@color/seed_dark_primary</item>
         <item name="windowSplashScreenBackground">@color/seed_dark_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launch_screen_logo</item>
     </style>
 
     <style name="ShikimoriAppTheme.Launch.Amoled" parent="ShikimoriAppTheme.Launch">
         <item name="colorPrimary">@color/seed_dark_primary</item>
         <item name="windowSplashScreenBackground">@color/amoled_colorBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launch_screen_logo</item>
     </style>
 
     <style name="ShikimoriAppTheme.Player" parent="ShikimoriAppTheme.Base">
