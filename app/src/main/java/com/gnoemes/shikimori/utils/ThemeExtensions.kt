@@ -43,7 +43,7 @@ private fun themeStyle(theme: Theme): Int = when (theme) {
     Theme.AMOLED -> R.style.ShikimoriAppTheme_Amoled
 }
 
-private fun ascentStyle(ascent: AscentTheme, light: Boolean): Int = when (ascent) {
+internal fun ascentStyle(ascent: AscentTheme, light: Boolean): Int = when (ascent) {
     AscentTheme.RED -> if (light) R.style.AscentStyle_Red_Light else R.style.AscentStyle_Red
     AscentTheme.ORANGE -> if (light) R.style.AscentStyle_Orange_Light else R.style.AscentStyle_Orange
     AscentTheme.YELLOW -> if (light) R.style.AscentStyle_Yellow_Light else R.style.AscentStyle_Yellow
@@ -115,7 +115,7 @@ fun Activity.setTheme(recreationRunnable: Runnable? = null) {
     }
 }
 
-private fun Activity.applyDynamicPalette(resolved: ResolvedAppearance) {
+internal fun Activity.applyDynamicPalette(resolved: ResolvedAppearance) {
     DynamicColors.applyToActivityIfAvailable(
         this,
         DynamicColorsOptions.Builder().setThemeOverlay(dynamicOverlay(resolved)).build()

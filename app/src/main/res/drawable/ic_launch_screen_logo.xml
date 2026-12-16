@@ -19,7 +19,7 @@
             android:strokeAlpha="1"
             android:strokeLineJoin="miter"
             android:strokeWidth="1"
-            android:fillColor="#d32325"
+            android:fillColor="?attr/colorPrimary"
             android:strokeColor="#00000000"
             android:fillAlpha="1"
             android:strokeLineCap="butt"/>
