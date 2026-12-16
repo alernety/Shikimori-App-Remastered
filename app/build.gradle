@@ -129,6 +129,7 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:' + versions.constraint
     implementation 'androidx.fragment:fragment-ktx:' + versions.androidxFragment
     implementation 'androidx.core:core-ktx:' + versions.ktx
+    implementation 'androidx.core:core-splashscreen:' + versions.splashscreen
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'com.google.android.material:material:' + versions.material
     implementation 'androidx.palette:palette:1.0.0'

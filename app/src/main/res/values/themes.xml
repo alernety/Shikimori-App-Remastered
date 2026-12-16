@@ -19,11 +19,10 @@
         <item name="themeStrokeWidth">0dp</item>
     </style>
 
-    <style name="ShikimoriAppTheme.Launch" parent="ShikimoriAppTheme.Base">
-        <item name="colorPrimary">@color/default_colorPrimary</item>
-        <item name="colorPrimaryDark">@color/default_colorPrimaryVariant</item>
-        <item name="colorSecondary">@color/default_colorSecondary</item>
-        <item name="android:windowBackground">@drawable/launch_screen</item>
+    <style name="ShikimoriAppTheme.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/seed_light_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launch_screen_logo</item>
+        <item name="postSplashScreenTheme">@style/ShikimoriAppTheme.Base</item>
     </style>
 
     <style name="ShikimoriAppTheme.Player" parent="ShikimoriAppTheme.Base">
