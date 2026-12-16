@@ -10,8 +10,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.entity.app.domain.AscentTheme
-import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.AscentPreference
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemePreference
@@ -63,31 +61,12 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
     }
 
     private fun saveTheme() {
-        prefs().putInt(ThemeExtras.THEME_KEY, getTheme(themePreference.getTheme()))
-        prefs().putInt(ThemeExtras.ASCENT_KEY, getAscentTheme(ascentPreference.getAscentStyle()))
-        prefs().putInt(ThemeExtras.NIGHT_THEME_KEY, getTheme(themePreference.getNightTheme()))
+        prefs().putInt(ThemeExtras.THEME_KEY, ThemeStyles.themeIndexOf(themePreference.getTheme()))
+        prefs().putInt(ThemeExtras.ASCENT_KEY, ThemeStyles.ascentIndexOf(ascentPreference.getAscentStyle()))
+        prefs().putInt(ThemeExtras.NIGHT_THEME_KEY, ThemeStyles.themeIndexOf(themePreference.getNightTheme()))
         prefs().putInt(ThemeExtras.NIGHT_THEME_START_KEY, themePreference.getNightModeStartTime())
         prefs().putInt(ThemeExtras.NIGHT_THEME_END_KEY, themePreference.getNightModeEndTime())
         activity?.onBackPressed()
-    }
-
-    private fun getAscentTheme(ascentStyle: Int): Int = when (ascentStyle) {
-        R.style.AscentStyle_Auto -> AscentTheme.AUTO.index
-        R.style.AscentStyle_Red -> AscentTheme.RED.index
-        R.style.AscentStyle_Orange -> AscentTheme.ORANGE.index
-        R.style.AscentStyle_Yellow -> AscentTheme.YELLOW.index
-        R.style.AscentStyle_Green -> AscentTheme.GREEN.index
-        R.style.AscentStyle_Cyan -> AscentTheme.CYAN.index
-        R.style.AscentStyle_Blue -> AscentTheme.BLUE.index
-        R.style.AscentStyle_Purple -> AscentTheme.PURPLE.index
-        else -> AscentTheme.AUTO.index
-    }
-
-    private fun getTheme(theme: Int): Int = when (theme) {
-        R.style.ShikimoriAppTheme_Default -> Theme.DEFAULT.index
-        R.style.ShikimoriAppTheme_Dark -> Theme.DARK.index
-        R.style.ShikimoriAppTheme_Amoled -> Theme.AMOLED.index
-        else -> -1
     }
 
     override fun onDestroy() {
