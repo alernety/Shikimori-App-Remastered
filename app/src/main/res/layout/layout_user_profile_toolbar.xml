@@ -27,11 +27,11 @@
             android:layout_height="214dp" />
 
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
+            android:background="?attr/colorSurface"
             android:fitsSystemWindows="true"
             app:contentInsetStart="16dp"
             app:contentInsetStartWithNavigation="0dp"
@@ -65,7 +65,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/avatarView"
                 tools:text="ヴァシリサセメノフ" />
 
-        </androidx.appcompat.widget.Toolbar>
+        </com.google.android.material.appbar.MaterialToolbar>
 
     </com.google.android.material.appbar.CollapsingToolbarLayout>
 

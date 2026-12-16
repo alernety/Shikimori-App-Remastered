@@ -9,7 +9,7 @@
     app:elevation="4dp"
     app:layout_collapseMode="pin">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
@@ -22,11 +22,11 @@
         app:titleTextAppearance="@style/ToolbarSmallTextAppearance"
         app:titleTextColor="?attr/colorOnPrimary" />
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/searchToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
+        android:background="?attr/colorSurfaceContainer"
         android:visibility="gone">
 
         <androidx.appcompat.widget.SearchView
@@ -40,6 +40,6 @@
             app:queryHint="@string/translation_author_hint"
             app:searchIcon="@null" />
 
-    </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.MaterialToolbar>
 
 </com.google.android.material.appbar.AppBarLayout>

@@ -75,7 +75,7 @@
             android:layout_marginBottom="12dp"
             android:layout_weight="0"
             android:visibility="gone"
-            app:SpinKit_Color="?attr/colorSecondary"
+            app:SpinKit_Color="?attr/colorPrimary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

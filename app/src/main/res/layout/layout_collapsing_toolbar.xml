@@ -31,7 +31,7 @@
             android:id="@+id/headLayout"
             layout="@layout/layout_details_head" />
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             style="@style/ToolbarStyle"
             android:layout_width="match_parent"
