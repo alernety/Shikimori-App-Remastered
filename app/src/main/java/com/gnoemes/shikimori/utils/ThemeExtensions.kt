@@ -143,7 +143,7 @@ fun Activity.scheduleNightTheme(runnable: Runnable?) {
     themeHandler.postDelayed(runnable, delayMills.toLong())
 }
 
-fun Context.wrapTheme(@StyleRes style: Int): ContextThemeWrapper {
+fun Context.wrapTheme(@StyleRes style: Int): Context {
     val resolved = resolveAppearance()
     val themed = ContextThemeWrapper(ContextThemeWrapper(this, style), themeStyle(resolved.theme))
     return when {
@@ -154,12 +154,8 @@ fun Context.wrapTheme(@StyleRes style: Int): ContextThemeWrapper {
 
         resolved.palette is Palette.Dynamic -> {
             val dynamic = DynamicColors.wrapContextIfAvailable(themed, dynamicOverlay(resolved))
-            if (dynamic is ContextThemeWrapper) {
-                if (resolved.theme == Theme.AMOLED) dynamic.theme.applyStyle(R.style.ThemeOverlay_Shikimori_AmoledSurfaces, true)
-                dynamic
-            } else {
-                themed
-            }
+            if (resolved.theme == Theme.AMOLED) dynamic.theme.applyStyle(R.style.ThemeOverlay_Shikimori_AmoledSurfaces, true)
+            dynamic
         }
 
         else -> themed
