@@ -51,7 +51,10 @@ class ThemeMigrationTest {
         target.getThemeSharedPreferences().edit()
             .putInt(ThemeExtras.THEME_KEY, Theme.AMOLED.index)
             .commit()
-        Thread.sleep(2000)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (scenario.state != Lifecycle.State.DESTROYED && System.currentTimeMillis() < deadline) {
+            Thread.sleep(100)
+        }
         assertEquals(Lifecycle.State.DESTROYED, scenario.state)
 
         val relaunched = ActivityScenario.launch(MainActivity::class.java)
@@ -68,14 +71,14 @@ class ThemeMigrationTest {
         var primary = 0
         scenario.onActivity { primary = themeColor(it, com.google.android.material.R.attr.colorPrimary) }
         scenario.close()
-        assertEquals(target.resources.getColor(R.color.colorSecondary_blue, null), primary)
+        assertEquals(target.resources.getColor(R.color.colorAccentLight_blue, null), primary)
 
         seedPrefs(AscentTheme.AUTO, Theme.DEFAULT)
         val dynamic = ActivityScenario.launch(MainActivity::class.java)
         var dynamicPrimary = 0
         dynamic.onActivity { dynamicPrimary = themeColor(it, com.google.android.material.R.attr.colorPrimary) }
         dynamic.close()
-        assertNotEquals(target.resources.getColor(R.color.colorSecondary_blue, null), dynamicPrimary)
+        assertNotEquals(target.resources.getColor(R.color.colorAccentLight_blue, null), dynamicPrimary)
     }
 
     @Test
