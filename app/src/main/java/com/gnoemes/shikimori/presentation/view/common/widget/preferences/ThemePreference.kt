@@ -40,7 +40,7 @@ class ThemePreference @JvmOverloads constructor(context: Context,
     }
 
     override fun onSetInitialValue(defaultValue: Any?) {
-        if (defaultValue is Int) setTheme(defaultValue)
+        if (defaultValue is Int) setTheme(styleOf(defaultValue))
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
@@ -157,12 +157,25 @@ class ThemePreference @JvmOverloads constructor(context: Context,
 
     fun setTheme(@StyleRes theme: Int) {
         this.theme = theme
-
+        persistInt(indexOf(theme))
         notifyChanged()
-        persistInt(theme)
     }
 
     fun getTheme(): Int = theme
+
+    private fun styleOf(index: Int): Int = when (index) {
+        0 -> R.style.ShikimoriAppTheme_Default
+        1 -> R.style.ShikimoriAppTheme_Dark
+        2 -> R.style.ShikimoriAppTheme_Amoled
+        else -> R.style.ShikimoriAppTheme_Default
+    }
+
+    private fun indexOf(@StyleRes theme: Int): Int = when (theme) {
+        R.style.ShikimoriAppTheme_Default -> 0
+        R.style.ShikimoriAppTheme_Dark -> 1
+        R.style.ShikimoriAppTheme_Amoled -> 2
+        else -> -1
+    }
 
     fun setNightTheme(@StyleRes theme: Int) {
         this.nightTheme = theme
