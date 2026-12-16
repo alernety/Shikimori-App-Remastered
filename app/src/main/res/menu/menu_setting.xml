@@ -12,7 +12,7 @@
         android:id="@+id/item_accept"
         android:icon="@drawable/ic_check"
         android:title="@string/common_accept"
-        app:iconTint="?attr/colorOnPrimary"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="ifRoom" />
 
 </menu>

@@ -62,6 +62,7 @@
                     android:layout_height="wrap_content"
                     android:background="@android:color/transparent"
                     android:fitsSystemWindows="true"
+                    android:theme="@style/ThemeOverlay.Shikimori.ToolbarSurface"
                     app:contentInsetStart="0dp"
                     app:contentInsetStartWithNavigation="0dp"
                     app:popupTheme="@style/PopupMenuTheme"

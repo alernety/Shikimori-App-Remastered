@@ -39,6 +39,19 @@
         <item name="android:tint">?attr/colorOnPrimary</item>
     </style>
 
+    <style name="Toolbar.Button.Navigation.Surface" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Toolbar.Button.Overflow.Surface" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="ThemeOverlay.Shikimori.ToolbarSurface" parent="">
+        <item name="toolbarNavigationButtonStyle">@style/Toolbar.Button.Navigation.Surface</item>
+        <item name="actionOverflowButtonStyle">@style/Toolbar.Button.Overflow.Surface</item>
+    </style>
+
     <style name="RateChooserTextAppearance">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?colorOnSurface</item>
