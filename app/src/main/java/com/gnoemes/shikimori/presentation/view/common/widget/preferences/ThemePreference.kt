@@ -72,9 +72,9 @@ class ThemePreference @JvmOverloads constructor(context: Context,
             }
             updateNightModeSchedule(binding)
 
-            val nightModeStartText = LocalTime(nightStartMills.toLong()).toString(TIME_FORMAT)
+            val nightModeStartText = LocalTime.MIDNIGHT.plusMillis(nightStartMills).toString(TIME_FORMAT)
             nightTimeStartSummaryView.text = nightModeStartText
-            val nightModeEndText = LocalTime(nightEndMills.toLong()).toString(TIME_FORMAT)
+            val nightModeEndText = LocalTime.MIDNIGHT.plusMillis(nightEndMills).toString(TIME_FORMAT)
             nightTimeEndSummaryView.text = nightModeEndText
         }
     }

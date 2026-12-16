@@ -82,11 +82,11 @@ var Context.getCurrentAscentTheme: Int
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.ASCENT_KEY, value)
 
 var Context.getNightThemeStartTime: LocalTime
-    get() = LocalTime(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_START_KEY, LocalTime(20, 0, 0, 0).millisOfDay).toLong())
+    get() = LocalTime.MIDNIGHT.plusMillis(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_START_KEY, LocalTime(20, 0, 0, 0).millisOfDay))
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.NIGHT_THEME_START_KEY, value.millisOfDay)
 
 var Context.getNightThemeEndTime: LocalTime
-    get() = LocalTime(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_END_KEY, LocalTime(8, 0, 0, 0).millisOfDay).toLong())
+    get() = LocalTime.MIDNIGHT.plusMillis(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_END_KEY, LocalTime(8, 0, 0, 0).millisOfDay))
     set(value) = getThemeSharedPreferences().putInt(ThemeExtras.NIGHT_THEME_END_KEY, value.millisOfDay)
 
 val Context.isNightTime: Boolean

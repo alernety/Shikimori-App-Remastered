@@ -15,8 +15,6 @@ import com.gnoemes.shikimori.presentation.view.common.widget.preferences.AscentP
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemePreference
 import com.gnoemes.shikimori.presentation.view.settings.ToolbarCallback
 import com.gnoemes.shikimori.utils.*
-import org.joda.time.DateTime
-import org.joda.time.DateTimeZone
 import org.joda.time.LocalTime
 
 class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickListener {
@@ -37,20 +35,14 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
     }
 
     private fun showTimeDialog(initValue: Int, action: (Int) -> Unit) {
-        val localTime = LocalTime(initValue.toLong())
+        val localTime = LocalTime.MIDNIGHT.plusMillis(initValue)
         val picker = MaterialTimePicker.Builder()
                 .setHour(localTime.hourOfDay)
                 .setMinute(localTime.minuteOfHour)
                 .setTimeFormat(TimeFormat.CLOCK_24H)
                 .build()
         picker.addOnPositiveButtonClickListener {
-            val dateTime = DateTime.now()
-                    .withHourOfDay(picker.hour)
-                    .withMinuteOfHour(picker.minute)
-                    .withSecondOfMinute(0)
-                    .withMillisOfSecond(0)
-                    .withZone(DateTimeZone.UTC)
-            action.invoke(dateTime.millisOfDay)
+            action.invoke(LocalTime(picker.hour, picker.minute).millisOfDay)
         }
         picker.show(parentFragmentManager, "timePicker")
     }
