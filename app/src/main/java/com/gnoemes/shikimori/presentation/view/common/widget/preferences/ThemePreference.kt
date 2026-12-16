@@ -13,6 +13,7 @@ import androidx.transition.TransitionManager
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ViewThemePreferenceBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.utils.ThemeStyles
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.visibleIf
@@ -40,7 +41,7 @@ class ThemePreference @JvmOverloads constructor(context: Context,
     }
 
     override fun onSetInitialValue(defaultValue: Any?) {
-        if (defaultValue is Int) setTheme(styleOf(defaultValue))
+        if (defaultValue is Int) setTheme(ThemeStyles.themeStyleOf(defaultValue))
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
@@ -157,25 +158,11 @@ class ThemePreference @JvmOverloads constructor(context: Context,
 
     fun setTheme(@StyleRes theme: Int) {
         this.theme = theme
-        persistInt(indexOf(theme))
+        persistInt(ThemeStyles.themeIndexOf(theme))
         notifyChanged()
     }
 
     fun getTheme(): Int = theme
-
-    private fun styleOf(index: Int): Int = when (index) {
-        0 -> R.style.ShikimoriAppTheme_Default
-        1 -> R.style.ShikimoriAppTheme_Dark
-        2 -> R.style.ShikimoriAppTheme_Amoled
-        else -> R.style.ShikimoriAppTheme_Default
-    }
-
-    private fun indexOf(@StyleRes theme: Int): Int = when (theme) {
-        R.style.ShikimoriAppTheme_Default -> 0
-        R.style.ShikimoriAppTheme_Dark -> 1
-        R.style.ShikimoriAppTheme_Amoled -> 2
-        else -> -1
-    }
 
     fun setNightTheme(@StyleRes theme: Int) {
         this.nightTheme = theme
