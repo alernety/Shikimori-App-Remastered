@@ -1,0 +1,111 @@
+<resources>
+    <style name="AscentStyle" />
+
+    <style name="AscentStyle.Auto" parent="AscentStyle" />
+
+    <style name="AscentStyle.Red" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_red</item>
+        <item name="colorSecondary">@color/colorSecondary_red</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_red_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_red</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_red</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Orange" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_orange</item>
+        <item name="colorSecondary">@color/colorSecondary_orange</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_orange_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_orange</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_orange</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Yellow" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_yellow</item>
+        <item name="colorSecondary">@color/colorSecondary_yellow</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_yellow_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_yellow</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_yellow</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Green" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_green</item>
+        <item name="colorSecondary">@color/colorSecondary_green</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_green_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_green</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_green</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Cyan" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_cyan</item>
+        <item name="colorSecondary">@color/colorSecondary_cyan</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_cyan_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_cyan</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_cyan</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Blue" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_blue</item>
+        <item name="colorSecondary">@color/colorSecondary_blue</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_blue_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_blue</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_blue</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <style name="AscentStyle.Purple" parent="AscentStyle">
+        <item name="colorPrimary">@color/colorSecondary_purple</item>
+        <item name="colorSecondary">@color/colorSecondary_purple</item>
+        <item name="colorSecondaryTransparent">@color/colorSecondary_purple_transparent</item>
+        <item name="colorPrimaryContainer">@color/colorSecondary_purple</item>
+        <item name="colorOnPrimaryContainer">@android:color/black</item>
+        <item name="colorSecondaryContainer">@color/colorSecondary_purple</item>
+        <item name="colorOnSecondaryContainer">@android:color/black</item>
+    </style>
+
+    <!-- Darkened primaries for light themes: bright accents fail contrast as text/icons on white -->
+    <style name="AscentStyle.Red.Light" parent="AscentStyle.Red">
+        <item name="colorPrimary">@color/colorAccentLight_red</item>
+        <item name="colorSecondary">@color/colorAccentLight_red</item>
+    </style>
+
+    <style name="AscentStyle.Orange.Light" parent="AscentStyle.Orange">
+        <item name="colorPrimary">@color/colorAccentLight_orange</item>
+        <item name="colorSecondary">@color/colorAccentLight_orange</item>
+    </style>
+
+    <style name="AscentStyle.Yellow.Light" parent="AscentStyle.Yellow">
+        <item name="colorPrimary">@color/colorAccentLight_yellow</item>
+        <item name="colorSecondary">@color/colorAccentLight_yellow</item>
+    </style>
+
+    <style name="AscentStyle.Green.Light" parent="AscentStyle.Green">
+        <item name="colorPrimary">@color/colorAccentLight_green</item>
+        <item name="colorSecondary">@color/colorAccentLight_green</item>
+    </style>
+
+    <style name="AscentStyle.Cyan.Light" parent="AscentStyle.Cyan">
+        <item name="colorPrimary">@color/colorAccentLight_cyan</item>
+        <item name="colorSecondary">@color/colorAccentLight_cyan</item>
+    </style>
+
+    <style name="AscentStyle.Blue.Light" parent="AscentStyle.Blue">
+        <item name="colorPrimary">@color/colorAccentLight_blue</item>
+        <item name="colorSecondary">@color/colorAccentLight_blue</item>
+    </style>
+
+    <style name="AscentStyle.Purple.Light" parent="AscentStyle.Purple">
+        <item name="colorPrimary">@color/colorAccentLight_purple</item>
+        <item name="colorSecondary">@color/colorAccentLight_purple</item>
+    </style>
+</resources>
