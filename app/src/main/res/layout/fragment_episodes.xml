@@ -16,7 +16,7 @@
         app:elevation="0dp"
         app:layout_collapseMode="pin">
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
@@ -29,11 +29,11 @@
             app:title="@string/app_name"
             app:titleTextColor="?attr/colorOnPrimary" />
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/searchToolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
+            android:background="?attr/colorSurface"
             android:visibility="gone">
 
             <androidx.appcompat.widget.SearchView
@@ -48,7 +48,7 @@
                 app:queryHint="@string/episode_number_hint"
                 app:searchIcon="@null"/>
 
-        </androidx.appcompat.widget.Toolbar>
+        </com.google.android.material.appbar.MaterialToolbar>
 
         <View
             android:layout_width="match_parent"

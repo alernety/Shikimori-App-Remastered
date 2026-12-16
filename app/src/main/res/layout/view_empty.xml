@@ -38,7 +38,6 @@
         android:padding="@dimen/margin_normal"
         android:textColor="?attr/colorOnSecondary"
         android:visibility="gone"
-        app:backgroundTint="?attr/colorSecondary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

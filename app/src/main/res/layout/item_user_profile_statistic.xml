@@ -35,7 +35,7 @@
             android:id="@+id/progressView"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            app:cardBackgroundColor="?attr/colorSecondary"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
             app:cardCornerRadius="4dp"
             app:cardElevation="0dp"
             app:cardMaxElevation="0dp" />

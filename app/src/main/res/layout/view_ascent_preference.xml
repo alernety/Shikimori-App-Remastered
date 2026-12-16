@@ -19,7 +19,7 @@
             android:layout_marginTop="16dp"
             android:fontFamily="sans-serif-medium"
             android:text="@string/settings_theme_ascent_title"
-            android:textColor="?attr/colorSecondary"
+            android:textColor="?attr/colorPrimary"
             android:textSize="12sp" />
 
         <com.google.android.material.chip.ChipGroup
