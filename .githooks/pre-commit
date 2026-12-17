@@ -34,6 +34,9 @@ should_skip() {
 	*.mp3|*.mp4|*.wav|*.ogg|*.webm|*.pdf|*.jks|*.keystore) return 0 ;;
 	# legal boilerplate
 	LICENSE*|NOTICE*|COPYING*) return 0 ;;
+	# localized string catalogs: bulk human-maintained resource files,
+	# splitting them would break translator diffs, not an agent file
+	*/res/values*/strings*.xml) return 0 ;;
 	esac
 	return 1
 }
