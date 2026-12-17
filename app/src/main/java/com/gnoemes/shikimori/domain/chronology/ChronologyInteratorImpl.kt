@@ -8,7 +8,6 @@ import com.gnoemes.shikimori.data.repository.search.SearchRepository
 import com.gnoemes.shikimori.data.repository.user.UserRepository
 import com.gnoemes.shikimori.domain.search.SearchQueryBuilder
 import com.gnoemes.shikimori.entity.anime.domain.Anime
-import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.chronology.ChronologyItem
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.common.domain.*
@@ -48,9 +47,12 @@ class ChronologyInteratorImpl @Inject constructor(
                     .applyErrorHandlerAndSchedulers()
 
     private fun searchFranchiseItemsAndMergeWithRates(id: Long, franchise: Franchise, type: Type, chronologyType: ChronologyType): Single<List<ChronologyItem>> {
-        val ids = franchise.nodes.map { node -> node.id }.toMutableList()
-        val chunks = ids.chunked(Constants.MAX_ANIME_LIMIT)
+        if (franchise.nodes.isEmpty()) {
+            return Single.just(emptyList())
+        }
 
+        val ids = franchise.nodes.map { node -> node.id }.toMutableList()
+        val chunks = ids.chunked(GRAPHQL_PAGE_SIZE)
 
         val singles = chunks.map {
             searchQueryBuilder.createQueryFromIds(it.toMutableList())
