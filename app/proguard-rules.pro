@@ -33,6 +33,8 @@
 -dontnote android.net.http.**
 -dontnote org.apache.http.**
 -dontwarn com.google.android.material.snackbar.**
+-dontwarn org.immutables.value.Value$Default
+-dontwarn org.immutables.value.Value$Immutable
 
 -keep class org.jsoup.**
 -keep class android.support.v4.app.** { *; }
