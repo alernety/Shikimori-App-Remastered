@@ -400,7 +400,7 @@
     <string name="translation_not_found">Translation by this author not found</string>
 
     <string name="series_empty_authors_title">Authors not found</string>
-    <string name="series_empty_authors_description">Try changing the source or type if you\'re not watching from the same one.</string>
+    <string name="series_empty_authors_description">Try changing the source or type if you\'re not watching from the same one. Also check hidden hostings in settings.</string>
     <string name="series_empty_episode_title">Episode not found</string>
     <string name="series_empty_episode_description">The title hasn\'t aired or the video hasn\'t been uploaded.</string>
     <string name="series_add_video">Add video</string>

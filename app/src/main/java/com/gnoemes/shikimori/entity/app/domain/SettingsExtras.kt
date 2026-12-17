@@ -6,6 +6,7 @@ object SettingsExtras {
     const val USER_STATUS = "USER_STATUS"
     const val USER_ID = "USER_ID"
     const val ANIME_365_TOKEN = "ANIME_365_TOKEN"
+    const val HIDE_ANIME_365 = "HIDE_ANIME_365"
 
     const val IS_ROMADZI_NAMING = "IS_ROMADZI_NAMING"
     const val ALLOW_R18_CONTENT = "ALLOW_R18_CONTENT"
@@ -41,6 +42,10 @@ object SettingsExtras {
 
     //where kodik currently serves stream links from, see KodikParser
     const val KODIK_LINKS_PATH = "KODIK_LINKS_PATH"
+
+    const val SEEN_HOSTINGS = "SEEN_HOSTINGS"
+    const val MANUAL_HOSTINGS = "MANUAL_HOSTINGS"
+    const val HIDDEN_HOSTINGS = "HIDDEN_HOSTINGS"
 
     const val CHRONOLOGY_TYPE = "CHRONOLOGY_TYPE"
     const val SORT_KEY_PART = "rate_sort"
