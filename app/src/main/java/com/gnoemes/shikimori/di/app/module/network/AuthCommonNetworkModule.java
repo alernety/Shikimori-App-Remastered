@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.entity.app.domain.Constants;
 import com.gnoemes.shikimori.utils.network.AuthHolder;
 import com.gnoemes.shikimori.utils.network.RetryInterceptor;
 import com.gnoemes.shikimori.utils.network.ShikiAuthenticator;
+import com.gnoemes.shikimori.utils.network.ShikimoriRateLimiter;
 import com.gnoemes.shikimori.utils.network.TokenInterceptor;
 import com.gnoemes.shikimori.utils.network.UserAgentInterceptor;
 
@@ -35,10 +36,12 @@ public interface AuthCommonNetworkModule {
                                             UserAgentInterceptor userAgentInterceptor,
                                             @AuthCommonApi Authenticator authenticator,
                                             @AuthCommonApi TokenInterceptor tokenInterceptor,
-                                            RetryInterceptor retryInterceptor) {
+                                            RetryInterceptor retryInterceptor,
+                                            ShikimoriRateLimiter rateLimiter) {
         return new OkHttpClient.Builder()
                 .authenticator(authenticator)
                 .addInterceptor(retryInterceptor)
+                .addInterceptor(rateLimiter)
                 .addInterceptor(tokenInterceptor)
                 .addInterceptor(userAgentInterceptor)
                 .addInterceptor(interceptor)

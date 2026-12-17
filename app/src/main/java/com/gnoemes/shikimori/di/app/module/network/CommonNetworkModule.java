@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.di.app.module.network;
 
 import com.gnoemes.shikimori.BuildConfig;
 import com.gnoemes.shikimori.entity.app.domain.Constants;
+import com.gnoemes.shikimori.utils.network.ShikimoriRateLimiter;
 import com.gnoemes.shikimori.utils.network.UserAgentInterceptor;
 
 import java.util.concurrent.TimeUnit;
@@ -22,8 +23,10 @@ public interface CommonNetworkModule {
     @Provides
     @Singleton
     static OkHttpClient provideOkHttpClient(HttpLoggingInterceptor interceptor,
-                                            UserAgentInterceptor userAgentInterceptor) {
+                                            UserAgentInterceptor userAgentInterceptor,
+                                            ShikimoriRateLimiter rateLimiter) {
         return new OkHttpClient.Builder()
+                .addInterceptor(rateLimiter)
                 .addNetworkInterceptor(userAgentInterceptor)
                 .addNetworkInterceptor(interceptor)
                 .connectTimeout(Constants.DEFAULT_TIMEOUT, TimeUnit.SECONDS)
