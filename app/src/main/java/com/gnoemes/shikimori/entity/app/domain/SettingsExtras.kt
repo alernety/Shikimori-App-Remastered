@@ -37,6 +37,13 @@ object SettingsExtras {
     const val PLAYER_ROTATION_BUTTON_Y = "player_rotation_button_y"
 
     const val NEW_VERSION_AVAILABLE = "NEW_VERSION_AVAILABLE"
+
+    const val NEW_VERSION_TAG = "NEW_VERSION_TAG"
+    const val NEW_VERSION_CHANGELOG = "NEW_VERSION_CHANGELOG"
+    const val NEW_VERSION_APK_URL = "NEW_VERSION_APK_URL"
+
+    const val CHECK_UPDATES_ON_START = "CHECK_UPDATES_ON_START"
+
     const val DONATION_LINK = "DONATION_LINK"
 
 
