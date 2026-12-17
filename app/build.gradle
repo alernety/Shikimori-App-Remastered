@@ -196,6 +196,7 @@ dependencies {
 
     implementation 'com.github.ome450901:SimpleRatingBar:1.5.1'
     implementation 'org.jsoup:jsoup:1.17.2'
+    implementation 'io.lindstrom:m3u8-parser:' + versions.m3u8Parser
 
 
     // Test dependencies
