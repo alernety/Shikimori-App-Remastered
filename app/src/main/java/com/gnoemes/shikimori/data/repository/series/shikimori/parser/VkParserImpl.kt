@@ -20,9 +20,59 @@ class VkParserImpl @Inject constructor() : VkParser {
                 .map { it.destructured.toList() }
                 .map {
                     val (key, value) = it
-                    Track(key.replace("url", ""), value)
+                    Track(key.replace("url", ""), unescape(value))
                 }
                 .toList()
                 .sortedByDescending { it.quality.toInt() }
+    }
+
+    /**
+     * vk.com embeds the file list as json inside `window.cur`, so the urls arrive escaped:
+     * `"mp4_480":"https:\/\/vkvd407.okcdn.ru\/?expires=..."`.
+     *
+     * Playback survived that - both ExoPlayer's [java.net.URL] and OkHttp's HttpUrl fold `\` into
+     * `/` the way browsers do - but the same string is what long press copies to the clipboard and
+     * what the downloader is handed, and neither should rest on two parsers being lenient.
+     *
+     * `\/` is the only escape vk.com actually emits today; the rest are here so that a json string
+     * stays a json string rather than becoming a guess about one.
+     */
+    private fun unescape(value: String): String {
+        if (!value.contains('\\')) return value
+
+        val result = StringBuilder(value.length)
+        var i = 0
+        while (i < value.length) {
+            val char = value[i]
+            //a trailing backslash is not an escape, it is just the last character
+            if (char != '\\' || i == value.lastIndex) {
+                result.append(char)
+                i++
+                continue
+            }
+
+            when (val escaped = value[i + 1]) {
+                'u' -> {
+                    val hex = value.substring(i + 2, minOf(i + 6, value.length))
+                    val code = if (hex.length == 4) hex.toIntOrNull(16) else null
+                    if (code != null) {
+                        result.append(code.toChar())
+                        i += 6
+                    } else {
+                        //not a real \uXXXX, so leave the backslash where it was
+                        result.append(char)
+                        i++
+                    }
+                }
+                'n' -> { result.append('\n'); i += 2 }
+                'r' -> { result.append('\r'); i += 2 }
+                't' -> { result.append('\t'); i += 2 }
+                'b' -> { result.append('\b'); i += 2 }
+                //covers \/ and \" as well as \\, which has to be consumed as a pair or it leaves a
+                //stray backslash behind
+                else -> { result.append(escaped); i += 2 }
+            }
+        }
+        return result.toString()
     }
 }
