@@ -379,7 +379,6 @@
     <string name="comment_reply">Ответ:</string>
 
     <string name="series_show">Просмотр аниме</string>
-    <string name="series_alternative_source">Альтернативный источник</string>
     <string name="episode_number_hint">Номер эпизода</string>
     <string name="episodes_not_found">Эпизоды не найдены</string>
     <string name="episodes_under_license">Лицензировано в РФ</string>
@@ -404,8 +403,6 @@
     <string name="translation_search_empty_desc">Попробуйте поискать что-нибудь другое</string>
     <string name="translation_not_found">Перевод от этого автора не найден</string>
 
-    <string name="series_main_source">Основной</string>
-    <string name="series_alt_source">Альтернативный</string>
     <string name="series_empty_authors_title">Авторы не найдены</string>
     <string name="series_empty_authors_description">Попробуйте изменить источник или тип, если смотрите не в одном.</string>
     <string name="series_empty_episode_title">Эпизод не найден</string>

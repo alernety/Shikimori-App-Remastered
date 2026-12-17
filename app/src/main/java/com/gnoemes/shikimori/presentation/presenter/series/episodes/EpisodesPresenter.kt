@@ -32,19 +32,15 @@ class EpisodesPresenter @Inject constructor(
 
     lateinit var navigationData: EpisodesNavigationData
     private var rateId = Constants.NO_ID
-    private var isAlternativeSource = false
 
     private val items = mutableListOf<EpisodeViewModel>()
     private var query : String? = null
 
     override fun initData() {
         super.initData()
-        isAlternativeSource = navigationData.isAlternative
         rateId = navigationData.rateId ?: rateId
         loadData()
         subscribeToChanges()
-
-        viewState.showAlternativeLabel(navigationData.isAlternative)
     }
 
     fun onRefresh() {
@@ -60,7 +56,7 @@ class EpisodesPresenter @Inject constructor(
     }
 
     private fun loadEpisodes(): Single<List<EpisodeViewModel>> =
-            interactor.getEpisodes(navigationData.animeId, navigationData.name, isAlternativeSource)
+            interactor.getEpisodes(navigationData.animeId, navigationData.name)
                     .map{ converter.convert(it, navigationData.currentEpisode, userInteractor.getUserStatus())}
 
     private fun setData(items: List<EpisodeViewModel>) {
@@ -76,7 +72,7 @@ class EpisodesPresenter @Inject constructor(
     private fun showData(items: List<EpisodeViewModel>) {
         if (!query.isNullOrBlank() && items.isEmpty()) viewState.showSearchEmpty()
         else if (items.isEmpty()) {
-            viewState.showEmptyEpisodesView(true, isAlternativeSource)
+            viewState.showEmptyEpisodesView(true)
             viewState.showContent(false)
         } else viewState.showData(items)
     }
@@ -93,7 +89,7 @@ class EpisodesPresenter @Inject constructor(
     }
 
     fun onEpisodeClicked(item: EpisodeViewModel) {
-        viewState.onEpisodeSelected(item.id, item.index, isAlternativeSource)
+        viewState.onEpisodeSelected(item.id, item.index)
     }
 
     fun onEpisodeLongClick(item: EpisodeViewModel) {
@@ -141,15 +137,6 @@ class EpisodesPresenter @Inject constructor(
 
     fun onSearchClosed() {
         viewState.hideSearchView()
-    }
-
-    fun onAlternativeSourceClicked() {
-        isAlternativeSource = !isAlternativeSource
-        items.clear()
-        viewState.showAlternativeLabel(isAlternativeSource)
-        onRefresh()
-
-        if (isAlternativeSource) logEvent(AnalyticEvent.ANIME_EPISODES_ALTERNATIVE)
     }
 
     fun onQueryChanged(newText: String?) {

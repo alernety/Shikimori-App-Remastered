@@ -38,7 +38,6 @@ object SettingsExtras {
     const val NEW_VERSION_AVAILABLE = "NEW_VERSION_AVAILABLE"
     const val DONATION_LINK = "DONATION_LINK"
 
-    const val SHIMORI_URL = "SHIMORI_URL"
 
     //where kodik currently serves stream links from, see KodikParser
     const val KODIK_LINKS_PATH = "KODIK_LINKS_PATH"

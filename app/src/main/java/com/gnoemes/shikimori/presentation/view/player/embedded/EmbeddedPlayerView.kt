@@ -17,12 +17,9 @@ interface EmbeddedPlayerView : BaseNetworkView {
         it: Track,
         subtitles: String?,
         needReset: Boolean,
-        headers: Map<String, String>,
-        ad: Boolean
+        headers: Map<String, String>
     )
 
     fun setResolutions(resolutions: List<String>)
-
-    fun showAd(adLink: String)
 
 }

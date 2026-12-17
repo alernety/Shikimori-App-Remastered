@@ -16,8 +16,6 @@ interface SeriesView : BaseFragmentView {
 
     fun setEpisodeName(index: Int)
 
-    fun changeSource(isAlternative : Boolean)
-
     fun setTranslationType(type: TranslationType)
 
     @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "search")
@@ -51,7 +49,7 @@ interface SeriesView : BaseFragmentView {
 
     fun setBackground(image: Image)
 
-    fun showEmptyAuthorsView(show: Boolean, isAlternative: Boolean = false)
+    fun showEmptyAuthorsView(show: Boolean)
 
     fun showEmptySearchView()
 

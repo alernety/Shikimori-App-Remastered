@@ -3,14 +3,12 @@ package com.gnoemes.shikimori.presentation.view.player.embedded
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.PictureInPictureParams
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -18,13 +16,8 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.text.SpannableStringBuilder
 import android.util.Log
 import android.view.*
-import android.webkit.JavascriptInterface
-import android.webkit.WebResourceRequest
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.TextView
@@ -94,10 +87,10 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         get() = false
         set(value) {}
 
-    private val controller by lazy { PlayerController(settingsSource) }
+    private val controller by lazy { PlayerController(this, settingsSource) }
 
-    private val smallOffsetText by lazy { "${settingsSource.forwardRewindOffset / 1000} ${getString(R.string.player_seconds_short)}" }
-    private val bigOffsetText by lazy { "${settingsSource.forwardRewindOffsetBig / 1000} ${getString(R.string.player_seconds_short)}" }
+    internal val smallOffsetText by lazy { "${settingsSource.forwardRewindOffset / 1000} ${getString(R.string.player_seconds_short)}" }
+    internal val bigOffsetText by lazy { "${settingsSource.forwardRewindOffsetBig / 1000} ${getString(R.string.player_seconds_short)}" }
     private val brightnessIcon by lazy { drawable(R.drawable.ic_brightness) }
     private val volumeIcon by lazy { drawable(R.drawable.ic_volume) }
     private val offsetColor by lazy { color(R.color.player_unlock_background) }
@@ -105,15 +98,15 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
     private var currentVolume: Int = 0
     private var currentBrightness: Int = 0
 
-    private lateinit var binding: ActivityEmbeddedPlayerBinding
+    internal lateinit var binding: ActivityEmbeddedPlayerBinding
 
-    private val forwardView: TextView by lazy { findViewById(R.id.forwardView) }
-    private val rewindView: TextView by lazy { findViewById(R.id.rewindView) }
+    internal val forwardView: TextView by lazy { findViewById(R.id.forwardView) }
+    internal val rewindView: TextView by lazy { findViewById(R.id.rewindView) }
 
-    private val exoProgress: DefaultTimeBar by lazy { binding.playerView.findViewById(R.id.exo_progress) }
-    private val dragProgress: TextView by lazy { binding.playerView.findViewById(R.id.dragProgress) }
-    private val prev: ImageButton by lazy { binding.playerView.findViewById(R.id.prev) }
-    private val next: ImageButton by lazy { binding.playerView.findViewById(R.id.next) }
+    internal val exoProgress: DefaultTimeBar by lazy { binding.playerView.findViewById(R.id.exo_progress) }
+    internal val dragProgress: TextView by lazy { binding.playerView.findViewById(R.id.dragProgress) }
+    internal val prev: ImageButton by lazy { binding.playerView.findViewById(R.id.prev) }
+    internal val next: ImageButton by lazy { binding.playerView.findViewById(R.id.next) }
     private val lockView: ImageButton by lazy { binding.playerView.findViewById(R.id.lockView) }
     private val pipView: ImageButton by lazy { binding.playerView.findViewById(R.id.pipView) }
     private val rotationView: ImageButton by lazy { binding.playerView.findViewById(R.id.rotationView) }
@@ -152,26 +145,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
             setSelection(2, false)
         }
 
-        binding.adView.apply {
-            settings.apply {
-                cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
-                javaScriptCanOpenWindowsAutomatically = true
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                allowContentAccess = true
-                allowUniversalAccessFromFileURLs = true
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                    mediaPlaybackRequiresUserGesture = false
-                }
-                userAgentString =
-                    "Mozilla/5.0 (Linux; Android 4.4; Nexus 5 Build/_BuildID_) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/30.0.0.0 Mobile Safari/537.36"
-            }
-
-            addJavascriptInterface(AdInterface(), "AdHandler")
-
-            webViewClient = AdClient()
-        }
-
         binding.includedToolbar.root.gone()
         binding.unlockView.hide()
 
@@ -183,85 +156,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         lockView.onClick { controller.lock() }
         binding.unlockView.onClick { controller.unlock() }
         pipView.onClick { enterPip() }
-    }
-
-    private inner class AdClient : WebViewClient() {
-        override fun onPageFinished(view: WebView?, url: String?) {
-            super.onPageFinished(view, url)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                view?.evaluateJavascript(
-                    """
-                            function kodikMessageListener(message) {
-                                console.log(JSON.stringify(message.data));
-                                if (message.data.key == 'kodik_player_advert_ended') {
-                                   AdHandler.removeAd();
-                                }
-                            }
-                            
-                            if (window.addEventListener) {
-                                window.addEventListener('message', kodikMessageListener);
-                            } else {
-                                window.attachEvent('onmessage', kodikMessageListener);
-                            }
-                        """.trimIndent()
-                ) {}
-                view?.post { clickAdPlay() }
-            } else {
-                this@EmbeddedPlayerActivity.removeAd()
-            }
-        }
-
-        @Suppress("DEPRECATION")
-        override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-            return if ((url.startsWith("http://") || url.startsWith("https://"))) {
-                view.context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                )
-                true
-            } else false
-        }
-
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                shouldOverrideUrlLoading(view, request.url.toString())
-            } else false
-        }
-    }
-
-    private fun removeAd() {
-        runOnUiThread {
-            binding.adView.gone()
-            controller.play()
-        }
-    }
-
-    private inner class AdInterface() {
-        @JavascriptInterface
-        fun removeAd() {
-            this@EmbeddedPlayerActivity.removeAd()
-        }
-    }
-
-    private fun clickAdPlay() {
-        val d = MotionEvent.obtain(
-            150L,
-            150L,
-            MotionEvent.ACTION_DOWN,
-            binding.adView.width / 2f,
-            binding.adView.height / 2f,
-            0
-        )
-        binding.adView.dispatchTouchEvent(d)
-        val u = MotionEvent.obtain(
-            150L,
-            150L,
-            MotionEvent.ACTION_UP,
-            binding.adView.width / 2f,
-            binding.adView.height / 2f,
-            0
-        )
-        binding.adView.dispatchTouchEvent(u)
     }
 
     private fun enterPip() {
@@ -330,7 +224,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         }
     }
 
-    private fun updateOrientation() {
+    internal fun updateOrientation() {
         val orientation = this.resources.configuration.orientation
 
         when (orientation) {
@@ -341,7 +235,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         if (!controller.isLocked && isAutoRotationEnabled) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
 
-    private fun changeBrightness(percent: Int) {
+    internal fun changeBrightness(percent: Int) {
         currentBrightness += percent
 
         if (currentBrightness > 100) currentBrightness = 100
@@ -353,7 +247,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         window.attributes = window.attributes.apply { screenBrightness = 2.55f * currentBrightness / 255f }
     }
 
-    private fun changeVolume(percent: Int) {
+    internal fun changeVolume(percent: Int) {
         val manager = audioManager()
 
         val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
@@ -368,7 +262,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         showParamChanges(text, volumeIcon)
     }
 
-    private fun changeProgressSlide(current: Long, max: Long, offset: Long) {
+    internal fun changeProgressSlide(current: Long, max: Long, offset: Long) {
         val validatedOffset = when {
             current + offset < 0 -> current
             current + offset > max -> max - current
@@ -423,13 +317,6 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         binding.includedToolbar.toolbar.subtitle = subTitle
     }
 
-    override fun showAd(adLink: String) {
-        val iframe =
-            "<html><body style='margin:0;padding:0;'><iframe id='kodik-player' src='$adLink' width='100%' height='100%' frameborder='0' allowfullscreen allow='autoplay *; fullscreen *'></iframe></body></html>"
-        binding.adView.loadData(iframe, "text/html", "utf-8")
-        binding.adView.visible()
-    }
-
     override fun setResolutions(resolutions: List<String>) {
         binding.includedToolbar.resolutionSpinnerView.visibleIf { resolutions.isNotEmpty() }
         if (resolutions.isNotEmpty()) {
@@ -459,8 +346,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         it: Track,
         subtitles: String?,
         needReset: Boolean,
-        headers: Map<String, String>,
-        ad: Boolean
+        headers: Map<String, String>
     ) {
         val factory = DefaultHttpDataSource.Factory()
             .setUserAgent("sap")
@@ -482,409 +368,12 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
             )
             .get()
 
-        if (needReset) controller.addMediaSource(source, !ad)
+        if (needReset) controller.addMediaSource(source, true)
         else controller.updateTrack(source)
     }
 
 
-    private inner class PlayerController(
-            private val settingsSource: PlayerSettingsSource
-    ) : Player.Listener, PlayerControlView.VisibilityListener {
-
-        private val player: ExoPlayer
-
-        var isLocked: Boolean = false
-        private var controlsVisibility = View.GONE
-        private val detector: GestureDetector
-        private val scaleDetector: ScaleGestureDetector
-        private val gestureListener = ExoPlayerGestureListener()
-        private val playerMargin by lazy { dimenAttr(android.R.attr.actionBarSize) }
-
-        private val smallOffset by lazy { settingsSource.forwardRewindOffset }
-        private val bigOffset by lazy { settingsSource.forwardRewindOffsetBig }
-        private val isGesturesEnabled by lazy { settingsSource.isGesturesEnabled }
-        private val isVolumeAndBrightnessGesturesEnabled by lazy { settingsSource.isVolumeAndBrightnessGesturesEnabled }
-        private val isVolumeAndBrightnessInverted by lazy { settingsSource.isVolumeAndBrightnessInverted }
-        private val isSlideControl by lazy { settingsSource.isForwardRewindSlide }
-        private val isZoomProportional by lazy { settingsSource.isZoomProportional }
-
-        private val speedRates = listOf(0.25f, 0.5f, 1f, 1.25f, 1.5f, 2f)
-        private var controlsInAction: Boolean = false
-
-        private val connector: MediaSessionConnector
-
-        private val progressListener = object : TimeBar.OnScrubListener {
-            private var prevPosition = 0L
-
-            override fun onScrubStart(timeBar: TimeBar, position: Long) {
-                prevPosition = position
-                controlsInAction = true
-            }
-
-            override fun onScrubStop(timeBar: TimeBar, position: Long, canceled: Boolean) {
-                prevPosition = if (!canceled) position else 0L
-                onActionEnd()
-            }
-
-            override fun onScrubMove(timeBar: TimeBar, position: Long) {
-                val dragText = (if (prevPosition < position) "+" else "-").plus(" ${toMinutesAndSecond(prevPosition - position)}")
-                dragProgress.apply {
-                    text = dragText
-                    visible()
-                    removeCallbacks(dragPostHideRunnable)
-                    postDelayed(dragPostHideRunnable, CONTROLLER_HIDE_DELAY)
-                }
-            }
-        }
-
-        private val spinnerOpenListener = object : CustomSpinner.OnSpinnerEventsListener {
-            override fun onSpinnerOpened(spinner: ReSpinner?) {
-                controlsInAction = true
-            }
-
-            override fun onSpinnerClosed(spinner: ReSpinner?) = onActionEnd()
-        }
-
-        init {
-            val trackSelector = DefaultTrackSelector(this@EmbeddedPlayerActivity)
-            player = ExoPlayer.Builder(this@EmbeddedPlayerActivity)
-                .setTrackSelector(trackSelector)
-                .build()
-            player.addListener(this)
-            binding.playerView.player = player
-            binding.playerView.setControllerShowOnTouch(false)
-            binding.playerView.setControllerVisibilityListener(this)
-            binding.playerView.controllerAutoShow = false
-            detector = GestureDetector(this@EmbeddedPlayerActivity, gestureListener)
-            scaleDetector = ScaleGestureDetector(this@EmbeddedPlayerActivity, gestureListener)
-            binding.playerView.setOnTouchListener(gestureListener)
-            exoProgress.addListener(progressListener)
-            binding.includedToolbar.resolutionSpinnerView.setSpinnerEventsListener(spinnerOpenListener)
-            binding.includedToolbar.speedSpinnerView.setSpinnerEventsListener(spinnerOpenListener)
-
-            val mediaSession = MediaSessionCompat(this@EmbeddedPlayerActivity, packageName)
-            connector = MediaSessionConnector(mediaSession)
-        }
-
-        val isVisible
-            get() = controlsVisibility == View.VISIBLE
-
-        fun enableNextButton(enable: Boolean) {
-            val alpha =
-                    if (!enable) 0.3f
-                    else 1f
-            next.alpha = alpha
-            next.isEnabled = enable
-        }
-
-        fun enablePrevButton(enable: Boolean) {
-            val alpha =
-                    if (!enable) 0.3f
-                    else 1f
-            prev.alpha = alpha
-            prev.isEnabled = enable
-        }
-
-        fun selectTrack(currentTrack: Int) {
-            binding.includedToolbar.resolutionSpinnerView.setSelection(currentTrack, false)
-        }
-
-        fun changePlaySpeed(currentSpeed: Int) {
-            player.playbackParameters = PlaybackParameters(speedRates[currentSpeed])
-            binding.includedToolbar.speedSpinnerView.setSelection(currentSpeed, false)
-        }
-
-        fun addMediaSource(source: MediaSource?, playWhenReady : Boolean) {
-            player.playWhenReady = playWhenReady
-            if (source != null) player.prepare(source)
-        }
-
-        fun updateTrack(source: MediaSource?) {
-            player.playWhenReady = true
-            if (source != null) player.prepare(source, false, false)
-        }
-
-        fun onStart() {
-            connector.setPlayer(player)
-            connector.mediaSession.isActive = true
-        }
-
-        fun onStop() {
-            player.playWhenReady = false
-            connector.setPlayer(null)
-            connector.mediaSession.isActive = false
-        }
-
-        fun destroy() {
-            player.stop()
-            player.release()
-            connector.mediaSession.release()
-        }
-
-        fun lock() {
-            isLocked = true
-            updateOrientation()
-            onLockedScreenTouch()
-        }
-
-        fun unlock() {
-            isLocked = false
-            TransitionManager.beginDelayedTransition(binding.container, Fade(Fade.MODE_OUT))
-            binding.unlockSurface.gone()
-            binding.unlockView.hide()
-            updateOrientation()
-        }
-
-        fun onFastForward(): Boolean {
-            forwardView.text = smallOffsetText
-            seek(smallOffset)
-            hideForwardAfterTimeout()
-            return true
-        }
-
-        fun onRewind(): Boolean {
-            rewindView.text = smallOffsetText
-            seek(-smallOffset)
-            hideRewindAfterTimeout()
-            return true
-        }
-
-        fun onBigForward() {
-            forwardView.text = bigOffsetText
-            seek(bigOffset)
-            hideForwardAfterTimeout()
-        }
-
-        fun onBigRewind() {
-            rewindView.text = bigOffsetText
-            seek(-bigOffset)
-            hideRewindAfterTimeout()
-        }
-
-        fun play() {
-            player.playWhenReady = true
-        }
-
-        private fun seek(pos: Long) {
-            var mills = pos
-            if (mills >= 0 || player.currentPosition != 0L) {
-                mills += player.currentPosition
-
-                if (mills < 0) mills = 0
-                if (mills > player.duration) mills = player.duration
-
-                player.seekTo(mills)
-            }
-        }
-
-        override fun onVisibilityChange(visibility: Int) {
-            controlsVisibility = visibility
-
-            if (isVisible && !controlsInAction) {
-                hideAfterTimeout()
-                binding.includedToolbar.root.visible()
-            } else if (!controlsInAction) {
-                binding.includedToolbar.root.gone()
-            }
-        }
-
-        override fun onPlayerError(error: PlaybackException) {
-            error?.printStackTrace()
-            showMessage(getString(R.string.player_error))
-        }
-
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_BUFFERING -> onShowLightLoading()
-                else -> onHideLightLoading()
-            }
-        }
-
-        private fun toggleControllerVisibility(): Boolean {
-            if (isVisible && !controlsInAction) binding.playerView.hideController()
-            else if (!controlsInAction) binding.playerView.showController()
-            return true
-        }
-
-        private fun onActionEnd() {
-            controlsInAction = false
-            hideAfterTimeout()
-        }
-
-        private fun onLockedScreenTouch(): Boolean {
-            binding.unlockView.show()
-            TransitionManager.beginDelayedTransition(binding.container, Fade(Fade.MODE_IN))
-            binding.unlockSurface.visible()
-            binding.playerView.hideController()
-            hideUnlockAfterTimeout()
-            return false
-        }
-
-        private fun hideForwardAfterTimeout() {
-            forwardView.apply {
-                removeCallbacks(delayedForwardHide)
-                visible()
-                postDelayed(delayedForwardHide, FORWARD_REWIND_HIDE_DELAY)
-            }
-        }
-
-        private fun hideRewindAfterTimeout() {
-            rewindView.apply {
-                removeCallbacks(delayedRewindHide)
-                visible()
-                postDelayed(delayedRewindHide, FORWARD_REWIND_HIDE_DELAY)
-            }
-        }
-
-        private fun hideAfterTimeout() {
-            binding.playerView.removeCallbacks(postHideRunnable)
-            binding.playerView.postDelayed(postHideRunnable, CONTROLLER_HIDE_DELAY)
-        }
-
-        private fun hideUnlockAfterTimeout() {
-            binding.unlockView.removeCallbacks(delayedUnlockHide)
-            binding.unlockView.postDelayed(delayedUnlockHide, UNLOCK_HIDE_DELAY)
-        }
-
-        private val postHideRunnable = Runnable { if (!controlsInAction) binding.playerView.hideController() }
-        private val delayedForwardHide = Runnable { forwardView.gone() }
-        private val delayedRewindHide = Runnable { rewindView.gone() }
-        private val delayedUnlockHide = Runnable { binding.unlockView.hide(); TransitionManager.beginDelayedTransition(binding.container, Fade(Fade.MODE_OUT)); binding.unlockSurface.gone() }
-        private val delayedParamChangesHide = Runnable { TransitionManager.beginDelayedTransition(binding.container, Fade(Fade.MODE_OUT)); binding.paramChangesView.gone() }
-        private val dragPostHideRunnable = Runnable { dragProgress.gone(); dragProgress.text = null }
-
-        private inner class ExoPlayerGestureListener : GestureDetector.SimpleOnGestureListener(), View.OnTouchListener, ScaleGestureDetector.OnScaleGestureListener {
-
-            private var isDrag: Boolean = false
-            private var isSlide: Boolean = false
-            private var slideOffset = 0L
-            private var lastTapMills = 0L
-            private var scaleFactor = 0.5f
-            private var scrollFirstTapX = 0
-
-            private val MOVEMENT_TH = 30
-            private val stepBrightness = 5
-            private val stepVolume = 1
-
-            @SuppressLint("ClickableViewAccessibility")
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                if (event == null || event.y < playerMargin / 2 || event.x > binding.playerView.width - playerMargin) return false
-
-                return if (!isLocked) {
-                    if (event.action == MotionEvent.ACTION_UP && isDrag) {
-                        isDrag = false
-                        onScrollEnd()
-                    }
-
-                    if (isGesturesEnabled) kotlin.run { scaleDetector.onTouchEvent(event); detector.onTouchEvent(event) }
-                    else {
-                        when {
-                            (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_DOWN) && System.currentTimeMillis() - lastTapMills > 500 -> {
-                                lastTapMills = System.currentTimeMillis()
-                                toggleControllerVisibility()
-                            }
-                            else -> false
-                        }
-                    }
-                } else onLockedScreenTouch()
-            }
-
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                return toggleControllerVisibility()
-            }
-
-            override fun onLongPress(e: MotionEvent) {
-                if (isSlideControl) return
-
-                when {
-                    e.x > binding.playerView.width - binding.playerView.width / 3 -> onBigForward()
-                    e.x < binding.playerView.width / 3 -> onBigRewind()
-                }
-            }
-
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (isSlideControl) return false
-
-                return when {
-                    e.x > binding.playerView.width - binding.playerView.width / 3 -> onFastForward()
-                    e.x < binding.playerView.width / 3 -> onRewind()
-                    else -> false
-                }
-            }
-
-            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-                if (e1 == null) return false
-
-                return if (isVolumeAndBrightnessGesturesEnabled) {
-                    val diff = Math.abs(e1.y - e2.y).toInt()
-                    isDrag = true
-
-                    val stepChanged = Math.abs(distanceY).roundToInt() % 3 == 0 && diff > MOVEMENT_TH
-
-                    if (stepChanged && (e1.y > playerMargin && e2.y > playerMargin)) when {
-                        e1.x < binding.playerView.width / 3 -> leftAreaScroll(distanceY > 0)
-                        e1.x > binding.playerView.width - binding.playerView.width / 3 -> rightAreaScroll(distanceY > 0)
-                        else -> false
-                    }
-                    else false
-
-                } else if (isSlideControl) {
-                    slideOffset = -(scrollFirstTapX - e2.x).toInt() * 100L
-                    isDrag = true
-                    isSlide = true
-
-                    changeProgressSlide(player.currentPosition, player.duration, slideOffset)
-                    Log.i("DEVE", " $slideOffset")
-                    scrollFirstTapX = e1.x.toInt()
-
-                    return true
-                } else false
-            }
-
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                scaleFactor *= scaleDetector.scaleFactor
-
-                scaleFactor = Math.max(0.1f, Math.min(scaleFactor, 1.0f))
-
-                if (scaleFactor > 0.5f) binding.playerView.resizeMode = if (isZoomProportional) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FILL
-                else binding.playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-
-                return true
-            }
-
-            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean = true
-            override fun onScaleEnd(detector: ScaleGestureDetector) = Unit
-
-            private fun onScrollEnd() {
-                binding.paramChangesView.removeCallbacks(delayedParamChangesHide)
-                binding.paramChangesView.postDelayed(delayedParamChangesHide, UNLOCK_HIDE_DELAY)
-
-                if (isSlide) {
-                    seek(slideOffset)
-                    isSlide = false
-                    slideOffset = 0L
-                    scrollFirstTapX = 0
-                }
-            }
-
-            private fun leftAreaScroll(increasing: Boolean): Boolean {
-                if (isVolumeAndBrightnessInverted) changeBrightness(if (increasing) stepBrightness else -stepBrightness)
-                else changeVolume(if (increasing) stepVolume else -stepVolume)
-                return true
-            }
-
-            private fun rightAreaScroll(increasing: Boolean): Boolean {
-                if (isVolumeAndBrightnessInverted) changeVolume(if (increasing) stepVolume else -stepVolume)
-                else changeBrightness(if (increasing) stepBrightness else -stepBrightness)
-                return true
-            }
-        }
-    }
-
-    private val isAutoRotationEnabled: Boolean
-        get() = android.provider.Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
-
-    private fun toMinutesAndSecond(value: Long): String? {
+    internal fun toMinutesAndSecond(value: Long): String? {
         if (value.absoluteValue !in 0..Int.MAX_VALUE) return null
 
         return Duration.millis(Math.abs(value)).toMinutesAndSeconds()
@@ -893,4 +382,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
     private val hasPip: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
+    private val isAutoRotationEnabled: Boolean
+        get() = android.provider.Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
 }
+

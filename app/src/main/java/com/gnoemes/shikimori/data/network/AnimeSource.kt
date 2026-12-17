@@ -2,21 +2,17 @@ package com.gnoemes.shikimori.data.network
 
 import com.gnoemes.shikimori.entity.series.data.EpisodeResponse
 import com.gnoemes.shikimori.entity.series.data.TranslationResponse
-import com.gnoemes.shikimori.entity.series.data.VideoResponse
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
 import io.reactivex.Single
 
+/**
+ * Episodes and translations for the app's single source: Kodik. Video resolution is **not** here -
+ * every hosting is parsed client side by `SeriesRepositoryImpl`, so there is nothing left for a
+ * source to resolve.
+ */
 interface AnimeSource {
 
     fun getEpisodes(id: Long, name : String): Single<List<EpisodeResponse>>
 
-    fun getEpisodesAlternative(id: Long, name : String): Single<List<EpisodeResponse>>
-
     fun getTranslations(animeId: Long, name: String, episodeId: Long, type: TranslationType): Single<List<TranslationResponse>>
-
-    fun getTranslationsAlternative(animeId: Long, name: String, episodeId: Long, type: TranslationType): Single<List<TranslationResponse>>
-
-    fun getVideo(animeId: Long, episodeId: Int, videoId: String, language: String, type: TranslationType, author: String, hosting: String, url : String?): Single<VideoResponse>
-
-    fun getVideoAlternative(translationId: Long, animeId: Long, episodeIndex : Long, token : String?): Single<VideoResponse>
 }

@@ -62,8 +62,7 @@ class SeriesPresenterTest {
         authorSimple = "Test",
         type = TranslationType.VOICE_RU,
         videoHosting = VideoHosting.SMOTRET_ANIME(),
-        webPlayerUrl = null,
-        adLink = null
+        webPlayerUrl = null
     )
 
     @BeforeEach
@@ -77,7 +76,7 @@ class SeriesPresenterTest {
         every { settingsSource.isExternalBestQuality } returns false
         every { settingsSource.isAutoIncrement } returns false
 
-        every { interactor.getTranslations(any(), any(), any(), any(), any()) } returns Single.just(emptyList())
+        every { interactor.getTranslations(any(), any(), any(), any()) } returns Single.just(emptyList())
         every { converter.convertTranslations(any(), any()) } returns emptyList()
 
         presenter = SeriesPresenter(

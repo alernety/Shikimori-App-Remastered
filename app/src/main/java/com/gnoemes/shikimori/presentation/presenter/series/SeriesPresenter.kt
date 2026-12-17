@@ -45,7 +45,6 @@ class SeriesPresenter @Inject constructor(
 
     private var episode: Int? = null
     private var episodeId: Long? = null
-    private var isAlternative: Boolean = false
     private var setting: TranslationSetting? = null
     private var query: String? = null
     private var rateId: Long = Constants.NO_ID
@@ -110,7 +109,7 @@ class SeriesPresenter @Inject constructor(
                     .subscribe(this::setData, this::processErrors)
                     .addToDisposables()
 
-    private fun loadEpisodes() = interactor.getEpisodes(navigationData.animeId, navigationData.nameEng, isAlternative)
+    private fun loadEpisodes() = interactor.getEpisodes(navigationData.animeId, navigationData.nameEng)
             .map { it.take(navigationData.episodesAired) }
             .observeOn(AndroidSchedulers.mainThread())
             .doOnSubscribe { viewState.showEpisodeLoading(true) }
@@ -119,7 +118,7 @@ class SeriesPresenter @Inject constructor(
             .addToDisposables()
 
     private fun loadTranslations(type: TranslationType, episodeId: Long) = interactor
-            .getTranslations(type, navigationData.animeId, episodeId, navigationData.nameEng, isAlternative)
+            .getTranslations(type, navigationData.animeId, episodeId, navigationData.nameEng)
             .doOnSubscribe { viewState.setTranslationType(type) }
             .map { converter.convertTranslations(it, setting) }
 
@@ -147,7 +146,7 @@ class SeriesPresenter @Inject constructor(
             viewState.onHideLoading()
             viewState.hideEmptyView()
             viewState.showNextEpisode(episode != navigationData.episodesAired)
-            viewState.showEmptyAuthorsView(true, isAlternative)
+            viewState.showEmptyAuthorsView(true)
             viewState.showContent(false)
             viewState.showFab(true)
         } else {
@@ -174,12 +173,12 @@ class SeriesPresenter @Inject constructor(
     private fun showData(it: List<TranslationViewModel>) {
         if (!query.isNullOrBlank() && it.isEmpty()) viewState.showEmptySearchView()
         else if (it.isEmpty()) {
-            viewState.showEmptyAuthorsView(true, isAlternative)
+            viewState.showEmptyAuthorsView(true)
             viewState.showContent(false)
         } else viewState.showData(it)
     }
 
-    fun onNextEpisode() = interactor.getEpisodes(navigationData.animeId, navigationData.nameEng, isAlternative)
+    fun onNextEpisode() = interactor.getEpisodes(navigationData.animeId, navigationData.nameEng)
             .map { it.take(navigationData.episodesAired) }
             .observeOn(AndroidSchedulers.mainThread())
             .doOnSubscribe { viewState.showEpisodeLoading(true) }
@@ -203,7 +202,7 @@ class SeriesPresenter @Inject constructor(
             viewState.showNextEpisode(episode != navigationData.episodesAired)
             viewState.onHideLoading()
             viewState.hideEmptyView()
-            viewState.showEmptyAuthorsView(true, isAlternative)
+            viewState.showEmptyAuthorsView(true)
             viewState.showContent(false)
             viewState.showFab(true)
         } else {
@@ -228,17 +227,13 @@ class SeriesPresenter @Inject constructor(
         is TranslationMenu.Author -> showAuthorDialog(category.author)
     }
 
-    fun onEpisodeSelected(episodeId: Long, episode: Int, alternative: Boolean) {
+    fun onEpisodeSelected(episodeId: Long, episode: Int) {
         this.episodeId = episodeId
         this.episode = episode
 
         viewState.setEpisodeName(episode)
         viewState.showNextEpisode(episode != navigationData.episodesAired)
 
-        if (isAlternative != alternative) {
-            viewState.changeSource(alternative)
-            isAlternative = alternative
-        }
         loadWithEpisode()
     }
 
@@ -260,7 +255,7 @@ class SeriesPresenter @Inject constructor(
         val filteredItems = videos.filter { Utils.isHostingSupports(it.videoHosting) }
 
         Observable.fromIterable(filteredItems)
-                .flatMapSingle { interactor.getVideo(it, it.videoHosting is VideoHosting.SMOTRET_ANIME) }
+                .flatMapSingle { interactor.getVideo(it) }
                 .flatMap { video ->
                     Observable.just(video)
                             .flatMapIterable { it.tracks }
@@ -273,7 +268,7 @@ class SeriesPresenter @Inject constructor(
     }
 
     fun showEpisodes() {
-        val data = EpisodesNavigationData(navigationData.animeId, navigationData.nameEng, episode!!, rateId, isAlternative)
+        val data = EpisodesNavigationData(navigationData.animeId, navigationData.nameEng, episode!!, rateId)
         viewState.showEpisodesDialog(data)
     }
 
@@ -282,16 +277,6 @@ class SeriesPresenter @Inject constructor(
         this.type = newType
         loadWithEpisode()
         analyzeType(newType)
-    }
-
-    fun onSourceChanged(alternative: Boolean) {
-        if (isAlternative == alternative) return
-
-        viewState.showData(emptyList())
-        viewState.changeSource(alternative)
-        isAlternative = alternative
-        episodeId = null
-        loadWithEpisode()
     }
 
     fun onRateCreated(rateId: Long) {
@@ -332,7 +317,7 @@ class SeriesPresenter @Inject constructor(
     }
 
     private fun openVideo(payload: TranslationVideo, playerType: PlayerType) {
-        if (playerType == PlayerType.EMBEDDED) openPlayer(playerType, EmbeddedPlayerNavigationData(navigationData.name, navigationData.rateId, items.firstOrNull()!!.episodesSize, payload, navigationData.nameEng, isAlternative))
+        if (playerType == PlayerType.EMBEDDED) openPlayer(playerType, EmbeddedPlayerNavigationData(navigationData.name, navigationData.rateId, items.firstOrNull()!!.episodesSize, payload, navigationData.nameEng))
         else if (playerType == PlayerType.WEB && payload.webPlayerUrl != null) openPlayer(playerType, payload)
         else getVideoAndExecute(payload) { selectedPlayer = playerType; showQualityChooser(it.tracks) }
     }
@@ -375,7 +360,7 @@ class SeriesPresenter @Inject constructor(
     }
 
     private fun getVideoAndExecute(payload: TranslationVideo, onSubscribe: (Video) -> Unit) {
-        interactor.getVideo(payload, payload.videoHosting is VideoHosting.SMOTRET_ANIME)
+        interactor.getVideo(payload)
                 .appendLoadingLogic(viewState)
                 .subscribe(onSubscribe::invoke, this::processErrors)
                 .addToDisposables()

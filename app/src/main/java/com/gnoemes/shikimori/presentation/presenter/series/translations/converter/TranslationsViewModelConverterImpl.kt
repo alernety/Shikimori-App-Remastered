@@ -114,8 +114,7 @@ class TranslationsViewModelConverterImpl @Inject constructor(
             simpleAuthor,
             t.type,
             t.hosting,
-            t.webPlayerUrl,
-            t.adLink
+            t.webPlayerUrl
         )
     }
 

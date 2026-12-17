@@ -10,7 +10,6 @@ data class VideoResponse(
     @field:SerializedName("player") val player: String,
     @field:SerializedName("hosting") private val _hosting: String?,
     @field:SerializedName("tracks") val tracks: List<TrackResponse>,
-    @SerializedName("adLink") val adLink: String?,
     @SerializedName("subtitlesUrl") val subAss: String?,
     @SerializedName("subtitlesVttUrl") val subVtt: String?
 ) {

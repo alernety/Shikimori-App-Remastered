@@ -197,12 +197,6 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         seriesToolbarBinding!!.originalBtn.onClick { onTypeSelected(TranslationType.RAW) }
 
         seriesToolbarBinding!!.episodeChip.onClick { getPresenter().showEpisodes() }
-        seriesToolbarBinding!!.sourceChangeBtn.onClick { showSources(true) }
-
-        seriesToolbarBinding!!.mainSource.onClick { onSourceSelected(false) }
-        seriesToolbarBinding!!.altSource.onClick { onSourceSelected(true) }
-
-        authorsLayoutBinding!!.actionBtn.onClick { onSourceSelected(true) }
         seriesBinding!!.fab.onClick { getPresenter().onDiscussionClicked() }
         seriesToolbarBinding!!.nextEpisodeBtn.onClick { getPresenter().onNextEpisode() }
     }
@@ -212,24 +206,8 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         showTypes(false)
     }
 
-    private fun onSourceSelected(isAlternative: Boolean) {
-        getPresenter().onSourceChanged(isAlternative)
-        showSources(false)
-    }
-
-    private fun showSources(show: Boolean) {
-        TransitionManager.beginDelayedTransition(seriesToolbarBinding!!.motionLayout, AutoTransition())
-        if (show && !seriesToolbarBinding!!.translationBtn.isVisible()) showTypes(false)
-        seriesToolbarBinding!!.sourceChangeBtn.visibleIf { !show }
-        if (seriesToolbarBinding!!.episodeChip.isEnabled) seriesToolbarBinding!!.episodeChip.visibleIf { !show }
-        if (seriesToolbarBinding!!.nextEpisodeBtn.isEnabled) seriesToolbarBinding!!.nextEpisodeBtn.visibleIf { !show }
-        seriesToolbarBinding!!.mainSource.visibleIf { show }
-        seriesToolbarBinding!!.altSource.visibleIf { show }
-    }
-
     private fun showTypes(show: Boolean) {
         TransitionManager.beginDelayedTransition(seriesToolbarBinding!!.motionLayout, AutoTransition())
-        if (show && !seriesToolbarBinding!!.sourceChangeBtn.isVisible()) showSources(false)
         seriesToolbarBinding!!.translationBtn.visibleIf { !show }
         seriesToolbarBinding!!.voiceBtn.visibleIf { show }
         seriesToolbarBinding!!.subtitlesBtn.visibleIf { show }
@@ -274,8 +252,8 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
     override fun onShare(url: String) = getPresenter().onShare(url)
 
     override fun onRateCreated(id: Long) = getPresenter().onRateCreated(id)
-    override fun onEpisodeSelected(episodeId: Long, episode: Int, isAlternative: Boolean) =
-            getPresenter().onEpisodeSelected(episodeId, episode, isAlternative)
+    override fun onEpisodeSelected(episodeId: Long, episode: Int) =
+            getPresenter().onEpisodeSelected(episodeId, episode)
 
 
     override fun getPresenter(): SeriesPresenter = seriesPresenter
@@ -291,13 +269,11 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         toolbarTransparentBinding?.toolbar?.title = title
     }
 
-    override fun showEmptyAuthorsView(show: Boolean, isAlternative: Boolean) {
+    override fun showEmptyAuthorsView(show: Boolean) {
         val b = authorsLayoutBinding ?: return
         b.root.visibleIf { show }
         b.titleView.setText(R.string.series_empty_authors_title)
         b.descriptionView.setText(R.string.series_empty_authors_description)
-        if (isAlternative) b.actionBtn.gone()
-        else b.actionBtn.visible()
     }
 
     override fun showEmptySearchView() {
@@ -328,13 +304,6 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         TransitionManager.beginDelayedTransition(b.motionLayout, Fade())
         if (b.episodeChip.isEnabled) b.episodeChip.visibleIf { !show }
         if (b.nextEpisodeBtn.isEnabled) b.nextEpisodeBtn.visibleIf { !show }
-        b.sourceChangeBtn.visibleIf { !show }
-    }
-
-    override fun changeSource(isAlternative: Boolean) {
-        val b = seriesToolbarBinding ?: return
-        b.mainSource.setTextColor(context!!.colorAttr(if (isAlternative) R.attr.colorOnSurface else R.attr.colorSecondary))
-        b.altSource.setTextColor(context!!.colorAttr(if (isAlternative) R.attr.colorSecondary else R.attr.colorOnSurface))
     }
 
     override fun setTranslationType(type: TranslationType) {
@@ -432,13 +401,10 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
 
     override fun showEmptyView() {
         val ab = authorsLayoutBinding ?: return
-        val sb = seriesToolbarBinding
         val pb = defaultPlaceholdersBinding
         ab.root.visible()
-        ab.actionBtn.gone()
         ab.titleView.setText(R.string.series_empty_episode_title)
         ab.descriptionView.setText(R.string.series_empty_episode_description)
-        sb?.sourceChangeBtn?.gone()
         pb?.emptyContentView?.gone()
     }
     override fun showContent(show: Boolean) { seriesBinding?.recyclerView?.visibleIf { show } }

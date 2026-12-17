@@ -11,7 +11,6 @@ import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParse
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.OkParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.VkParser
 import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource
-import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.series.data.kodik.KodikLinksResponse
 import com.gnoemes.shikimori.entity.series.domain.*
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
@@ -29,7 +28,6 @@ class SeriesRepositoryImpl @Inject constructor(
         private val tokenSource: Anime365TokenSource,
         private val converter: EpisodeResponseConverter,
         private val translationConverter: TranslationResponseConverter,
-        private val videoConverter: VideoResponseConverter,
         private val episodeSource: EpisodeDbSource,
         private val syncSource: AnimeRateSyncDbSource,
         private val vkParser: VkParser,
@@ -38,11 +36,11 @@ class SeriesRepositoryImpl @Inject constructor(
         private val kodikParser: KodikParser
 ) : SeriesRepository {
 
-    override fun getEpisodes(id: Long, name: String, alternative: Boolean): Single<List<Episode>> =
-            (if (alternative) source.getEpisodesAlternative(id, name) else source.getEpisodes(id, name))
+    override fun getEpisodes(id: Long, name: String): Single<List<Episode>> =
+            source.getEpisodes(id, name)
                     .map { episodes -> episodes.filter { it.index > 0 }.sortedBy { it.index } }
                     .map { episodes ->
-                        if (alternative || tokenSource.getToken() != null) episodes
+                        if (tokenSource.getToken() != null) episodes
                         else episodes.filterNot { episode ->
                             episode.hostings.any { it is VideoHosting.SMOTRET_ANIME }
                         }
@@ -60,34 +58,27 @@ class SeriesRepositoryImpl @Inject constructor(
                                 .flatMap { syncEpisodes(id, it) }
                     }
 
-    override fun getTranslations(type: TranslationType, animeId: Long, episodeId: Long, name : String, alternative: Boolean): Single<List<Translation>> =
-            (if (alternative) source.getTranslationsAlternative(animeId, name, episodeId, type) else source.getTranslations(animeId, name, episodeId, type))
+    override fun getTranslations(type: TranslationType, animeId: Long, episodeId: Long, name : String): Single<List<Translation>> =
+            source.getTranslations(animeId, name, episodeId, type)
                     .map(translationConverter)
                     .map { translations ->
-                        if (alternative || tokenSource.getToken() != null) translations
+                        if (tokenSource.getToken() != null) translations
                         else translations.filterNot { translation ->
                             translation.hosting is VideoHosting.SMOTRET_ANIME
                         }
                     }
 
-    override fun getVideo(payload: TranslationVideo, alternative: Boolean): Single<Video> =
+    override fun getVideo(payload: TranslationVideo): Single<Video> =
             when (payload.videoHosting) {
                 is VideoHosting.VK -> getVkFiles(payload)
                 is VideoHosting.OK -> getOkFiles(payload)
                 is VideoHosting.MAILRU -> getMailRuFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
-                else -> (if (alternative) source.getVideoAlternative(payload.videoId, payload.animeId, payload.episodeIndex.toLong(), tokenSource.getToken())
-                    else source.getVideo(
-                            payload.animeId,
-                            payload.episodeIndex,
-                            if (payload.videoId == Constants.NO_ID) "" else payload.videoId.toString(),
-                            payload.language,
-                            payload.type,
-                            payload.authorSimple,
-                            payload.videoHosting.synonymType,
-                            payload.webPlayerUrl
-                    ))
-                        .map(videoConverter)
+                //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
+                //to the web player before ever calling this, so it is only a safety net - and it is
+                //what the old backend did for them anyway, handing the player url straight back.
+                else -> Single.just(Video(payload.animeId, payload.episodeIndex.toLong(),
+                        payload.webPlayerUrl.orEmpty(), payload.videoHosting, emptyList(), null, null))
             }
 
     private fun getVkFiles(video: TranslationVideo): Single<Video> =

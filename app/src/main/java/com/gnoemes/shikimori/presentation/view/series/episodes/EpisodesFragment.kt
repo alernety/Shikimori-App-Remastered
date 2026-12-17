@@ -73,7 +73,6 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
             inflateMenu(R.menu.menu_episodes)
             setOnMenuItemClickListener {
                 when (it.itemId) {
-                    R.id.item_alternative_source -> presenter.onAlternativeSourceClicked()
                     R.id.item_search -> presenter.onSearchClicked()
                 }
                 true
@@ -81,7 +80,6 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
         }
 
         getBinding?.searchToolbar?.addBackButton { presenter.onSearchClosed() }
-        getBinding?.episodesLayout?.actionBtn?.onClick { presenter.onAlternativeSourceClicked() }
 
         getBinding?.let { b ->
             with(b.recyclerView) {
@@ -186,20 +184,11 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
         adapter.bindItems(emptyList())
     }
 
-    override fun showEmptyEpisodesView(show: Boolean, isAlternative: Boolean) {
+    override fun showEmptyEpisodesView(show: Boolean) {
         getBinding?.episodesLayout?.let { b ->
             b.root.visibleIf { show }
             b.titleView.setText(R.string.episodes_empty_title)
             b.descriptionView.setText(R.string.episodes_empty_description)
-            b.actionBtn.visibleIf { !isAlternative }
-        }
-    }
-
-    override fun showAlternativeLabel(show: Boolean) {
-        getBinding?.toolbar?.apply {
-            if (show) setSubtitle(R.string.series_alternative_source)
-            else subtitle = null
-            setTitleTextAppearance(context, if (show) R.style.ToolbarSmallTextAppearance else R.style.ToolbarTextAppearance)
         }
     }
 
@@ -221,8 +210,8 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
         adapter.bindItems(mutableListOf(item))
     }
 
-    override fun onEpisodeSelected(episodeId: Long, episode: Int, isAlternative: Boolean) {
-        (parentFragment as? EpisodesCallback)?.onEpisodeSelected(episodeId, episode, isAlternative)
+    override fun onEpisodeSelected(episodeId: Long, episode: Int) {
+        (parentFragment as? EpisodesCallback)?.onEpisodeSelected(episodeId, episode)
         onBackPressed()
     }
 
@@ -236,6 +225,6 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
 
     interface EpisodesCallback {
         fun onRateCreated(id: Long)
-        fun onEpisodeSelected(episodeId: Long, episode: Int, isAlternative: Boolean)
+        fun onEpisodeSelected(episodeId: Long, episode: Int)
     }
 }

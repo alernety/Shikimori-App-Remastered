@@ -19,18 +19,16 @@ interface EpisodesView : BaseFragmentView {
     @StateStrategyType(SkipStrategy::class)
     fun hideSearchView()
 
-    fun showAlternativeLabel(show: Boolean)
-
     @StateStrategyType(SkipStrategy::class)
     fun showEpisodeOptionsDialog(index: Int)
 
     @StateStrategyType(SkipStrategy::class)
-    fun onEpisodeSelected(episodeId : Long, episode : Int, isAlternative : Boolean)
+    fun onEpisodeSelected(episodeId : Long, episode : Int)
 
     @StateStrategyType(SkipStrategy::class)
     fun onRateCreated(id : Long)
 
-    fun showEmptyEpisodesView(show: Boolean, isAlternative: Boolean = false)
+    fun showEmptyEpisodesView(show: Boolean)
 
     @StateStrategyType(SkipStrategy::class)
     override fun showSystemMessage(message: String?)

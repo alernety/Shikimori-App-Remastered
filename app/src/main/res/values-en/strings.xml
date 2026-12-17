@@ -375,7 +375,6 @@
     <string name="comment_reply">Reply:</string>
 
     <string name="series_show">Watch anime</string>
-    <string name="series_alternative_source">Alternative source</string>
     <string name="episode_number_hint">Episode number</string>
     <string name="episodes_not_found">Episodes not found</string>
     <string name="episodes_under_license">Licensed in Russia</string>
@@ -400,8 +399,6 @@
     <string name="translation_search_empty_desc">Try searching for something else</string>
     <string name="translation_not_found">Translation by this author not found</string>
 
-    <string name="series_main_source">Main</string>
-    <string name="series_alt_source">Alternative</string>
     <string name="series_empty_authors_title">Authors not found</string>
     <string name="series_empty_authors_description">Try changing the source or type if you\'re not watching from the same one.</string>
     <string name="series_empty_episode_title">Episode not found</string>
