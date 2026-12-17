@@ -34,4 +34,10 @@ interface SettingsSource {
     var rateSwipeToRightAction : RateSwipeAction
 
     var chronologyType : ChronologyType
+
+    var hideAnime365 : Boolean
+
+    var seenHostings : Set<String>
+
+    var hiddenHostings : Set<String>
 }

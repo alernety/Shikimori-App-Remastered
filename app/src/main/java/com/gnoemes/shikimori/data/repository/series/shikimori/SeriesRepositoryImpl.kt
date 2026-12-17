@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.data.repository.series.shikimori
 
 import com.gnoemes.shikimori.data.local.db.AnimeRateSyncDbSource
 import com.gnoemes.shikimori.data.local.db.EpisodeDbSource
+import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.data.network.AnimeSource
 import com.gnoemes.shikimori.data.network.TopicApi
 import com.gnoemes.shikimori.data.network.VideoApi
@@ -14,6 +15,7 @@ import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSo
 import com.gnoemes.shikimori.entity.series.data.kodik.KodikLinksResponse
 import com.gnoemes.shikimori.entity.series.domain.*
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
+import com.gnoemes.shikimori.utils.HostingFilter
 import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.functions.BiFunction
@@ -21,11 +23,14 @@ import retrofit2.HttpException
 import retrofit2.Response
 import javax.inject.Inject
 
+private const val UNKNOWN_HOSTING = "unknown"
+
 class SeriesRepositoryImpl @Inject constructor(
         private val api: VideoApi,
         private val topicApi: TopicApi,
         private val source: AnimeSource,
         private val tokenSource: Anime365TokenSource,
+        private val settingsSource: SettingsSource,
         private val converter: EpisodeResponseConverter,
         private val translationConverter: TranslationResponseConverter,
         private val episodeSource: EpisodeDbSource,
@@ -40,10 +45,9 @@ class SeriesRepositoryImpl @Inject constructor(
             source.getEpisodes(id, name)
                     .map { episodes -> episodes.filter { it.index > 0 }.sortedBy { it.index } }
                     .map { episodes ->
-                        if (tokenSource.getToken() != null) episodes
-                        else episodes.filterNot { episode ->
-                            episode.hostings.any { it is VideoHosting.SMOTRET_ANIME }
-                        }
+                        if (settingsSource.hideAnime365 && tokenSource.getToken() == null)
+                            episodes.filterNot { episode -> episode.hostings.any { it is VideoHosting.SMOTRET_ANIME } }
+                        else episodes
                     }
                     .flatMap {
                         Observable.fromIterable(it)
@@ -62,11 +66,30 @@ class SeriesRepositoryImpl @Inject constructor(
             source.getTranslations(animeId, name, episodeId, type)
                     .map(translationConverter)
                     .map { translations ->
-                        if (tokenSource.getToken() != null) translations
-                        else translations.filterNot { translation ->
-                            translation.hosting is VideoHosting.SMOTRET_ANIME
-                        }
+                        if (settingsSource.hideAnime365 && tokenSource.getToken() == null)
+                            translations.filterNot { translation -> translation.hosting is VideoHosting.SMOTRET_ANIME }
+                        else translations
                     }
+                    .map(::rememberHostings)
+                    .map(::filterHiddenHostings)
+
+    private fun rememberHostings(translations: List<Translation>): List<Translation> {
+        val seen = settingsSource.seenHostings
+        val found = translations
+                .map { it.hosting.synonymType }
+                .filter { it.isNotBlank() && it != UNKNOWN_HOSTING }
+
+        if (!seen.containsAll(found)) settingsSource.seenHostings = seen + found
+
+        return translations
+    }
+
+    private fun filterHiddenHostings(translations: List<Translation>): List<Translation> {
+        val hidden = settingsSource.hiddenHostings
+        if (hidden.isEmpty()) return translations
+
+        return translations.filterNot { HostingFilter.isHidden(it.hosting.synonymType, hidden) }
+    }
 
     override fun getVideo(payload: TranslationVideo): Single<Video> =
             when (payload.videoHosting) {
