@@ -10,7 +10,6 @@ data class Video(
     val player: String,
     val hosting: VideoHosting,
     val tracks: List<Track>,
-    val adLink: String?,
     val subAss: String?,
     val subVtt: String?
 ) : Parcelable

@@ -54,7 +54,7 @@ class EmbeddedPlayerPresenter @Inject constructor(
     }
 
     private fun loadVideo(payload: TranslationVideo) {
-        interactor.getVideo(payload, payload.videoHosting is VideoHosting.SMOTRET_ANIME)
+        interactor.getVideo(payload)
             .appendLoadingLogic(viewState)
             .subscribe({ updateVideo(it) }, this::processLoadVideoErrors)
             .addToDisposables()
@@ -65,8 +65,7 @@ class EmbeddedPlayerPresenter @Inject constructor(
             type,
             animeId,
             episodeId,
-            navigationData.nameEng,
-            navigationData.isAlternative
+            navigationData.nameEng
         )
         .appendLoadingLogic(viewState)
 
@@ -74,26 +73,16 @@ class EmbeddedPlayerPresenter @Inject constructor(
         videos.add(video)
 
         if (!Utils.isHostingSupports(video.hosting)) viewState.showMessage(resourceProvider.hostingErrorMessage)
-        else if (video.tracks.isNotEmpty()) checkAd(video, needReset)
+        else if (video.tracks.isNotEmpty()) setTrack(video, needReset)
         else viewState.showMessage(resourceProvider.playerErrorMessage, true)
     }
 
-    private fun checkAd(video: Video, needReset: Boolean) {
+    private fun setTrack(video: Video, needReset: Boolean) {
         val track = video.tracks.getOrNull(currentTrack)
-            ?: return viewState.showMessage(resourceProvider.playerErrorMessage)
-
-        if (video.adLink != null && needReset) {
-            viewState.showAd(video.adLink)
-        }
-
-        setTrack(track, video, needReset, video.adLink != null)
-    }
-
-    private fun setTrack(track: Track, video: Video, needReset: Boolean, ad: Boolean) {
-        track.let {
+        track?.let {
             viewState.apply {
                 setEpisodeSubtitle(currentEpisode)
-                playVideo(it, video.subAss, needReset, Utils.getRequestHeadersForHosting(video), ad)
+                playVideo(it, video.subAss, needReset, Utils.getRequestHeadersForHosting(video))
                 val resolutions =
                     video.tracks.asSequence().filter { it.quality != "unknown" }.map { it.quality }
                         .toList()
@@ -102,7 +91,7 @@ class EmbeddedPlayerPresenter @Inject constructor(
             }
             currentTrack = 0
             setEpisodeWatched()
-        }
+        } ?: viewState.showMessage(resourceProvider.playerErrorMessage)
     }
 
     private fun updateControls() {

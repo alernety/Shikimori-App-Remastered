@@ -16,7 +16,6 @@
     <!-- Video sources - HTTPS only -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">us-central1-shikimori-fbf37.cloudfunctions.net</domain>
-        <domain includeSubdomains="true">shimori-us.herokuapp.com</domain>
         <domain includeSubdomains="true">play.shikimori.org</domain>
     </domain-config>
 </network-security-config>

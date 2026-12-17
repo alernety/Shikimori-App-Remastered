@@ -9,6 +9,5 @@ data class EmbeddedPlayerNavigationData(
         val rateId : Long?,
         val episodesSize : Int,
         val payload: TranslationVideo,
-        val nameEng: String,
-        val isAlternative: Boolean
+        val nameEng: String
 ) : Parcelable

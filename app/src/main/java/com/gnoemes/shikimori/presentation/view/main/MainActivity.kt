@@ -115,12 +115,9 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
                     val version = it.documents.firstOrNull()?.data?.get("lastVersion")
                     val hasUpdate = BuildConfig.VERSION_NAME.replace(Regex("[^0-9.]"), "") != version
 
-                    val shimoriUrl = it.documents.firstOrNull()?.data?.get("shimori_url") as? String ?: Constants.SHIMORI_URL
-
                     getDefaultSharedPreferences().putBoolean(SettingsExtras.NEW_VERSION_AVAILABLE, hasUpdate)
                     getDefaultSharedPreferences().putBoolean(SettingsExtras.NEW_VERSION_AVAILABLE, hasUpdate)
                     getDefaultSharedPreferences().putString(SettingsExtras.DONATION_LINK, donationLink)
-                    getDefaultSharedPreferences().putString(SettingsExtras.SHIMORI_URL, shimoriUrl)
                 }.addOnFailureListener { FirebaseCrashlytics.getInstance().recordException(it) }
     }
 

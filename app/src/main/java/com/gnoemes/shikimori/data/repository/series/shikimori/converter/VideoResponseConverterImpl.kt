@@ -20,7 +20,6 @@ class VideoResponseConverterImpl @Inject constructor(
             t.player,
             t.hosting,
             tracks,
-            t.adLink,
             t.subAss,
             t.subVtt
         )

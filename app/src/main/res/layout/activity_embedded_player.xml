@@ -101,11 +101,4 @@
         tools:text="57%"
         tools:visibility="visible" />
 
-    <WebView
-        android:id="@+id/adView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        tools:visibility="invisible" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

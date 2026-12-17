@@ -17,13 +17,13 @@ class SeriesInteractorImpl @Inject constructor(
         private val progressRepository: AnimeProgressRepository
 ) : SeriesInteractor {
 
-    override fun getEpisodes(id: Long, name: String, alternative: Boolean): Single<List<Episode>> =
-            repository.getEpisodes(id, name, alternative)
+    override fun getEpisodes(id: Long, name: String): Single<List<Episode>> =
+            repository.getEpisodes(id, name)
                     .map { list -> list.sortedBy { it.index } }
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getTranslations(type: TranslationType, animeId: Long, episodeId: Long, name : String, alternative: Boolean): Single<List<Translation>> =
-            repository.getTranslations(type, animeId, episodeId, name, alternative)
+    override fun getTranslations(type: TranslationType, animeId: Long, episodeId: Long, name : String): Single<List<Translation>> =
+            repository.getTranslations(type, animeId, episodeId, name)
                     .applyErrorHandlerAndSchedulers()
 
     override fun getTranslationSettings(animeId: Long): Single<TranslationSetting> =
@@ -34,8 +34,8 @@ class SeriesInteractorImpl @Inject constructor(
             progressRepository.saveTranslationSettings(settings)
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getVideo(payload: TranslationVideo, alternative: Boolean): Single<Video> =
-            repository.getVideo(payload, alternative)
+    override fun getVideo(payload: TranslationVideo): Single<Video> =
+            repository.getVideo(payload)
                     .applyErrorHandlerAndSchedulers()
 
     override fun getTopic(animeId: Long, episodeId: Int): Single<Long> =

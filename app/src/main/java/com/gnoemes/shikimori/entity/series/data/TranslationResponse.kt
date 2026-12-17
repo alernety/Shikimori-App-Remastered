@@ -1,6 +1,5 @@
 package com.gnoemes.shikimori.entity.series.data
 
-import com.gnoemes.shikimori.entity.series.data.shimori.ShimoriTranslationResponse
 import com.gnoemes.shikimori.entity.series.domain.TranslationQuality
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
 import com.gnoemes.shikimori.entity.series.domain.VideoHosting
@@ -16,22 +15,8 @@ data class TranslationResponse(
     @field:SerializedName("hosting") val _hosting: String?,
     @field:SerializedName("author") val author: String,
     @field:SerializedName("episodesSize") val episodesSize: Int,
-    val webPlayerUrl: String? = null,
-    val adLink: String? = null
+    val webPlayerUrl: String? = null
 ) {
-
-    constructor(id: Long, response: ShimoriTranslationResponse) : this(
-        id,
-        response.targetId,
-        response.episode,
-        response.kind,
-        response.quality,
-        response.hosting,
-        response.author ?: "",
-        response.episodesTotal ?: 0,
-        response.url,
-        response.adLink
-    )
 
     val hosting: VideoHosting
         get() = Utils.hostingFromString(_hosting)

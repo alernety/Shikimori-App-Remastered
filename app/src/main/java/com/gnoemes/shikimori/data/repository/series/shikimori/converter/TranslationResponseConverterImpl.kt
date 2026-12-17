@@ -19,8 +19,7 @@ class TranslationResponseConverterImpl @Inject constructor() : TranslationRespon
             it.hosting,
             it.author,
             it.episodesSize,
-            it.webPlayerUrl,
-            it.adLink
+            it.webPlayerUrl
         )
     }
 }

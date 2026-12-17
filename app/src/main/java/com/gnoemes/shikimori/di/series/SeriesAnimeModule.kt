@@ -2,7 +2,6 @@ package com.gnoemes.shikimori.di.series
 
 import android.content.Context
 import com.gnoemes.shikimori.data.network.AnimeSource
-import com.gnoemes.shikimori.data.network.ShimoriVideoApi
 import com.gnoemes.shikimori.data.network.VideoApi
 import com.gnoemes.shikimori.data.network.impl.ShimoriAnimeSourceImpl
 import dagger.Module
@@ -14,7 +13,7 @@ class SeriesAnimeModule {
 
     @Provides
     @Reusable
-    fun provideAnimeSource(context: Context, videoApi: VideoApi, shimoriVideoApi : ShimoriVideoApi) : AnimeSource {
-      return  ShimoriAnimeSourceImpl(videoApi, shimoriVideoApi)
+    fun provideAnimeSource(context: Context, videoApi: VideoApi) : AnimeSource {
+      return  ShimoriAnimeSourceImpl(videoApi)
     }
 }

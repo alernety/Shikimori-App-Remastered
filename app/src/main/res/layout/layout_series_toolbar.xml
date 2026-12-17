@@ -53,54 +53,6 @@
             app:strokeWidth="0dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/sourceChangeBtn"
-            style="@style/CircleButtonStyle"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginLeft="16dp"
-            app:backgroundTint="?attr/colorSecondaryTransparent"
-            app:elevation="0dp"
-            app:icon="@drawable/ic_source"
-            app:iconTint="?attr/colorOnSecondaryContainer"
-            app:layout_constraintBottom_toBottomOf="@+id/episodeChip"
-            app:layout_constraintStart_toEndOf="@+id/nextEpisodeBtn"
-            app:layout_constraintTop_toTopOf="@+id/episodeChip"
-            app:layout_goneMarginLeft="16dp"
-            app:layout_goneMarginStart="16dp"
-            app:strokeWidth="0dp" />
-
-        <TextView
-            android:id="@+id/mainSource"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginLeft="16dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/series_main_source"
-            android:textColor="?attr/colorOnSecondaryContainer"
-            android:textSize="16sp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/altSource"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginLeft="24dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/series_alt_source"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="16sp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/mainSource"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/translationBtn"
             style="@style/CircleButtonStyle"
             android:layout_width="wrap_content"
