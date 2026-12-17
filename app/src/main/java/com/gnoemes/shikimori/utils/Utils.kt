@@ -21,7 +21,7 @@ object Utils {
             "video.sibnet.ru", "sibnet", "sibnet.ru" -> VideoHosting.SIBNET()
             "sovetromantica.com", "sovetromantica" -> VideoHosting.SOVET_ROMANTICA()
             "smotretanime.ru", "smotretanime", "smotret-anime.online", "smotret-anime.com", "smotret-anime.net", "smotret-anime.org" -> VideoHosting.SMOTRET_ANIME()
-            "aniqit.com" -> VideoHosting.KODIK()
+            "aniqit.com", "kodikplayer.com" -> VideoHosting.KODIK()
             else -> (raw ?: "unknown").let { hosting -> VideoHosting.UNKNOWN(hosting, hosting) }
         }
     }
