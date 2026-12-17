@@ -68,6 +68,7 @@ android {
         buildConfigField 'String', 'ShikimoriBaseUrl', ShikimoriBaseUrl
         buildConfigField 'String', 'VideoBaseUrl', VideoBaseUrl
         buildConfigField 'String', 'VkRandomToken', VkRandomToken
+        buildConfigField 'String', 'KodikToken', KodikToken
     }
 
     compileOptions {
