@@ -107,7 +107,7 @@ class GlideImageLoader @Inject constructor(
                 .asBitmap()
                 .load(url)
                 .fallback(R.drawable.missing_original)
-                .error(R.drawable.missing_original)
+                .error(missingPoster(image))
                 .centerCrop()
                 .into(image)
     }
@@ -119,10 +119,18 @@ class GlideImageLoader @Inject constructor(
                 .asBitmap()
                 .dontAnimate()
                 .fallback(R.drawable.missing_original)
-                .error(R.drawable.missing_original)
+                .error(missingPoster(image))
                 .centerCrop()
                 .load(url)
                 .override(overrideWidth, overrideHeight)
                 .into(BitmapImageViewTarget(image).apply { waitForLayout() })
     }
+
+    //the request's centerCrop does not reach a plain .error drawable, which was then drawn with the
+    //ImageView's default fitCenter - fit by height, with gaps on both sides of a poster card
+    private fun missingPoster(image: ImageView) =
+            Glide.with(image)
+                    .asBitmap()
+                    .load(R.drawable.missing_original)
+                    .centerCrop()
 }
