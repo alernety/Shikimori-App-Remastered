@@ -26,7 +26,6 @@ class SettingsFragment : BaseSettingsFragment() {
                 sendMail.putExtra(Intent.EXTRA_EMAIL, arrayOf("shimori.app@gmail.com"))
                 startActivity(Intent.createChooser(sendMail, null))
             }
-            trelloClickListener = View.OnClickListener { openWeb(Constants.ROAD_MAP_URL) }
             forumClickListener = View.OnClickListener { openWeb(Constants.FOUR_PDA_THEME_URL) }
             clubClickListener = View.OnClickListener { openWeb(Constants.APP_CLUB_URL) }
             donationClickListener = View.OnClickListener { openWeb(prefs().getString(SettingsExtras.DONATION_LINK, Constants.DEFAULT_DONATION_LINK)!!) }

@@ -25,7 +25,6 @@ class AppGroupPreference @JvmOverloads constructor(context: Context,
 
     var donationClickListener: View.OnClickListener? = null
     var mailClickListener: View.OnClickListener? = null
-    var trelloClickListener: View.OnClickListener? = null
     var forumClickListener: View.OnClickListener? = null
     var clubClickListener: View.OnClickListener? = null
 
@@ -40,11 +39,6 @@ class AppGroupPreference @JvmOverloads constructor(context: Context,
             sendLayout.root.title()?.text = context.getString(R.string.settings_about_send_title)
             sendLayout.root.summary()?.gone()
             sendLayout.root.onClick { mailClickListener?.onClick(it) }
-
-            trelloLayout.root.icon()?.setImageDrawable(context.drawable(R.drawable.icon_trello_setting))
-            trelloLayout.root.title()?.text = context.getString(R.string.settings_roadmap_title)
-            trelloLayout.root.summary()?.gone()
-            trelloLayout.root.onClick { trelloClickListener?.onClick(it) }
 
             fourPdaLayout.root.icon()?.setImageDrawable(context.drawable(R.drawable.icon_4pda_setting))
             fourPdaLayout.root.title()?.text = context.getString(R.string.settings_about_forum_title)
