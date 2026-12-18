@@ -142,9 +142,6 @@
 
     <string name="settings_feedback">Обратная связь</string>
 
-    <string name="settings_roadmap_title">План развития в Trello</string>
-    <string name="settings_roadmap_key" translatable="false">OPEN_ROAD_MAP</string>
-
     <string name="settings_club_title">Клуб на Shikimori</string>
     <string name="settings_club_key" translatable="false">OPEN_CLUB</string>
 

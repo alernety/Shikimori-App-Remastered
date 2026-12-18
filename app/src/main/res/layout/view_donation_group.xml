@@ -88,10 +88,6 @@
             android:layout_marginTop="12dp" />
 
         <include
-            android:id="@+id/trelloLayout"
-            layout="@layout/layout_preference" />
-
-        <include
             android:id="@+id/fourPdaLayout"
             layout="@layout/layout_preference" />
 
