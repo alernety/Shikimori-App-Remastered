@@ -2,7 +2,9 @@ package com.gnoemes.shikimori.data.local.preference.impl
 
 import android.content.SharedPreferences
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.data.local.preference.UserSource
 import com.gnoemes.shikimori.di.app.annotations.SettingsQualifier
+import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
@@ -15,7 +17,8 @@ import com.gnoemes.shikimori.utils.putStringSet
 import javax.inject.Inject
 
 class SettingsSourceImpl @Inject constructor(
-        @SettingsQualifier private val prefs: SharedPreferences
+        @SettingsQualifier private val prefs: SharedPreferences,
+        private val userSource: UserSource
 ) : SettingsSource {
 
     override var isAutoStatus: Boolean
@@ -31,7 +34,7 @@ class SettingsSourceImpl @Inject constructor(
         set(value) = prefs.putBoolean(SettingsExtras.IS_ROMADZI_NAMING, value)
 
     override var allowR18Content: Boolean
-        get() = prefs.getBoolean(SettingsExtras.ALLOW_R18_CONTENT, false)
+        get() = userSource.getUserId() != Constants.NO_ID && prefs.getBoolean(SettingsExtras.ALLOW_R18_CONTENT, false)
         set(value) = prefs.putBoolean(SettingsExtras.ALLOW_R18_CONTENT, value)
 
     override var isAskForPlayer: Boolean
