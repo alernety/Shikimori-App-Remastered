@@ -362,6 +362,10 @@
     <string name="forum_my_clubs">My clubs</string>
     <string name="forum_contests">Tournaments</string>
     <string name="forum_reviews">Reviews</string>
+    <string name="forum_critiques">Critiques</string>
+    <string name="forum_hidden">Hidden</string>
+    <string name="forum_premoderation">Premoderation</string>
+    <string name="forum_tierlists">Tier lists</string>
     <string name="forum_animanga">Anime and manga</string>
     <string name="forum_vn">Visual novels</string>
     <string name="forum_off_topic">Off-topic</string>
