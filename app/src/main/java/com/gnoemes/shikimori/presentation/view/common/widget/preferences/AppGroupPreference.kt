@@ -24,7 +24,7 @@ class AppGroupPreference @JvmOverloads constructor(context: Context,
     }
 
     var donationClickListener: View.OnClickListener? = null
-    var mailClickListener: View.OnClickListener? = null
+    var feedbackClickListener: View.OnClickListener? = null
     var forumClickListener: View.OnClickListener? = null
     var clubClickListener: View.OnClickListener? = null
 
@@ -35,10 +35,10 @@ class AppGroupPreference @JvmOverloads constructor(context: Context,
             donationView.onClick { donationClickListener?.onClick(it) }
             btn.onClick { donationClickListener?.onClick(it) }
 
-            sendLayout.root.icon()?.setImageDrawable(context.drawable(R.drawable.icon_mail_setting))
+            sendLayout.root.icon()?.setImageDrawable(context.drawable(R.drawable.icon_github_setting))
             sendLayout.root.title()?.text = context.getString(R.string.settings_about_send_title)
             sendLayout.root.summary()?.gone()
-            sendLayout.root.onClick { mailClickListener?.onClick(it) }
+            sendLayout.root.onClick { feedbackClickListener?.onClick(it) }
 
             fourPdaLayout.root.icon()?.setImageDrawable(context.drawable(R.drawable.icon_4pda_setting))
             fourPdaLayout.root.title()?.text = context.getString(R.string.settings_about_forum_title)
