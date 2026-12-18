@@ -89,7 +89,7 @@ class EpisodesPresenter @Inject constructor(
     }
 
     fun onEpisodeClicked(item: EpisodeViewModel) {
-        viewState.onEpisodeSelected(item.id, item.index)
+        viewState.onEpisodeSelected(item.index.toLong(), item.index)
     }
 
     fun onEpisodeLongClick(item: EpisodeViewModel) {

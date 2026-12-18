@@ -133,7 +133,7 @@ class SeriesPresenter @Inject constructor(
 
     private fun openPriorityEpisode(items: List<Episode>) {
         if (episode == null) episode = if (!isWatchSession) items.firstOrNull { !it.isWatched }?.index ?: items.lastOrNull { it.isWatched }?.index else items.lastOrNull { it.isWatched }?.index ?: items.firstOrNull()?.index
-        episodeId = items.firstOrNull { it.index == episode }?.id
+        episodeId = episode?.toLong()
         isWatchSession = false
         if (episode != null && episodeId != null) {
             viewState.showNextEpisode(episode != navigationData.episodesAired)
@@ -189,7 +189,7 @@ class SeriesPresenter @Inject constructor(
 
     private fun loadNextEpisode(items: List<Episode>) {
         episode = items.firstOrNull { it.index == episode?.plus(1) }?.index ?: episode
-        episodeId = items.firstOrNull { it.index == episode }?.id
+        episodeId = episode?.toLong()
         if (episode != null && episodeId != null) {
             viewState.showNextEpisode(episode != navigationData.episodesAired)
             viewState.setEpisodeName(episode!!)
