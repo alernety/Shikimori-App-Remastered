@@ -296,12 +296,12 @@ class ChronologyInteratorImplTest {
     }
 
     @Test
-    @DisplayName("FranchiseName path — uses createQueryFromFranchise and still matches rates")
+    @DisplayName("FranchiseName is ignored — items come from franchise node ids and still match rates")
     fun franchiseNamePath_matchesRatesCorrectly() {
         val currentId = 1L
         val (franchise, allAnime) = createSequelFranchise(currentId, listOf(501L))
 
-        val searchQuery = mapOf("franchise" to "Test Franchise")
+        val searchQuery = mapOf("ids" to "0,1,501")
 
         val userRates = listOf(
             createUserRate(1001L, currentId, RateStatus.COMPLETED),
@@ -312,7 +312,7 @@ class ChronologyInteratorImplTest {
         every { userRepository.getMyUserId() } returns Single.just(1L)
         every { rateRepository.getUserRates(1L, target = Type.ANIME, page = any(), limit = any()) } returns Single.just(userRates)
         every { animeRepository.getFranchise(currentId) } returns Single.just(franchise)
-        every { searchQueryBuilder.createQueryFromFranchise(any(), any(), any(), any()) } returns Single.just(searchQuery)
+        every { searchQueryBuilder.createQueryFromIds(any(), any(), any(), any()) } returns Single.just(searchQuery)
         every { searchRepository.getList(Type.ANIME, searchQuery) } returns Single.just(allAnime)
 
         val result = interactor.getAnimes(currentId, "Test Franchise", ChronologyType.MAIN).blockingGet()
@@ -322,6 +322,43 @@ class ChronologyInteratorImplTest {
         assertEquals(RateStatus.COMPLETED, currentResult?.rateStatus, "Current item should have COMPLETED status")
         val sequelResult = result.find { it.id == 501L }
         assertEquals(RateStatus.WATCHING, sequelResult?.rateStatus, "Sequel should have WATCHING status")
+    }
+
+    @Test
+    @DisplayName("Empty franchise — resolves empty instead of hanging")
+    fun emptyFranchise_resolvesEmpty() {
+        every { animeRepository.getFranchise(1L) } returns Single.just(Franchise(emptyList(), emptyList()))
+
+        val result = interactor.getAnimes(1L, null, ChronologyType.MAIN).blockingGet()
+
+        assertEquals(0, result.size, "Empty franchise must resolve to an empty list, not hang on a zip of no queries")
+    }
+
+    @Test
+    @DisplayName("More than 50 nodes — items are fetched in chunks and all show up")
+    fun bigFranchise_fetchedInChunks_allItemsPresent() {
+        val currentId = 1L
+        val sequelIds = (101..160).map { it.toLong() }
+        val (franchise, allAnime) = createSequelFranchise(currentId, sequelIds)
+
+        every { userRepository.getUserStatus() } returns UserStatus.GUEST
+        every { animeRepository.getFranchise(currentId) } returns Single.just(franchise)
+        every { searchQueryBuilder.createQueryFromIds(any(), any(), any(), any()) } answers {
+            val ids = firstArg<MutableCollection<Long>>()
+            Single.just(mapOf("ids" to ids.joinToString(",")))
+        }
+        every { searchRepository.getList(Type.ANIME, any()) } answers {
+            val ids = secondArg<Map<String, String>>()["ids"]!!.split(",").map { it.toLong() }
+            Single.just(allAnime.filter { it.id in ids })
+        }
+
+        val result = interactor.getAnimes(currentId, null, ChronologyType.MAIN).blockingGet()
+
+        verify(exactly = 2) { searchQueryBuilder.createQueryFromIds(any(), any(), any(), any()) }
+        assertEquals(61, result.size, "Current + 60 sequels must all appear — a single over-cap query loses items")
+        sequelIds.forEach { id ->
+            assertNotNull(result.find { it.id == id }, "Sequel $id must be present")
+        }
     }
 
     @Test
