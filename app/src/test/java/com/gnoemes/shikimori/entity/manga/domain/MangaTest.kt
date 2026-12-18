@@ -59,10 +59,10 @@ class MangaTest {
 
     @Test
     fun `ranobe manga kinds link as ranobe content, the rest as manga`() {
-        assertEquals(Type.RANOBE, manga(MangaType.NOVEL).type)
-        assertEquals(Type.RANOBE, manga(MangaType.LIGHT_NOVEL).type)
-        assertEquals(Type.MANGA, manga(MangaType.MANGA).type)
-        assertEquals(Type.MANGA, manga(MangaType.ONE_SHOT).type)
+        assertEquals(Type.RANOBE, manga(MangaType.NOVEL).linkedType)
+        assertEquals(Type.RANOBE, manga(MangaType.LIGHT_NOVEL).linkedType)
+        assertEquals(Type.MANGA, manga(MangaType.MANGA).linkedType)
+        assertEquals(Type.MANGA, manga(MangaType.ONE_SHOT).linkedType)
     }
 
     @Test
