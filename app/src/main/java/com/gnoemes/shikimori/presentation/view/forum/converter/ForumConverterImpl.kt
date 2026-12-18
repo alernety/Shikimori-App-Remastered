@@ -11,7 +11,7 @@ class ForumConverterImpl @Inject constructor(
 ) : ForumConverter {
 
     override fun apply(t: List<Forum>): List<Forum> {
-        val list = t.toMutableList()
+        val list = t.filterNot { it.type in UNLISTABLE }.toMutableList()
         list.add(0, Forum(0, "", ForumType.ALL, ""))
         return list.map { convertForum(it) }
     }
@@ -42,5 +42,21 @@ class ForumConverterImpl @Inject constructor(
             ForumType.TIERLISTS -> R.string.forum_tierlists
             ForumType.CRITIQUES -> R.string.forum_critiques
         }
+    }
+
+    companion object {
+        /**
+         * Forums `/api/forums` returns but the forum screen must not offer:
+         * - hidden and premoderation are moderation forums, absent from shikimori.io's own menu;
+         * - tierlists and reviews cannot be opened: `/api/topics` answers 422 for those `forum`
+         *   values (checked 2026-10-01). Their topics still turn up in "all", which is why the
+         *   types themselves stay in [ForumType].
+         */
+        private val UNLISTABLE = setOf(
+                ForumType.HIDDEN,
+                ForumType.PREMODERATION,
+                ForumType.TIERLISTS,
+                ForumType.REVIEWS
+        )
     }
 }
