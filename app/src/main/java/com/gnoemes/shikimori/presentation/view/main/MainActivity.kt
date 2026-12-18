@@ -1,12 +1,15 @@
 package com.gnoemes.shikimori.presentation.view.main
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import moxy.presenter.InjectPresenter
@@ -177,7 +180,15 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         showChangelog()
     }
 
+    private val notificationsLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+    ) { }
+
     private fun showChangelog() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
         val dialog = ChangelogDialog.fromPreferences(this)
 
         if (dialog != null) dialog.show(supportFragmentManager, ChangelogDialog.TAG)
