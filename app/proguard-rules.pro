@@ -33,6 +33,7 @@
 -dontnote android.net.http.**
 -dontnote org.apache.http.**
 -dontwarn com.google.android.material.snackbar.**
+-dontwarn io.lindstrom.m3u8.**
 -dontwarn org.immutables.value.Value$Default
 -dontwarn org.immutables.value.Value$Immutable
 
