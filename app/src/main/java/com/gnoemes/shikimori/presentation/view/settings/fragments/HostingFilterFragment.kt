@@ -96,6 +96,7 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
                 .setTitle(R.string.settings_hosting_filter_dialog_title)
                 .setView(input.root)
                 .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.settings_hosting_filter_add, null)
                 .create()
 
         dialog.show()
@@ -149,7 +150,7 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
 
     private fun showHint(hint: TextView) {
         hint.setText(R.string.settings_hosting_filter_input_hint)
-        hint.setTextColor(requireContext().colorAttr(android.R.attr.textColorSecondary))
+        hint.setTextColor(requireContext().colorAttr(R.attr.colorOnSurface))
     }
 
     private fun showError(hint: TextView) {
