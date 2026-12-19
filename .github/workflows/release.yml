@@ -48,12 +48,12 @@ jobs:
           VK_RANDOM_TOKEN: ${{ secrets.VK_RANDOM_TOKEN }}
           KODIK_TOKEN: ${{ secrets.KODIK_TOKEN }}
         run: |
-          [ -n "$SHIKIMORI_CLIENT_ID" ] && echo "ShikimoriClientId=\"$SHIKIMORI_CLIENT_ID\"" >> gradle.properties
-          [ -n "$SHIKIMORI_CLIENT_SECRET" ] && echo "ShikimoriClientSecret=\"$SHIKIMORI_CLIENT_SECRET\"" >> gradle.properties
-          [ -n "$SHIKIMORI_BASE_URL" ] && echo "ShikimoriBaseUrl=\"$SHIKIMORI_BASE_URL\"" >> gradle.properties
-          [ -n "$VIDEO_BASE_URL" ] && echo "VideoBaseUrl=\"$VIDEO_BASE_URL\"" >> gradle.properties
-          [ -n "$VK_RANDOM_TOKEN" ] && echo "VkRandomToken=\"$VK_RANDOM_TOKEN\"" >> gradle.properties
-          [ -n "$KODIK_TOKEN" ] && echo "KodikToken=\"$KODIK_TOKEN\"" >> gradle.properties
+          if [ -n "$SHIKIMORI_CLIENT_ID" ]; then echo "ShikimoriClientId=\"$SHIKIMORI_CLIENT_ID\"" >> gradle.properties; fi
+          if [ -n "$SHIKIMORI_CLIENT_SECRET" ]; then echo "ShikimoriClientSecret=\"$SHIKIMORI_CLIENT_SECRET\"" >> gradle.properties; fi
+          if [ -n "$SHIKIMORI_BASE_URL" ]; then echo "ShikimoriBaseUrl=\"$SHIKIMORI_BASE_URL\"" >> gradle.properties; fi
+          if [ -n "$VIDEO_BASE_URL" ]; then echo "VideoBaseUrl=\"$VIDEO_BASE_URL\"" >> gradle.properties; fi
+          if [ -n "$VK_RANDOM_TOKEN" ]; then echo "VkRandomToken=\"$VK_RANDOM_TOKEN\"" >> gradle.properties; fi
+          if [ -n "$KODIK_TOKEN" ]; then echo "KodikToken=\"$KODIK_TOKEN\"" >> gradle.properties; fi
 
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon --build-cache
