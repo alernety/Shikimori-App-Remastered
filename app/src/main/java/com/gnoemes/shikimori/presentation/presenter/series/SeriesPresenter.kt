@@ -367,9 +367,7 @@ class SeriesPresenter @Inject constructor(
     }
 
     fun onTrackForDownloadSelected(url: String, video: Video) {
-        selectedDownloadUrl = if (video.hosting is VideoHosting.KODIK) {
-            url.replaceAfterLast("mp4", "")
-        } else url
+        selectedDownloadUrl = url
         selectedDownloadVideo = video
         viewState.checkPermissions()
     }
@@ -383,7 +381,17 @@ class SeriesPresenter @Inject constructor(
 
     private fun downloadVideo(url: String?, video: Video?) {
         logEvent(AnalyticEvent.ANIME_TRANSLATIONS_DOWNLOAD)
-        val data = DownloadVideoData(navigationData.animeId, navigationData.name, episode!!, url, Utils.getRequestHeadersForHosting(video))
+        val data = DownloadVideoData(
+                navigationData.animeId, navigationData.name, episode!!, url,
+                Utils.getRequestHeadersForHosting(video),
+                author = video?.author.orEmpty(),
+                quality = video?.tracks?.find { it.url == url }?.quality
+                        ?.takeIf { it.isNotBlank() && it != "unknown" }
+                        ?.let { "${it}p" }
+                        .orEmpty(),
+                kind = video?.translationType?.takeIf { it != TranslationType.ALL }?.localizedType.orEmpty(),
+                hosting = video?.hosting?.synonymType.orEmpty()
+        )
         downloadInteractor.downloadVideo(data)
                 .subscribe({}, this::processDownloadErrors)
                 .addToDisposables()

@@ -11,5 +11,7 @@ data class Video(
     val hosting: VideoHosting,
     val tracks: List<Track>,
     val subAss: String?,
-    val subVtt: String?
+    val subVtt: String?,
+    val author: String = "",
+    val translationType: TranslationType? = null
 ) : Parcelable
