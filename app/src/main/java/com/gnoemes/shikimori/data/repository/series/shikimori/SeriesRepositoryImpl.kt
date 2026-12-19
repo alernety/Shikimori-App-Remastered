@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.data.network.TopicApi
 import com.gnoemes.shikimori.data.network.VideoApi
 import com.gnoemes.shikimori.data.repository.series.shikimori.converter.*
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AllVideoParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.Anime365Parser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.CdaParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.DzenParser
@@ -57,6 +58,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val dzenParser: DzenParser,
         private val cdaParser: CdaParser,
         private val kodikParser: KodikParser,
+        private val anime365Parser: Anime365Parser,
         private val matreshkaParser: MatreshkaParser
 ) : SeriesRepository {
 
@@ -124,6 +126,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.DZEN -> getDzenVideoFiles(payload)
                 is VideoHosting.CDA -> getCdaFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
+                is VideoHosting.SMOTRET_ANIME -> getAnime365Files(payload)
                 is VideoHosting.MATRESHKA -> getMatreshkaFiles(payload)
                 //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
                 //to the web player before ever calling this, so it is only a safety net - and it is
@@ -221,6 +224,22 @@ class SeriesRepositoryImpl @Inject constructor(
             else api.getPlayerHtml(video.webPlayerUrl)
                     .map { matreshkaParser.tracks(it.string()) }
                     .map { matreshkaParser.video(video, it) }
+
+    /**
+     * Anime365 resolves through a single authenticated call, so no backend is involved. Without a
+     * token, or without a paid subscription, the api answers with an error object and this produces
+     * a Video with no tracks - the web player stays available and is where such a user belongs.
+     */
+    private fun getAnime365Files(video: TranslationVideo): Single<Video> {
+        val playerUrl = video.webPlayerUrl
+                ?: return Single.just(anime365Parser.video(video, emptyList(), null))
+
+        val apiUrl = anime365Parser.apiUrl(playerUrl, tokenSource.getToken())
+                ?: return Single.just(anime365Parser.video(video, emptyList(), null))
+
+        return api.getAnime365Video(apiUrl)
+                .map { anime365Parser.video(video, anime365Parser.tracks(it), anime365Parser.subtitles(it, playerUrl)) }
+    }
 
     private fun getKodikFiles(video: TranslationVideo): Single<Video> {
         val playerUrl = video.webPlayerUrl
