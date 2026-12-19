@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.series
 
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.download.DownloadInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
@@ -9,9 +10,11 @@ import com.gnoemes.shikimori.entity.common.domain.Image
 import com.gnoemes.shikimori.entity.download.DownloadVideoData
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.Track
+import com.gnoemes.shikimori.entity.series.domain.TranslationMenu
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
 import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.domain.VideoHosting
+import com.gnoemes.shikimori.entity.series.presentation.SeriesDownloadItem
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.presentation.presenter.series.SeriesPresenter
@@ -22,6 +25,7 @@ import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
@@ -46,6 +50,7 @@ class SeriesPresenterTest {
     private val converter: TranslationsViewModelConverter = mockk()
     private val commonResourceProvider: CommonResourceProvider = mockk()
     private val shareResourceProvider: ShareResourceProvider = mockk()
+    private val tokenSource: Anime365TokenSource = mockk()
     private val seriesSyncInteractor: SeriesSyncInteractor = mockk()
     private val analyticInteractor: AnalyticInteractor = mockk(relaxed = true)
     private val router: Router = mockk(relaxed = true)
@@ -90,7 +95,8 @@ class SeriesPresenterTest {
             settingsSource = settingsSource,
             converter = converter,
             commonResourceProvider = commonResourceProvider,
-            shareResourceProvider = shareResourceProvider
+            shareResourceProvider = shareResourceProvider,
+            tokenSource = tokenSource
         )
 
         presenter.seriesSyncInteractor = seriesSyncInteractor
@@ -167,5 +173,60 @@ class SeriesPresenterTest {
         presenter.onStoragePermissionsAccepted()
 
         assertEquals(url, dataSlot.captured.link)
+    }
+
+    @Test
+    fun `showDownloadDialog leaves tokenless anime365 out of the download list`() {
+        every { tokenSource.getToken() } returns null
+        val kodikVideo = translationVideo.copy(videoId = 2L, videoHosting = VideoHosting.KODIK())
+        val resolved = Video(
+            animeId = 1L,
+            episodeId = 1L,
+            player = "https://aniqit.com",
+            hosting = VideoHosting.KODIK(),
+            tracks = listOf(Track(quality = "720", url = "u")),
+            subAss = null,
+            subVtt = null
+        )
+        val item = mockk<SeriesDownloadItem>()
+        every { interactor.getVideo(kodikVideo) } returns Single.just(resolved)
+        every { converter.convertTrack(resolved, any()) } returns item
+
+        presenter.onMenuClicked(TranslationMenu.Download(listOf(translationVideo, kodikVideo)))
+
+        verify(exactly = 0) { interactor.getVideo(translationVideo) }
+        verify(exactly = 1) { view.showDownloadDialog("Test Author", listOf(item)) }
+    }
+
+    @Test
+    fun `showDownloadDialog stays silent when every video is a tokenless anime365`() {
+        every { tokenSource.getToken() } returns null
+
+        presenter.onMenuClicked(TranslationMenu.Download(listOf(translationVideo)))
+
+        verify(exactly = 0) { interactor.getVideo(any()) }
+        verify(exactly = 0) { view.showDownloadDialog(any(), any()) }
+    }
+
+    @Test
+    fun `showDownloadDialog keeps anime365 once a token exists`() {
+        every { tokenSource.getToken() } returns "tok"
+        val resolved = Video(
+            animeId = 1L,
+            episodeId = 1L,
+            player = "https://smotret-anime.org",
+            hosting = VideoHosting.SMOTRET_ANIME(),
+            tracks = listOf(Track(quality = "720", url = "u")),
+            subAss = null,
+            subVtt = null
+        )
+        val item = mockk<SeriesDownloadItem>()
+        every { interactor.getVideo(translationVideo) } returns Single.just(resolved)
+        every { converter.convertTrack(resolved, any()) } returns item
+
+        presenter.onMenuClicked(TranslationMenu.Download(listOf(translationVideo)))
+
+        verify(exactly = 1) { interactor.getVideo(translationVideo) }
+        verify(exactly = 1) { view.showDownloadDialog("Test Author", listOf(item)) }
     }
 }

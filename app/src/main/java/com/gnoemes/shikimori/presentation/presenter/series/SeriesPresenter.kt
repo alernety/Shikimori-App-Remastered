@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.series
 
 import moxy.InjectViewState
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource
 import com.gnoemes.shikimori.domain.download.DownloadInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
@@ -34,7 +35,8 @@ class SeriesPresenter @Inject constructor(
         private val settingsSource: SettingsSource,
         private val converter: TranslationsViewModelConverter,
         private val commonResourceProvider: CommonResourceProvider,
-        private val shareResourceProvider: ShareResourceProvider
+        private val shareResourceProvider: ShareResourceProvider,
+        private val tokenSource: Anime365TokenSource
 ) : BaseNetworkPresenter<SeriesView>() {
 
     @Inject
@@ -253,7 +255,11 @@ class SeriesPresenter @Inject constructor(
     }
 
     private fun showDownloadDialog(videos: List<TranslationVideo>) {
+        val token = tokenSource.getToken()
         val filteredItems = videos.filter { Utils.isHostingSupports(it.videoHosting) }
+                .filterNot { it.videoHosting is VideoHosting.SMOTRET_ANIME && token == null }
+
+        if (filteredItems.isEmpty()) return
 
         Observable.fromIterable(filteredItems)
                 .flatMapSingle { interactor.getVideo(it) }
