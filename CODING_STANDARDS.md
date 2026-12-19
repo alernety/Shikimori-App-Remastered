@@ -14,6 +14,7 @@ What `/code-review`'s Standards axis enforces, plus this repo's PR and review co
 ## Tests
 
 - A testable feature must have tests.
+- Order per task: implement → build green → user verifies visually → only then automated tests, so they encode confirmed behaviour. Where it makes sense, finish with instrumented tests on the emulator.
 
 ## Pull requests & reviews
 
