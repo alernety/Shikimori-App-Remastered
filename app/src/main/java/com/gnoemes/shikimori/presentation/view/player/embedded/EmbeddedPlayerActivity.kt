@@ -362,6 +362,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
                 else withFormat(VideoFormat.MP4)
             }
             .withVideoUrl(it.url)
+            .withAudioUrl(it.audioUrl)
             .withSubtitles(
                 subtitles,
                 Format.Builder().setSampleMimeType(MimeTypes.TEXT_SSA).build()
