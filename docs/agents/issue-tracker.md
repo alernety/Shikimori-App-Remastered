@@ -18,6 +18,16 @@ Issues and specs for this repo live as GitHub issues in the fork `alernety/Shiki
 
 File issues only into `alernety/Shikimori-App-Remastered`. Never file into the upstream `gnoemes/Shikimori-App-Remastered` (read-only) or `mattpocock/skills` (the repo these skills come from).
 
+## Issue branches
+
+Work each issue on its own branch. When the issue's work is complete (committed, checks green):
+
+1. Rebase onto the default branch: `git checkout <branch> && git rebase master`, resolving conflicts here.
+2. Merge rebase-style: `git checkout master && git merge --ff-only <branch>`. `--ff-only` is the guarantee: it refuses rather than create a merge commit, so a refusal means step 1 didn't cover latest `master` — go back and rebase again.
+3. Delete the branch: `git branch -d <branch>`, plus `git push origin --delete <branch>` if it was pushed.
+
+Then close the issue per **Close** above.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
