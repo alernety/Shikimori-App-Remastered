@@ -369,6 +369,10 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
     }
 
     override fun checkPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getPresenter().onStoragePermissionsAccepted()
+            return
+        }
         storagePermissionsLauncher.launch(
             arrayOf(
                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
