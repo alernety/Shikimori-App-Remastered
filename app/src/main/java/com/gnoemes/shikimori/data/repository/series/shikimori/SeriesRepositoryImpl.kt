@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.data.network.AnimeSource
 import com.gnoemes.shikimori.data.network.TopicApi
 import com.gnoemes.shikimori.data.network.VideoApi
 import com.gnoemes.shikimori.data.repository.series.shikimori.converter.*
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AllVideoParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
@@ -39,6 +40,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val vkParser: VkParser,
         private val okParser: OkParser,
         private val mailRuParser: MailRuParser,
+        private val allVideoParser: AllVideoParser,
         private val animeJoyParser: AnimeJoyParser,
         private val kodikParser: KodikParser
 ) : SeriesRepository {
@@ -98,6 +100,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.VK -> getVkFiles(payload)
                 is VideoHosting.OK -> getOkFiles(payload)
                 is VideoHosting.MAILRU -> getMailRuFiles(payload)
+                is VideoHosting.ALLVIDEO -> getAllVideoFiles(payload)
                 is VideoHosting.ANIMEJOY -> getAnimeJoyFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
                 //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
@@ -145,6 +148,12 @@ class SeriesRepositoryImpl @Inject constructor(
                 .map { mailRuParser.saveCookies(it) }
                 .map { mailRuParser.tracks(it.body()) }
                 .map { mailRuParser.video(video, it) }
+
+    private fun getAllVideoFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(allVideoParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { allVideoParser.tracks(it.string()) }
+                    .map { allVideoParser.video(video, it) }
 
     private fun getAnimeJoyFiles(video: TranslationVideo): Single<Video> =
             Single.just(animeJoyParser.video(video, animeJoyParser.tracks(video.webPlayerUrl)))
