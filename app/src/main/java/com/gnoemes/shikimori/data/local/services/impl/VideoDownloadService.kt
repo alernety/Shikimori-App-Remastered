@@ -113,7 +113,7 @@ class VideoDownloadService : Service() {
 
     private fun runDownload(data: DownloadVideoData, folder: String) {
         val title = title(data)
-        val directory = File(File(folder), "anime/" + truncateToBytes(safeName(data.animeName), MAX_NAME_BYTES))
+        val directory = directoryFor(folder, data)
         val downloader = VideoFileDownloader()
         val link = data.link
 
@@ -141,6 +141,24 @@ class VideoDownloadService : Service() {
     }
 
     private class Result(val file: File)
+
+    private fun directoryFor(folder: String, data: DownloadVideoData): File {
+        val preferred = animeDir(File(folder), data)
+        val parent = preferred.parentFile
+        parent?.mkdirs()
+        val probe = parent?.let { File(it, ".write-probe") }
+        val writable = probe != null && try {
+            probe.createNewFile().also { probe.delete() }
+        } catch (e: Exception) {
+            false
+        }
+        if (writable) return preferred
+        val base = getExternalFilesDir("downloads") ?: filesDir
+        return animeDir(base, data)
+    }
+
+    private fun animeDir(base: File, data: DownloadVideoData) =
+        File(base, "anime/" + truncateToBytes(safeName(data.animeName), MAX_NAME_BYTES))
 
     private fun download(downloader: VideoFileDownloader, data: DownloadVideoData,
                          link: String, title: String, directory: File): Result? {
