@@ -57,6 +57,9 @@ interface SeriesView : BaseFragmentView {
     fun showTracksNotFoundError()
 
     @StateStrategyType(SkipStrategy::class)
+    fun showHostingChallengeError()
+
+    @StateStrategyType(SkipStrategy::class)
     fun scrollToPosition(position: Int)
 
     fun showEpisodeLoading(show: Boolean)
