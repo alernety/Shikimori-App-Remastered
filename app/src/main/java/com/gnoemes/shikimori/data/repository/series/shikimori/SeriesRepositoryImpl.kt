@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MyviParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.OkParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.SovetRomanticaParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.VkParser
 import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource
 import com.gnoemes.shikimori.entity.series.data.kodik.KodikLinksResponse
@@ -22,6 +23,7 @@ import com.gnoemes.shikimori.utils.HostingFilter
 import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.functions.BiFunction
+import okhttp3.ResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
 import javax.inject.Inject
@@ -39,6 +41,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val episodeSource: EpisodeDbSource,
         private val syncSource: AnimeRateSyncDbSource,
         private val vkParser: VkParser,
+        private val sovetRomanticaParser: SovetRomanticaParser,
         private val okParser: OkParser,
         private val mailRuParser: MailRuParser,
         private val myviParser: MyviParser,
@@ -100,6 +103,7 @@ class SeriesRepositoryImpl @Inject constructor(
     override fun getVideo(payload: TranslationVideo): Single<Video> =
             when (payload.videoHosting) {
                 is VideoHosting.VK -> getVkFiles(payload)
+                is VideoHosting.SOVET_ROMANTICA -> getSovetRomanticaFiles(payload)
                 is VideoHosting.OK -> getOkFiles(payload)
                 is VideoHosting.MAILRU -> getMailRuFiles(payload)
                 is VideoHosting.MYVI -> getMyviFiles(payload)
@@ -119,6 +123,16 @@ class SeriesRepositoryImpl @Inject constructor(
             else api.getPlayerHtml(video.webPlayerUrl)
                     .map { vkParser.tracks(it.string()) }
                     .map { vkParser.video(video, it) }
+
+    private fun getSovetRomanticaFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(sovetRomanticaParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { sovetRomanticaParser.getMasterPlaylistUrl(it.string()) }
+                    .flatMap {
+                        Single.zip(api.getTextResponse(it), Single.just(it), BiFunction { response: ResponseBody, url: String -> Pair(response, url) })
+                    }
+                    .map { sovetRomanticaParser.tracks(it.first.string(), it.second) }
+                    .map { sovetRomanticaParser.video(video, it) }
 
     private fun getOkFiles(video: TranslationVideo): Single<Video> =
             if (video.webPlayerUrl == null) Single.just(okParser.video(video, emptyList()))
