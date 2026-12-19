@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.data.network.VideoApi
 import com.gnoemes.shikimori.data.repository.series.shikimori.converter.*
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AllVideoParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.DzenParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MyviParser
@@ -51,6 +52,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val myviParser: MyviParser,
         private val allVideoParser: AllVideoParser,
         private val animeJoyParser: AnimeJoyParser,
+        private val dzenParser: DzenParser,
         private val kodikParser: KodikParser
 ) : SeriesRepository {
 
@@ -115,6 +117,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.MYVI -> getMyviFiles(payload)
                 is VideoHosting.ALLVIDEO -> getAllVideoFiles(payload)
                 is VideoHosting.ANIMEJOY -> getAnimeJoyFiles(payload)
+                is VideoHosting.DZEN -> getDzenVideoFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
                 //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
                 //to the web player before ever calling this, so it is only a safety net - and it is
@@ -200,6 +203,12 @@ class SeriesRepositoryImpl @Inject constructor(
 
     private fun getAnimeJoyFiles(video: TranslationVideo): Single<Video> =
             Single.just(animeJoyParser.video(video, animeJoyParser.tracks(video.webPlayerUrl)))
+
+    private fun getDzenVideoFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(dzenParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { dzenParser.tracks(it.string()) }
+                    .map { dzenParser.video(video, it) }
 
     private fun getKodikFiles(video: TranslationVideo): Single<Video> {
         val playerUrl = video.webPlayerUrl

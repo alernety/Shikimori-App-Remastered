@@ -71,6 +71,10 @@ interface SeriesUtilModule {
 
     @Binds
     @Reusable
+    fun bindDzenParser(parser: DzenParserImpl): DzenParser
+
+    @Binds
+    @Reusable
     fun bindKodikParser(parser: KodikParserImpl): KodikParser
 
     @Binds
