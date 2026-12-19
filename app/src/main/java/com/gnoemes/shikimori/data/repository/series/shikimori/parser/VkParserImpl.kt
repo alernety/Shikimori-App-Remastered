@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.repository.series.shikimori.parser
 
+import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
 import com.gnoemes.shikimori.entity.series.domain.Track
 import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
@@ -12,6 +13,7 @@ class VkParserImpl @Inject constructor() : VkParser {
 
     override fun tracks(html: String?): List<Track> {
         if (html.isNullOrEmpty()) return emptyList()
+        if (isChallenge(html)) throw HostingChallengeException()
 
         val regex = Regex("\"(url240|url360|url480|url720|url1080)\":\\s?\"(.*?)\"")
         val matches = regex.findAll(html)
@@ -25,6 +27,17 @@ class VkParserImpl @Inject constructor() : VkParser {
                 .toList()
                 .sortedByDescending { it.quality.toInt() }
     }
+
+    /**
+     * vk.com redirects to challenge.html - an "У вас большие запросы!" modal - when it decides a
+     * request looks automated. That page carries no file list, so parsing it used to produce an
+     * empty episode with nothing said about why.
+     *
+     * The marker is the query parameter the page's own script hashes. It is ascii, so it holds
+     * whatever charset vk.com decides to serve the page with (the player page itself comes back as
+     * windows-1251), and it appears nowhere in a real player page.
+     */
+    private fun isChallenge(html: String) = html.contains("hash429")
 
     /**
      * vk.com embeds the file list as json inside `window.cur`, so the urls arrive escaped:

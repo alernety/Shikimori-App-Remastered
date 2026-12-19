@@ -5,6 +5,7 @@ import moxy.InjectViewState
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
+import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
 import com.gnoemes.shikimori.entity.series.domain.*
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
@@ -167,7 +168,9 @@ class EmbeddedPlayerPresenter @Inject constructor(
     private fun processVideoErrors(episode: Int, throwable: Throwable) {
         pendingEpisode = null
         Log.w(TAG, "loading episode $episode failed", throwable)
-        viewState.showMessage(resourceProvider.playerErrorMessage)
+        //an anti-bot check is not the video being gone, so name the cause instead
+        if (throwable is HostingChallengeException) viewState.showMessage(resourceProvider.hostingChallengeMessage)
+        else viewState.showMessage(resourceProvider.playerErrorMessage)
     }
 
     fun onResolutionChanged(newResolution: String) {

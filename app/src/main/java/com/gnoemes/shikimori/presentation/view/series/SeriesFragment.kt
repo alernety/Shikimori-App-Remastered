@@ -368,6 +368,10 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         Toast.makeText(requireContext(), R.string.series_tracks_empty, Toast.LENGTH_SHORT).show()
     }
 
+    override fun showHostingChallengeError() {
+        Toast.makeText(requireContext(), R.string.series_hosting_challenge, Toast.LENGTH_LONG).show()
+    }
+
     override fun checkPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getPresenter().onStoragePermissionsAccepted()

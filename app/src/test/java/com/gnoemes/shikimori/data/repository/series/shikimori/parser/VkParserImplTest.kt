@@ -1,7 +1,9 @@
 package com.gnoemes.shikimori.data.repository.series.shikimori.parser
 
+import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
 import com.gnoemes.shikimori.entity.series.domain.Track
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -40,5 +42,12 @@ class VkParserImplTest {
     fun `gives up on a page without player data`() {
         assertTrue(parser.tracks("""<html><body>Video blocked</body></html>""".trimIndent()).isEmpty())
         assertTrue(parser.tracks(null).isEmpty())
+    }
+
+    @Test
+    fun `reports the captcha page as a hosting challenge instead of an empty track list`() {
+        val html = """<html><body>challenge.html?hash429=0a1b2c</body></html>"""
+
+        assertThrows(HostingChallengeException::class.java) { parser.tracks(html) }
     }
 }

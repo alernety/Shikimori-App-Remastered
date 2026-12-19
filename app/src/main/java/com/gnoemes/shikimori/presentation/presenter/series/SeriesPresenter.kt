@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.download.DownloadVideoData
@@ -261,21 +262,30 @@ class SeriesPresenter @Inject constructor(
 
         if (filteredItems.isEmpty()) return
 
+        //remembered rather than thrown, because a failed hosting is dropped from the list instead
+        //of failing it - but if that leaves nothing at all, the reason is worth reporting
+        var challenged = false
+
         Observable.fromIterable(filteredItems)
                 .flatMapSingle { payload ->
                     interactor.getVideo(payload)
                             .map { video -> video.tracks.map { converter.convertTrack(video, it) } }
-                            //one author usually publishes the same episode to half a dozen hostings,
-                            //so a single broken parser used to take the whole dialog down with it -
-                            //that hosting is left out of the list instead
-                            .onErrorReturnItem(emptyList())
+                            //a hosting that cannot be resolved is left out rather than failing the
+                            //whole list, which matters when more than one is being resolved
+                            .onErrorReturn {
+                                if (it is HostingChallengeException) challenged = true
+                                emptyList<SeriesDownloadItem>()
+                            }
                 }
                 .flatMapIterable { it }
                 .toList()
                 .appendLoadingLogic(viewState)
                 .subscribe({ items ->
-                    if (items.isEmpty()) viewState.showTracksNotFoundError()
-                    else viewState.showDownloadDialog(filteredItems.first().author, items)
+                    when {
+                        items.isNotEmpty() -> viewState.showDownloadDialog(filteredItems.first().author, items)
+                        challenged -> viewState.showHostingChallengeError()
+                        else -> viewState.showTracksNotFoundError()
+                    }
                 }, this::processErrors)
                 .addToDisposables()
     }
@@ -375,8 +385,17 @@ class SeriesPresenter @Inject constructor(
     private fun getVideoAndExecute(payload: TranslationVideo, onSubscribe: (Video) -> Unit) {
         interactor.getVideo(payload)
                 .appendLoadingLogic(viewState)
-                .subscribe(onSubscribe::invoke, this::processErrors)
+                .subscribe(onSubscribe::invoke, this::processVideoErrors)
                 .addToDisposables()
+    }
+
+    /**
+     * A hosting that asks for an anti-bot check has a cause worth naming - otherwise it reads as
+     * the video being gone, which is what the generic path says.
+     */
+    private fun processVideoErrors(throwable: Throwable) {
+        if (throwable is HostingChallengeException) viewState.showHostingChallengeError()
+        else processErrors(throwable)
     }
 
     fun onTrackForDownloadSelected(url: String, video: Video) {
