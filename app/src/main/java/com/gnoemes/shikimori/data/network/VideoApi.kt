@@ -51,6 +51,9 @@ interface VideoApi {
     @GET
     fun getNuumStreamsMetadata(@Url metadataUrl: String) : Single<Response<NuumStreamsMetadataResponse>>
 
+    @POST("https://www.cda.pl/")
+    fun cdaApiRequest(@Body request : CdaApiRequest): Single<Response<CdaApiResponse>>
+
     @Headers("Accept: text/plain")
     @GET
     fun getTextResponse(@Url playerUrl: String, @Header("Referer") referer: String? = null) : Single<ResponseBody>
