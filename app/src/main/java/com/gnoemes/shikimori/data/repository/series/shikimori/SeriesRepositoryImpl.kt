@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.data.network.VideoApi
 import com.gnoemes.shikimori.data.repository.series.shikimori.converter.*
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AllVideoParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.CdaParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.DzenParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
@@ -53,6 +54,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val allVideoParser: AllVideoParser,
         private val animeJoyParser: AnimeJoyParser,
         private val dzenParser: DzenParser,
+        private val cdaParser: CdaParser,
         private val kodikParser: KodikParser
 ) : SeriesRepository {
 
@@ -118,6 +120,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.ALLVIDEO -> getAllVideoFiles(payload)
                 is VideoHosting.ANIMEJOY -> getAnimeJoyFiles(payload)
                 is VideoHosting.DZEN -> getDzenVideoFiles(payload)
+                is VideoHosting.CDA -> getCdaFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
                 //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
                 //to the web player before ever calling this, so it is only a safety net - and it is
@@ -290,6 +293,15 @@ class SeriesRepositoryImpl @Inject constructor(
             if (response.isSuccessful) IllegalStateException("kodik returned no links from $url")
             else HttpException(response)
 
+    private fun getCdaFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(cdaParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { cdaParser.getManifestUrl(it.string()) }
+                    .flatMap {
+                        Single.zip(api.getTextResponse(it), Single.just(it), BiFunction { response: ResponseBody, url: String -> Pair(response, url) })
+                    }
+                    .map { cdaParser.tracks(it.first.string(), it.second) }
+                    .map { cdaParser.video(video, it) }
 
     override fun getTopic(animeId: Long, episodeId: Int): Single<Long> =
             topicApi.getAnimeEpisodeTopic(animeId, episodeId)
