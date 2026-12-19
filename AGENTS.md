@@ -1,111 +1,44 @@
 # Shikimori App Remastered — Agent Guide
 
-## Tech stack
+Android app: single `:app` module. Kotlin, MVP (Moxy), Dagger, RxJava 2, Retrofit + Apollo GraphQL, Room, Glide, ExoPlayer, Firebase. Versions live in `dependencies.gradle` and the Gradle wrapper — read them there.
 
-- Single `:app` module (`settings.gradle` only includes `:app`).
-- **Kotlin 2.3.21** + Java (Dagger modules are Java). KSP (not kapt) for Dagger, Room, Glide, Moxy processors.
-- **MVP** via Moxy 2.2.2 (`MvpPresenter`, `@InjectViewState`, `AddToEndSingleStrategy`).
-- **DI** via Dagger 2.59.2 Android (KSP: `dagger-compiler`, `dagger-android-processor`).
-- **Navigation** via Cicerone 5.1.1 (`Router`, local `NavigatorHolder`).
-- **Async** via RxJava 2 (Single, Completable, Observable).
-- **Network** via Retrofit 2.11.0 + OkHttp 4.12.0 + Gson.
-- **DB** via Room 2.7.1 + RxJava 2 adapter (migrated from StorIO — `storio-*` dirs are dead code, not in settings.gradle).
-- **Images** via Glide 4.16.0 + OkHttp integration.
-- **Video** via ExoPlayer 2.19.1 + mediasession extension.
-- **Firebase**: analytics, crashlytics, messaging, firestore, storage.
-- **ViewBinding** enabled. Joda-Time Android for date/time.
-
-## Build
+## Build & checks
 
 ```bash
-./gradlew assembleDebug          # debug APK (app-debug.apk, -SNAPSHOT suffix)
-./gradlew assembleRelease        # release (minify+shrink+zipalign)
+./gradlew assembleDebug        # debug APK (app-debug.apk; .debug appId suffix, -SNAPSHOT version suffix)
+./gradlew assembleRelease      # release APK — minified+shrunk; unsigned without a keystore
+./gradlew testDebugUnitTest    # unit tests: JUnit 5, MockK, Turbine, MockWebServer
+python3 tools/lint_comments.py # comment ratchet: comment count must stay <= .comment-ratchet baseline
 ```
 
-- Gradle 8.10.2 / AGP 9.2.1 / Kotlin 2.3.21 / Java 17 (source & target).
-- MinSdk 21, TargetSdk 35, CompileSdk 35.
-- Versions in `dependencies.gradle` via `ext.versions` (no version catalog).
-- `multiDexEnabled true`, `useAndroidX=true`, `enableJetifier=true`.
+- Java 17 source/target; ViewBinding enabled.
+- Annotation processors: KSP for Dagger, Room, Glide; kapt for the Moxy compiler.
+- No formatter or linter is configured (no ktlint/detekt/spotless): match existing code style, 4-space indent.
 
 ## Secrets
 
-All keys/tokens are in **`gradle.properties`** (committed to repo):
-`ShikimoriClientId`, `ShikimoriClientSecret`, `ShikimoriBaseUrl`, `VideoBaseUrl`, `VkRandomToken`.
-
-Injected as `BuildConfig` fields via `app/build.gradle:41-47` (`buildTypes.configureEach { buildConfigField 'String', 'Name', Name }`). These reference Groovy project-level variables directly — **not** env vars. CI workflows pass them by appending to `gradle.properties` conditionally.
-
-GitHub Actions secrets required (for automated builds):
-`SHIKIMORI_CLIENT_ID`, `SHIKIMORI_CLIENT_SECRET`, `SHIKIMORI_BASE_URL`, `VIDEO_BASE_URL`, `VK_RANDOM_TOKEN`, plus for releases: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-
-## Versioning
-
-- `gradle.properties`: `AI_VERSION_CODE=141` (manual).
-- `app/build.gradle`: `versionName "0.8.7"`, `versionCode 1` (overridden by `advanced-build-version` plugin via git commit count).
-- Debug builds get `.debug` appIdSuffix and `-SNAPSHOT` versionNameSuffix.
-- `google-services.json` is committed.
+All API keys/tokens are committed in `gradle.properties` on purpose — CI overrides each one only when the matching GitHub secret is set. They reach code as `BuildConfig` fields injected in `app/build.gradle` (`buildTypes.configureEach` reads Groovy project properties directly, not env vars). `google-services.json` is committed too.
 
 ## Architecture
 
-```
-app/src/main/java/com/gnoemes/shikimori/
-  presentation/view/       — Activities & Fragments (Moxy views)
-  presentation/presenter/  — MvpPresenter subclasses (RxJava orchestration)
-  di/                      — Dagger modules in Java (@Module, @Binds, @ContributesAndroidInjector)
-  entity/                  — By-feature domain: anime/, auth/, calendar/, etc. (each has data/ sub-packages)
-  data/                    — Retrofit APIs, Room DAOs, SharedPrefs, repositories
-  domain/                  — Interactors (business logic layer)
-```
+- `presentation/view/` — Activities & Fragments (Moxy views), injected via `AndroidInjection.inject(this)`; `presentation/presenter/` — `BasePresenter` subclasses: `onFirstViewAttach()` calls the abstract `initData()`; re-attach hook is `onViewReattached()`.
+- `di/` — Dagger modules in Java: `@ContributesAndroidInjector` per feature/activity/fragment, custom scopes (e.g. `BottomChildScope`); presenters provided per-feature.
+- `entity/<feature>/` — by-feature domain model (each with a `data/` sub-package); `data/` — Retrofit APIs, Room DAOs, SharedPrefs, repositories; `domain/` — interactors.
+- Navigation: Cicerone `Router`, held by presenters. Async: RxJava 2. DB: Room with the RxJava2 adapter; schemas in `app/schemas`.
+- GraphQL: Apollo 5 — its RxJava2 support is gone, so the coroutines API is wrapped manually; the bridge is documented in `docs/adr/0001-apollo-rxjava2-bridge.md`.
+- Top-level `storio-*` dirs are pre-Room-migration dead code, excluded from `settings.gradle` — leave them alone.
+- `libs/` holds legacy prebuilt aars/jars. The only live reference is drawer-behavior, used as source (`com.infideap.drawerbehavior.AdvanceDrawerLayout`) with its AAR dependency commented out in `app/build.gradle`.
 
-- `BasePresenter` extends `MvpPresenter` → `onFirstViewAttach()` calls `initData()`.
-- Presenters injected via `@Provide` in per-feature Dagger modules.
-- Activities/Fragments scoped with `@ActivityScope`, injected via `AndroidInjection.inject(this)`.
-- **KSP args** in `app/build.gradle:80-92`: `defaultMoxyStrategy=AddToEndSingleStrategy`, `disableEmptyStrategyCheck=true`, `room.schemaLocation=$projectDir/schemas`.
+## CI
 
-## CI / GitHub Actions
+- `ci.yml` — push/PR to `master` + manual: comment ratchet, debug build, unit tests, APK artifact.
+- `release.yml` — tag `v*.*.*` without a pre-release suffix + manual: release build, signing via `KEYSTORE_*` secrets, GitHub Release with the APK.
+- `chmod +x gradlew` first — checkout doesn't preserve the exec bit.
+- `android-actions/setup-android` is required; `setup-java` alone doesn't install the Android SDK.
+- Secrets append to `gradle.properties` only when set, so the committed values act as fallback.
 
-Two workflows exist in `.github/workflows/`:
+## Agent docs
 
-| File | Trigger | Purpose |
-|------|---------|---------|
-| `ci.yml` | `workflow_dispatch` only | Manual debug build |
-| `release.yml` | Tag push (`v*.*.*`) + `workflow_dispatch` | Sign & release APK |
-
-Both inject secrets conditionally (only if GitHub secret is set) via `[ -n "$VAR" ] && echo "Key=$VAR" >> gradle.properties`. The committed `gradle.properties` provides fallback defaults.
-
-**CI quirks:**
-- `chmod +x gradlew` is required before running (checkout doesn't preserve +x).
-- `android-actions/setup-android@v3` is required — `setup-java` alone doesn't install the Android SDK.
-- The `release.yml` `if` condition accounts for `workflow_dispatch`: `${{ github.event_name == 'workflow_dispatch' || (github.ref_type == 'tag' && ! contains(github.ref_name, '-')) }}`.
-
-## ProGuard
-
-Rules in `app/proguard-rules.pro` (not root). `-optimizationpasses 5`. Key keeps: Glide, Firebase, GMS, Protobuf, jsoup, ExoPlayer, WebView JS interfaces, kotlinx.coroutines internals, embedded player `@JavascriptInterface`.
-
-## Test deps
-
-Test dependencies exist in `app/build.gradle:165-177` — JUnit 5 (Jupiter), MockK, Turbine, Room testing, OkHttp MockWebServer, Espresso. However, **no test source directories or test files exist yet**. The `testOptions { useJUnitPlatform() }` is configured.
-
-## Dead code
-
-`storio-*`, `storio-common-annotations-processor/`, `storio-content-resolver*`, `storio-sqlite*` directories are leftovers from Room migration. Not in `settings.gradle`. Do not touch.
-
-## Known quirks
-
-- `.idea/`, `.gradle/`, `build/` are gitignored but `.project`, `.settings/`, `.classpath` (Eclipse files) are committed.
-- `libs/` contains pre-built `.aar`/`.jar` files (drawer-behavior, kotlin-permissions, cicerone, flexbox, ExoPlayer 2.9.6) — some duplicate Gradle deps. `drawer-behavior` is used as source (`com.infideap.drawerbehavior.AdvanceDrawerLayout`) despite the AAR being commented out.
-- Gradle daemon uses JetBrains JDK 21 toolchain (`gradle/gradle-daemon-jvm.properties`).
-- No ktlint, detekt, spotless, `.editorconfig`, or `lint.xml` configured. Follow existing code — 4-space indent.
-
-## Agent skills
-
-### Issue tracker
-
-GitHub issues in the fork `alernety/Shikimori-App-Remastered` (gh default pinned there; upstream `gnoemes/…` is read-only). See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-The five canonical roles; label string equals role name. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
+- Filing or triaging issues → issues live in the `alernety/Shikimori-App-Remastered` fork (`gh` is pinned there; upstream `gnoemes/…` is read-only). Conventions: `docs/agents/issue-tracker.md`.
+- Triage labels (five canonical) → `docs/agents/triage-labels.md`.
+- Domain terms & decisions → root `GLOSSARY.md` + `docs/adr/`; workflow: `docs/agents/domain.md`.
