@@ -47,6 +47,10 @@ interface SeriesUtilModule {
 
     @Binds
     @Reusable
+    fun bindAnimeJoyParser(parser: AnimeJoyParserImpl): AnimeJoyParser
+
+    @Binds
+    @Reusable
     fun bindKodikParser(parser: KodikParserImpl): KodikParser
 
     @Binds
