@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.data.repository.series.shikimori.parser.CdaParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.DzenParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MatreshkaParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MyviParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.NuumParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.OkParser
@@ -55,7 +56,8 @@ class SeriesRepositoryImpl @Inject constructor(
         private val animeJoyParser: AnimeJoyParser,
         private val dzenParser: DzenParser,
         private val cdaParser: CdaParser,
-        private val kodikParser: KodikParser
+        private val kodikParser: KodikParser,
+        private val matreshkaParser: MatreshkaParser
 ) : SeriesRepository {
 
     override fun getEpisodes(id: Long, name: String): Single<List<Episode>> =
@@ -122,6 +124,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.DZEN -> getDzenVideoFiles(payload)
                 is VideoHosting.CDA -> getCdaFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
+                is VideoHosting.MATRESHKA -> getMatreshkaFiles(payload)
                 //a hosting with no parser cannot be resolved to tracks. SeriesPresenter sends those
                 //to the web player before ever calling this, so it is only a safety net - and it is
                 //what the old backend did for them anyway, handing the player url straight back.
@@ -212,6 +215,12 @@ class SeriesRepositoryImpl @Inject constructor(
             else api.getPlayerHtml(video.webPlayerUrl)
                     .map { dzenParser.tracks(it.string()) }
                     .map { dzenParser.video(video, it) }
+
+    private fun getMatreshkaFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(matreshkaParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { matreshkaParser.tracks(it.string()) }
+                    .map { matreshkaParser.video(video, it) }
 
     private fun getKodikFiles(video: TranslationVideo): Single<Video> {
         val playerUrl = video.webPlayerUrl
