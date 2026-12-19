@@ -58,6 +58,9 @@ class SeriesDownloadDialog : BaseBottomSheetDialogFragment() {
                     ?.toList() ?: emptyList()
         }
 
+        b.mergeNotice.visibility = if (items.any { item ->
+            item.video.tracks.any { track -> track.url == item.url && track.audioUrl != null }
+        }) View.VISIBLE else View.GONE
         val seriesAdapter = SeriesDownloadAdapter(items, (parentFragment as? SeriesDownloadCallback)) { dismiss() }
 
         with(b.recyclerView) {
