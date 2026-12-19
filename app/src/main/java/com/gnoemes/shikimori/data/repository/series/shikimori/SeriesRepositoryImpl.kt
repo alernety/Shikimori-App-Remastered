@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyPar
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MyviParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.NuumParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.OkParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.SibnetParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.SovetRomanticaParser
@@ -46,6 +47,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val sibnetParser: SibnetParser,
         private val okParser: OkParser,
         private val mailRuParser: MailRuParser,
+        private val nuumParser: NuumParser,
         private val myviParser: MyviParser,
         private val allVideoParser: AllVideoParser,
         private val animeJoyParser: AnimeJoyParser,
@@ -109,6 +111,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.SIBNET -> getSibnetFiles(payload)
                 is VideoHosting.OK -> getOkFiles(payload)
                 is VideoHosting.MAILRU -> getMailRuFiles(payload)
+                is VideoHosting.NUUM -> getNuumFiles(payload)
                 is VideoHosting.MYVI -> getMyviFiles(payload)
                 is VideoHosting.ALLVIDEO -> getAllVideoFiles(payload)
                 is VideoHosting.ANIMEJOY -> getAnimeJoyFiles(payload)
@@ -174,6 +177,14 @@ class SeriesRepositoryImpl @Inject constructor(
                 .map { mailRuParser.saveCookies(it) }
                 .map { mailRuParser.tracks(it.body()) }
                 .map { mailRuParser.video(video, it) }
+
+    private fun getNuumFiles(video: TranslationVideo): Single<Video> =
+        if (video.webPlayerUrl == null) Single.just(nuumParser.video(video, emptyList()))
+        else api.getNuumStreamsMetadata(nuumParser.getMetadataUrl(video.webPlayerUrl))
+                .map { nuumParser.getMasterPlaylistUrl(it.body()) }
+                .flatMap { api.getTextResponse(it, "https://nuum.ru/") }
+                .map { nuumParser.tracks(it.string()) }
+                .map { nuumParser.video(video, it) }
 
     private fun getMyviFiles(video: TranslationVideo): Single<Video> =
             if (video.webPlayerUrl == null) Single.just(myviParser.video(video, emptyList()))

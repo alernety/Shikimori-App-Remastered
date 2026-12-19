@@ -48,6 +48,9 @@ interface VideoApi {
     @GET
     fun getMailRuVideoMeta(@Url videoMetaUrl: String) : Single<Response<MailRuVideosResponse>>
 
+    @GET
+    fun getNuumStreamsMetadata(@Url metadataUrl: String) : Single<Response<NuumStreamsMetadataResponse>>
+
     @Headers("Accept: text/plain")
     @GET
     fun getTextResponse(@Url playerUrl: String, @Header("Referer") referer: String? = null) : Single<ResponseBody>
