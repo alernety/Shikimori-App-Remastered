@@ -39,6 +39,10 @@ interface SeriesUtilModule {
 
     @Binds
     @Reusable
+    fun bindSovetRomanticaParser(parser: SovetRomanticaParserImpl): SovetRomanticaParser
+
+    @Binds
+    @Reusable
     fun bindOkParser(parser: OkParserImpl): OkParser
 
     @Binds
