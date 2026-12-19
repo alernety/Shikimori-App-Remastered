@@ -6,8 +6,11 @@ import com.gnoemes.shikimori.domain.download.DownloadInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
 import com.gnoemes.shikimori.entity.common.domain.Image
+import com.gnoemes.shikimori.entity.download.DownloadVideoData
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
+import com.gnoemes.shikimori.entity.series.domain.Track
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
+import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.domain.VideoHosting
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
@@ -18,11 +21,13 @@ import com.gnoemes.shikimori.presentation.presenter.series.translations.converte
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.schedulers.Schedulers
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -139,5 +144,28 @@ class SeriesPresenterTest {
             "(Room DB insert / network API call never completes). " +
             "After fix: the operation should survive view detachment."
         }
+    }
+
+    @Test
+    fun `onTrackForDownloadSelected should keep the KODIK url untouched`() {
+        val url = "https://aniqit.com/playlist/720.mp4/master.m3u8"
+        val video = Video(
+            animeId = 1L,
+            episodeId = 1L,
+            player = "https://aniqit.com",
+            hosting = VideoHosting.KODIK(),
+            tracks = listOf(Track(quality = "720", url = url)),
+            subAss = null,
+            subVtt = null
+        )
+
+        val dataSlot = slot<DownloadVideoData>()
+        every { settingsSource.downloadFolder } returns "/storage/emulated/0/Download"
+        every { downloadInteractor.downloadVideo(capture(dataSlot)) } returns Completable.complete()
+
+        presenter.onTrackForDownloadSelected(url, video)
+        presenter.onStoragePermissionsAccepted()
+
+        assertEquals(url, dataSlot.captured.link)
     }
 }

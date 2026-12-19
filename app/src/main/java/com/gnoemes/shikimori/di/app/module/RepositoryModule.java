@@ -9,7 +9,7 @@ import com.gnoemes.shikimori.data.local.db.impl.ChapterDbSourceImpl;
 import com.gnoemes.shikimori.data.local.db.impl.EpisodeDbSourceImpl;
 import com.gnoemes.shikimori.data.local.db.impl.MangaRateSyncDbSourceImpl;
 import com.gnoemes.shikimori.data.local.services.DownloadSource;
-import com.gnoemes.shikimori.data.local.services.impl.DownloadManagerSourceImpl;
+import com.gnoemes.shikimori.data.local.services.impl.DownloadSourceImpl;
 import com.gnoemes.shikimori.data.repository.app.AnalyticRepository;
 import com.gnoemes.shikimori.data.repository.app.AuthorizationRepository;
 import com.gnoemes.shikimori.data.repository.app.TaskRepository;
@@ -70,7 +70,7 @@ public interface RepositoryModule {
 
     @Binds
     @Singleton
-    DownloadSource bindDownloadSource(DownloadManagerSourceImpl source);
+    DownloadSource bindDownloadSource(DownloadSourceImpl source);
 
     @Binds
     @Reusable
