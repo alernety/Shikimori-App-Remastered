@@ -56,9 +56,15 @@ sealed class VideoHosting : Parcelable {
     ) : VideoHosting()
 
     @Parcelize
+    data class CDA(
+            override val type: String = "ebd.cda.pl",
+            override val synonymType: String = "cda.pl"
+    ) : VideoHosting()
+
+    @Parcelize
     data class KODIK(
-            override val type: String = "aniqit",
-            override val synonymType: String = "aniqit.com"
+            override val type: String = "kodikplayer.com",
+            override val synonymType: String = "kodikplayer.com"
     ) : VideoHosting()
 
     @Parcelize
@@ -77,6 +83,12 @@ sealed class VideoHosting : Parcelable {
     data class SMOTRET_ANIME(
             override val type: String = "smotretanime",
             override val synonymType: String = "smotret-anime.online"
+    ) : VideoHosting()
+
+    @Parcelize
+    data class MATRESHKA(
+            override val type: String = "matreshka",
+            override val synonymType: String = "matreshka.tv"
     ) : VideoHosting()
 
     @Parcelize
