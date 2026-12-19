@@ -15,6 +15,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.FileProvider
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.download.DownloadVideoData
+import com.gnoemes.shikimori.entity.download.PendingMux
 import com.gnoemes.shikimori.utils.notificationManager
 import java.io.File
 import java.util.concurrent.Executors
@@ -33,6 +34,9 @@ class VideoDownloadService : Service() {
         private const val EXTRA_CANCEL = "download_cancel"
 
         private const val STREAM_EXTENSION = ".ts"
+
+        private const val VIDEO_SUFFIX = "(video)"
+        private const val AUDIO_SUFFIX = "(audio)"
 
         private val ILLEGAL_NAME_CHARS = Regex("[\\\\/:*?\"<>|]|\\p{Cntrl}")
         private val REPEATED_SPACES = Regex("\\s+")
@@ -125,8 +129,12 @@ class VideoDownloadService : Service() {
 
         var result: Result? = null
         try {
-            if (link == null) Log.e(TAG, "no link in DownloadVideoData - nothing to download")
-            else result = download(downloader, data, link, title, directory)
+            val audioLink = data.audioLink
+            when {
+                link == null -> Log.e(TAG, "no link in DownloadVideoData - nothing to download")
+                audioLink == null -> result = download(downloader, data, link, title, directory)
+                else -> result = downloadSplit(downloader, data, link, audioLink, title, directory)
+            }
         } catch (e: Throwable) {
             Log.e(TAG, "download threw", e)
         } finally {
@@ -141,6 +149,25 @@ class VideoDownloadService : Service() {
     }
 
     private class Result(val file: File)
+
+    private fun downloadSplit(downloader: VideoFileDownloader, data: DownloadVideoData,
+                              link: String, audioLink: String, title: String, directory: File): Result? {
+        val videoPart = File(directory, "$title $VIDEO_SUFFIX.mp4")
+        val audioPart = File(directory, "$title $AUDIO_SUFFIX.m4a")
+
+        if (!downloader.download(link, data.requestHeaders, videoPart, progress(title, 0, 100))) {
+            return discard(videoPart)
+        }
+        if (!downloader.download(audioLink, data.requestHeaders, audioPart, progress(title, 0, 100))) {
+            return discard(videoPart, audioPart)
+        }
+
+        val job = PendingMux(videoPart.absolutePath, audioPart.absolutePath,
+                File(directory, "$title.mp4").absolutePath)
+        PendingMuxStore(this).add(job)
+
+        return if (PendingMuxDrainer.mux(this, job)) Result(File(job.outputPath)) else null
+    }
 
     private fun directoryFor(folder: String, data: DownloadVideoData): File {
         val preferred = animeDir(File(folder), data)
