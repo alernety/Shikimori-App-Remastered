@@ -8,3 +8,4 @@ Alternative Android client for Shikimori — an anime & manga community platform
 - No formatter/linter configured — match existing code.
 - Coding standards (code, tests, PRs & reviews) → `CODING_STANDARDS.md`; `/code-review` reads it.
 - Pointers: issues → `docs/agents/issue-tracker.md`; labels → `docs/agents/triage-labels.md`; domain terms & decisions → `GLOSSARY.md` + `docs/adr/` (skill workflow: `docs/agents/domain.md`).
+- Standalone repo: `gnoemes` remote is the original project, kept fetch-only as provenance (no push, no PRs).
