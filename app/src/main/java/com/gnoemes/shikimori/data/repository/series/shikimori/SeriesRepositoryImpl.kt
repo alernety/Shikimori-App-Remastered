@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AllVideoPar
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.AnimeJoyParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.KodikParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MailRuParser
+import com.gnoemes.shikimori.data.repository.series.shikimori.parser.MyviParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.OkParser
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.VkParser
 import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource
@@ -40,6 +41,7 @@ class SeriesRepositoryImpl @Inject constructor(
         private val vkParser: VkParser,
         private val okParser: OkParser,
         private val mailRuParser: MailRuParser,
+        private val myviParser: MyviParser,
         private val allVideoParser: AllVideoParser,
         private val animeJoyParser: AnimeJoyParser,
         private val kodikParser: KodikParser
@@ -100,6 +102,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 is VideoHosting.VK -> getVkFiles(payload)
                 is VideoHosting.OK -> getOkFiles(payload)
                 is VideoHosting.MAILRU -> getMailRuFiles(payload)
+                is VideoHosting.MYVI -> getMyviFiles(payload)
                 is VideoHosting.ALLVIDEO -> getAllVideoFiles(payload)
                 is VideoHosting.ANIMEJOY -> getAnimeJoyFiles(payload)
                 is VideoHosting.KODIK -> getKodikFiles(payload)
@@ -148,6 +151,12 @@ class SeriesRepositoryImpl @Inject constructor(
                 .map { mailRuParser.saveCookies(it) }
                 .map { mailRuParser.tracks(it.body()) }
                 .map { mailRuParser.video(video, it) }
+
+    private fun getMyviFiles(video: TranslationVideo): Single<Video> =
+            if (video.webPlayerUrl == null) Single.just(myviParser.video(video, emptyList()))
+            else api.getPlayerHtml(video.webPlayerUrl)
+                    .map { myviParser.tracks(it.string()) }
+                    .map { myviParser.video(video, it) }
 
     private fun getAllVideoFiles(video: TranslationVideo): Single<Video> =
             if (video.webPlayerUrl == null) Single.just(allVideoParser.video(video, emptyList()))
