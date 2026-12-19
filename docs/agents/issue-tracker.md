@@ -20,13 +20,11 @@ File issues only into `alernety/Shikimori-App-Remastered`. Never file into the u
 
 ## Issue branches
 
-Work each issue on its own branch. When the issue's work is complete (committed, checks green):
+Work each issue on its own branch. `master` is protected — no direct pushes; required check "Build Debug APK" (strict: branch must be up to date), review required — so the branch lands via PR. When the issue's work is complete (committed, local checks green):
 
-1. Rebase onto the default branch: `git checkout <branch> && git rebase master`, resolving conflicts here.
-2. Merge rebase-style: `git checkout master && git merge --ff-only <branch>`. `--ff-only` is the guarantee: it refuses rather than create a merge commit, so a refusal means step 1 didn't cover latest `master` — go back and rebase again.
-3. Delete the branch: `git branch -d <branch>`, plus `git push origin --delete <branch>` if it was pushed.
-
-Then close the issue per **Close** above.
+1. `git push -u origin <branch>`, then `gh pr create --base master --head <branch> --title "..." --body "..."`, with `Closes #<issue>` in the body so the merge closes the issue.
+2. `gh pr merge <n> --rebase --delete-branch` — `--rebase` keeps history linear (no merge commit); `--delete-branch` removes the remote and local branch. Two expected refusals: checks still running → merge with `--auto` (fires once they pass); branch out of date under strict mode → `git rebase master && git push --force-with-lease`, then merge again.
+3. The merge closes the issue via `Closes #<n>`; if the body lacked it, close per **Close** above.
 
 ## Pull requests as a triage surface
 
