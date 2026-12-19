@@ -47,6 +47,10 @@ interface SeriesUtilModule {
 
     @Binds
     @Reusable
+    fun bindAllVideoParser(parser: AllVideoParserImpl): AllVideoParser
+
+    @Binds
+    @Reusable
     fun bindAnimeJoyParser(parser: AnimeJoyParserImpl): AnimeJoyParser
 
     @Binds
