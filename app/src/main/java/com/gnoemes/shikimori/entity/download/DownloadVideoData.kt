@@ -13,5 +13,6 @@ data class DownloadVideoData(
         val author : String = "",
         val quality : String = "",
         val kind : String = "",
-        val hosting : String = ""
+        val hosting : String = "",
+        val audioLink : String? = null
 ) : Parcelable
