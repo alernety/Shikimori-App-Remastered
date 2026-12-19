@@ -137,7 +137,12 @@ class WebPlayerActivity : BaseThemedActivity() {
         get() = animeId != -1L && episodeId != -1L
 
     companion object {
-        private val ANIME_365_REGEX = "smotret-anime\\.com".toRegex()
+        //anime365 serves on four domains at once and keeps moving between them - .com -> .net
+        //(2024) -> .org (2024). Links reaching the app today are .org, so matching only .com meant
+        //a subscriber's access token was never appended to any of them. Keep this in step with the
+        //smotret-anime entries in Utils.hostingFromString; the two older spellings there
+        //(smotretanime.ru, smotretanime) are dead and deliberately not matched.
+        private val ANIME_365_REGEX = "smotret-anime\\.(com|net|org|online)".toRegex()
         private val YOUTUBE_REGEX = "(youtube\\.com|youtu\\.be)".toRegex()
         private val VIDEO_ID_REGEX = "(?:https?://)?(?:www\\.)?(?:youtube\\.com/(?:embed/|watch\\?v=|v/|shorts/|live/)|youtu\\.be/)([A-Za-z0-9_-]{11})".toRegex()
         private val MODERN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
