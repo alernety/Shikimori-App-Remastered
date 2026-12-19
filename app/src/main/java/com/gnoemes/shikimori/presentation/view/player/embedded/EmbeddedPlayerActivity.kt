@@ -78,6 +78,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
     lateinit var settingsSource: PlayerSettingsSource
 
     companion object {
+        private const val DEFAULT_USER_AGENT = "sap"
         const val CONTROLLER_HIDE_DELAY = 3500L
         const val UNLOCK_HIDE_DELAY = 2000L
         const val FORWARD_REWIND_HIDE_DELAY = 750L
@@ -348,8 +349,9 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         needReset: Boolean,
         headers: Map<String, String>
     ) {
+        //some hostings sign their links for a specific user agent, so it has to win over the default
         val factory = DefaultHttpDataSource.Factory()
-            .setUserAgent("sap")
+            .setUserAgent(headers["User-Agent"] ?: DEFAULT_USER_AGENT)
             .setConnectTimeoutMs(Constants.LONG_TIMEOUT * 1000)
             .setReadTimeoutMs(Constants.LONG_TIMEOUT * 1000)
             .setAllowCrossProtocolRedirects(true)
