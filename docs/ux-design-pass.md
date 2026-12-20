@@ -25,11 +25,12 @@ UX easy to follow. Verified visually on emulator-5554 (API 36). Separate branch
 | Slice | Scope | Status |
 | --- | --- | --- |
 | AuditShell | main, bottom, more, settings, auth, splash, update, base, common | delivered, 11 findings |
-| AuditCatalog | anime, manga, search, series, similar, chronology, calendar, favorites, rates | pending |
-| AuditDetail | details, character, person, user, userhistory, screenshots | pending |
-| AuditPlayer | player web + embedded | pending |
-| AuditSocial | forum, topic, clubs, friends | pending |
+| AuditCatalog | anime, manga, search, series, similar, chronology, calendar, favorites, rates | delivered, 10 findings |
+| AuditDetail | details, character, person, user, userhistory, screenshots | delivered, 8 findings |
+| AuditPlayer | player web + embedded | delivered, 7 findings |
+| AuditSocial | forum, topic, clubs, friends | delivered, 7 findings |
 | AuditFoundation | theme resources + ThemeExtensions | pending |
+| OnPrimarySweep | every colorOnPrimary use classified by backdrop | pending |
 
 ## Findings and decisions
 
@@ -49,6 +50,52 @@ Format: `SEV finding — verdict (fix/decline/defer) — reason`.
 - L bottom sheets use M2 theme + rate-dialog bg (BaseBottomSheetDialogFragment.kt:43) — fix
 - L SettingsActivity unthemed, stale colors after theme save (SettingsActivity.kt:28) — fix
 
+### AuditCatalog
+
+- H colorOnPrimary author/menu tints on colorSurface cards (item_translation.xml:20, item_series_empty_placeholder.xml:14, item_category_with_button.xml:47, fragment_episodes.xml:30) — fix, join colorOnPrimary sweep
+- H search_close_btn tinted colorOnPrimary on surface (CalendarFragment.kt:112, RateFragment.kt:146, EpisodesFragment.kt:133, SeriesFragment.kt:183) — fix, join sweep
+- H search-type spinner colorOnPrimary text + tinted bg (item_spinner_toolbar_normal.xml:9, SearchFragment.kt:98) — fix, join sweep
+- M filter hint colorOnSecondary on colorPrimaryContainer 3.1:1 (fragment_filter.xml:58) — fix: colorOnPrimaryContainer
+- M hardcoded rate_*_dark tints on colorPrimary chip (CalendarAnimeAdapter.kt:83) — fix: theme-aware rate attrs
+- M rateEditBtn/playBtn/watchedView/nextEpisodeBtn/menuView < 48dp — fix in touch-target unit
+- M snackbar action colorSecondary on inverse surface (RateFragment.kt:437) — fix: colorOnInverseSurface... verify attr exists; else keep + raise
+- M dead calendar nav search icon (CalendarFragment.kt:66) — fix: remove
+- L PlayerSelectDialog raw ListView in M3 dialog — fix: MaterialAlertDialog setItems
+- L fragment_filter reset 10sp — fix: 12sp (with other 10sp sweep)
+
+### AuditDetail
+
+- H actionView colorOnPrimary on surface card (item_user_history_without_target.xml:27) — fix, join sweep
+- H date header onSurface-on-colorPrimary list bg (item_user_history_header.xml:16, UserHistoryFragment.kt:79) — fix: explicit colorOnPrimary
+- H collapsed username onSurface-on-colorPrimary toolbar (layout_user_profile_toolbar.xml:62) — fix: explicit colorOnPrimary
+- H rate/status buttons 32dp (layout_details_head_content.xml:81) — fix in touch-target unit
+- M menuView colorOnPrimary on surface (layout_user_profile_rates.xml:44) — fix, join sweep
+- M character search row 24dp + unpadded buttons (layout_details_content_with_search.xml) — fix in touch-target unit
+- M FAB icon colorOnSecondary on primaryContainer (fragment_details.xml:93) — fix: colorOnPrimaryContainer
+- L arrowBtn no pressed state (layout_user_profile_rates.xml:164) — fix: selectableItemBackgroundBorderless
+
+### AuditPlayer
+
+- H Back in fullscreen web video destroyed player instead of exiting fullscreen (WebPlayerActivity.kt:295); VideoWebChromeClient.onBackPressed also returned post-hide state — fix both
+- M toolbar white-on-video, no scrim (layout_player_toolbar.xml:8) — fix: top gradient scrim
+- M prev/next 32dp (layout_player_controls.xml) — fix: 48dp min
+- M lock/pip/rotation 24dp targets (layout_player_bottom.xml) — fix: 12dp padding
+- L hardcoded player colors bypass @color/player_controls — fix dragProgress + ic_lock; decline for background_player_spinner (#212121 popup bg is a different role, not the controls palette)
+- L player spinner rows ~40dp — fix: 12dp padding
+- L rotation button draggable off-screen (WebPlayerActivity.kt:104) — fix in player unit
+
+### AuditSocial
+
+- H nickname/club label colorOnPrimary on surface row (item_user_more.xml:39) — fix, join sweep
+- M white tag text on bright tag colors (layout_topic_user.xml:86, TopicUserViewHolder.kt:28) — fix: paired on-colors
+- M commentsMore/commentsBefore no touch feedback (layout_topic_comments.xml:32) — fix: TextButton
+- L forum row <48dp + wrong ripple (item_forum.xml:9) — fix
+- L clickable author Group 0x0, ripple never draws (layout_topic_user.xml:15) — fix: ripple on real view
+- L bare-number count menu item (FriendsFragment.kt:80, UserClubsFragment.kt:80) — fix: labeled subtitle
+- L friends/clubs lists no divider decoration — fix: match forum lists
+
 ## Landed units
 
-(none yet)
+- 920f6e42 shared widget tokens (spinners, empty-state button, guest avatar)
+- f3cabf3c bottom bar (dead divider -> colorSurfaceContainer bg, double insets removed, AMOLED token)
+- 8d2b1213 M3 bottom sheets + colorError hint + 12sp backup labels (+colorError attr decl)
