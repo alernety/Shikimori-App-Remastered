@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="56dp"
     android:layout_gravity="bottom"
-    android:background="?attr/colorSurfaceContainer"
     app:elevation="0dp"
     app:itemBackground="?attr/selectableItemBackgroundBorderless"
     app:itemIconTint="@drawable/bottom_nav_item_icon_color"

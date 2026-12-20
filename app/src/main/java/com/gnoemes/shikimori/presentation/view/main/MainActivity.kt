@@ -99,6 +99,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
 
     private fun initInsets() {
         bottomBinding.bottomNav.applySystemBarInsets(bottom = true)
+        findViewById<View>(R.id.activity_container).applySystemBarInsets(bottom = true)
     }
 
     private fun initBottomNav() {
