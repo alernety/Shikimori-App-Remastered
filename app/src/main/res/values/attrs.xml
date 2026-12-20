@@ -19,6 +19,7 @@
     <attr name="colorSurface" format="color" />
     <attr name="colorOnSurface" format="color" />
     <attr name="colorOnInverseSurface" format="color" />
+    <attr name="colorShimmer" format="color" />
     <attr name="colorError" format="color" />
 
     <attr name="themeStrokeWidth" format="dimension" />

@@ -105,6 +105,7 @@
         <item name="colorSurfaceContainerLow">@color/seed_light_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/seed_light_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/seed_light_surface_container_high</item>
+        <item name="colorShimmer">@color/colorShimmer</item>
         <item name="colorSurfaceContainerHighest">@color/seed_light_surface_container_highest</item>
         <item name="colorOutline">@color/seed_light_outline</item>
         <item name="colorOutlineVariant">@color/seed_light_outline_variant</item>
@@ -181,6 +182,7 @@
         <item name="colorSurfaceContainerLow">@color/seed_dark_surface_container_low</item>
         <item name="colorSurfaceContainer">@color/seed_dark_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/seed_dark_surface_container_high</item>
+        <item name="colorShimmer">@color/colorShimmer</item>
         <item name="colorSurfaceContainerHighest">@color/seed_dark_surface_container_highest</item>
         <item name="colorOutline">@color/seed_dark_outline</item>
         <item name="colorOutlineVariant">@color/seed_dark_outline_variant</item>
@@ -257,6 +259,7 @@
         <item name="colorSurfaceContainerLow">@color/amoled_colorSurface</item>
         <item name="colorSurfaceContainer">@color/amoled_colorSurface</item>
         <item name="colorSurfaceContainerHigh">@color/amoled_colorSurface</item>
+        <item name="colorShimmer">@color/colorShimmer</item>
         <item name="colorSurfaceContainerHighest">@color/amoled_colorSurface</item>
         <item name="colorOutline">@color/seed_dark_outline</item>
         <item name="colorOutlineVariant">@color/seed_dark_outline_variant</item>

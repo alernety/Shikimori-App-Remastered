@@ -19,7 +19,7 @@
             android:id="@+id/avatarPlaceholder"
             android:layout_width="@dimen/image_profile_big_width"
             android:layout_height="@dimen/image_profile_big_height"
-            app:cardBackgroundColor="@color/colorShimmer"
+            app:cardBackgroundColor="?attr/colorShimmer"
             app:cardCornerRadius="40dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -80,7 +80,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="24dp"
             android:layout_marginRight="24dp"
-            app:backgroundTint="@color/colorShimmer"
+            app:backgroundTint="?attr/colorShimmer"
             app:layout_constraintEnd_toStartOf="@+id/friendshipFab"
             app:layout_constraintTop_toBottomOf="@+id/infoView"
             app:layout_goneMarginEnd="12dp" />
@@ -92,7 +92,7 @@
             android:layout_height="48dp"
             android:layout_marginEnd="12dp"
             android:layout_marginRight="12dp"
-            app:backgroundTint="@color/colorShimmer"
+            app:backgroundTint="?attr/colorShimmer"
             app:layout_constraintEnd_toStartOf="@+id/guideline"
             app:layout_constraintTop_toTopOf="@+id/messageFab" />
 
@@ -103,7 +103,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="12dp"
             android:layout_marginLeft="12dp"
-            app:backgroundTint="@color/colorShimmer"
+            app:backgroundTint="?attr/colorShimmer"
             app:layout_constraintStart_toStartOf="@+id/guideline"
             app:layout_constraintTop_toTopOf="@+id/bansFab" />
 
@@ -115,7 +115,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginLeft="24dp"
             android:layout_marginTop="24dp"
-            app:backgroundTint="@color/colorShimmer"
+            app:backgroundTint="?attr/colorShimmer"
             app:layout_constraintStart_toEndOf="@+id/ignoreFab"
             app:layout_constraintTop_toBottomOf="@+id/infoView"
             app:layout_goneMarginStart="12dp" />
@@ -178,7 +178,7 @@
             android:layout_height="40dp"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="24dp"
-            android:background="@color/colorShimmer"
+            android:background="?attr/colorShimmer"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/guideline"
             app:layout_constraintStart_toStartOf="@+id/guideline"
