@@ -30,8 +30,9 @@
 
     <ImageButton
         android:id="@+id/orderView"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="12dp"
         android:layout_gravity="center"
         android:layout_marginStart="4dp"
         android:layout_marginLeft="4dp"
