@@ -236,6 +236,7 @@
         <item name="colorOnErrorContainer">@color/seed_dark_on_error_container</item>
 
         <item name="android:colorBackground">@color/amoled_colorBackground</item>
+        <item name="colorSurfaceContainer">@color/seed_dark_surface_container</item>
         <item name="colorOnBackground">@color/amoled_colorOnBackground</item>
         <item name="colorSurface">@color/amoled_colorSurface</item>
         <item name="colorOnSurface">@color/amoled_colorOnSurface</item>

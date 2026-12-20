@@ -99,7 +99,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
 
     private fun initInsets() {
         bottomBinding.bottomNav.applySystemBarInsets(bottom = true)
-        findViewById<View>(R.id.activity_container).applySystemBarInsets(bottom = true)
     }
 
     private fun initBottomNav() {
@@ -113,8 +112,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
             val tab = tabs.find { it.id == item.itemId }!!
             presenter.onTabItemReselected(tab.screenKey)
         }
-
-        bottomBinding.navbarDivider.visibleIf { getCurrentTheme != R.style.ShikimoriAppTheme_Amoled }
     }
 
     private fun initContainer() {
