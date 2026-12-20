@@ -99,10 +99,12 @@ class WebPlayerActivity : BaseThemedActivity() {
                         binding.rotationView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                         return@setOnTouchListener true
                     } else if (isDragging) {
-                        val rangeX = binding.frame.width.toFloat()
-                        val rangeY = binding.frame.height.toFloat()
-                        v.translationX = (startTranslationX + event.rawX - downRawX).coerceIn(-rangeX, rangeX)
-                        v.translationY = (startTranslationY + event.rawY - downRawY).coerceIn(-rangeY, rangeY)
+                        val minX = -v.left.toFloat()
+                        val minY = -v.top.toFloat()
+                        val maxX = (binding.frame.width - v.left - v.width).toFloat()
+                        val maxY = (binding.frame.height - v.top - v.height).toFloat()
+                        v.translationX = (startTranslationX + event.rawX - downRawX).coerceIn(minX, maxX)
+                        v.translationY = (startTranslationY + event.rawY - downRawY).coerceIn(minY, maxY)
                         return@setOnTouchListener true
                     } else {
                         return@setOnTouchListener true
@@ -293,7 +295,7 @@ class WebPlayerActivity : BaseThemedActivity() {
     }
 
     override fun onBackPressed() {
-        super.finish()
+        if (!chromeClient.onBackPressed()) super.finish()
     }
 
     override fun onDestroy() {

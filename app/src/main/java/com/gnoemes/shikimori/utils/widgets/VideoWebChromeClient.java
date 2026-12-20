@@ -48,8 +48,9 @@ public class VideoWebChromeClient extends WebChromeClient {
     }
 
     public boolean onBackPressed() {
+        boolean wasFullscreen = isVideoFullscreen;
         onHideCustomView();
-        return isVideoFullscreen;
+        return wasFullscreen;
     }
 
     @Override
