@@ -40,7 +40,7 @@ abstract class BaseBottomSheetDialogFragment : MvpDialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return BottomSheetDialog(context!!.wrapTheme(com.google.android.material.R.style.Theme_MaterialComponents_BottomSheetDialog), context!!.getCurrentAscentTheme)
+        return BottomSheetDialog(context!!.wrapTheme(com.google.android.material.R.style.ThemeOverlay_Material3_BottomSheetDialog), context!!.getCurrentAscentTheme)
                 .apply {
                     isCancelable = true
                     setCanceledOnTouchOutside(true)
