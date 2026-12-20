@@ -156,3 +156,31 @@ sheet for the only reachable source renders an empty feed on the emulator
 (source hosts unreachable), so no episode exists to tap and the dialog is
 unreachable via the real flow. Observation, not fixed (environmental): that
 empty sheet shows neither a loading indicator nor an empty state.
+
+## Regression round (2026-12-20, user report)
+
+User report after seeing the branch build: the bottom bar seemed always
+present and overlapped buttons, and controls looked bigger than before.
+Both traced to earlier units on this branch, not to new bugs:
+
+- Bar overlap: f3cabf3c removed the activity_container bottom inset. The
+  bar's M3 default background (colorSurfaceContainer) then covered the
+  content bottom (FAB, last rows), reading as "bar always on top". The
+  explicit background attribute added there was redundant with the M3
+  default and was removed; the inset line is restored. Bar pixels now
+  sample identical to baseline at (540,2200): (238,237,246).
+- Bigger controls: the touch-target enlargements (ce42287b, aeeb8e1b,
+  9bf4a91d) grew visible buttons and rows 32dp -> 48dp. Judged
+  unrequested; reverted to master sizes in item_episode, item_rate,
+  item_rate_sort, layout_details_head_content,
+  layout_details_content_with_search, layout_player_controls,
+  layout_player_bottom, item_spinner_player, layout_series_toolbar, and
+  ensureMinTouchTargetSize=false is back on AscentChipStyle.
+- PlaceholderLabelStyle moved to ?attr/colorShimmer: 226cebe6 had set
+  colorSurfaceContainerHigh, which is #000000 under AMOLED and would
+  hide label placeholders on black.
+
+Kept: readability and color fixes, M3 dialog and sheets, colorShimmer
+attr. Verified on device: after/30-home-revert.png, 31-lists-revert.png,
+32-details-revert.png; rows compact, FAB clears the bar, bar tint
+matches baseline.
