@@ -752,4 +752,14 @@
         <item>@string/rate_swipe_disabled</item>
     </string-array>
 
+    <plurals name="friends_count">
+        <item quantity="one">%d friend</item>
+        <item quantity="other">%d friends</item>
+    </plurals>
+
+    <plurals name="clubs_count">
+        <item quantity="one">%d club</item>
+        <item quantity="other">%d clubs</item>
+    </plurals>
+
 </resources>

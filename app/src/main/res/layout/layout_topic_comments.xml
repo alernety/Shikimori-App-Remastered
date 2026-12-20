@@ -28,14 +28,14 @@
         android:layout_height="wrap_content"
         android:visibility="visible" />
 
-    <TextView
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/commentsMore"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textColor="?attr/colorOnBackground"
+        android:minHeight="48dp"
+        android:textColor="?attr/colorPrimary"
         android:visibility="gone"
         tools:text="Загрузить еще 15 из 45"
         tools:visibility="visible" />
@@ -48,15 +48,15 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <TextView
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/commentsBefore"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:padding="12dp"
+        android:minHeight="48dp"
         android:text="@string/comment_previous"
-        android:textColor="?attr/colorOnBackground"
+        android:textColor="?attr/colorPrimary"
         android:visibility="gone"
         tools:visibility="visible" />
 

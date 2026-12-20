@@ -1,8 +1,8 @@
 package com.gnoemes.shikimori.presentation.view.friends
 
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.View
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import moxy.presenter.InjectPresenter
 import moxy.presenter.ProvidePresenter
@@ -56,6 +56,7 @@ class FriendsFragment : BaseFragment<FriendsPresenter, FriendsView>(), FriendsVi
         with(vb.includedLayoutDefaultList.recyclerView) {
             adapter = this@FriendsFragment.adapter
             layoutManager = LinearLayoutManager(context)
+            addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
         }
 
         vb.includedLayoutDefaultList.refreshLayout.setOnRefreshListener { getPresenter().onRefresh() }
@@ -77,11 +78,7 @@ class FriendsFragment : BaseFragment<FriendsPresenter, FriendsView>(), FriendsVi
     }
 
     override fun showFriendsCount(count: Int) {
-        toolbarBinding?.toolbar?.menu?.add("$count")
-        toolbarBinding?.toolbar?.menu?.getItem(0)?.apply {
-            isEnabled = false
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        }
+        toolbarBinding?.toolbar?.subtitle = resources.getQuantityString(R.plurals.friends_count, count, count)
     }
 
     override fun showContent(show: Boolean) {
