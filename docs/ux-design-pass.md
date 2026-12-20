@@ -30,7 +30,7 @@ UX easy to follow. Verified visually on emulator-5554 (API 36). Separate branch
 | AuditPlayer | player web + embedded | delivered, 7 findings |
 | AuditSocial | forum, topic, clubs, friends | delivered, 7 findings |
 | AuditFoundation | theme resources + ThemeExtensions | delivered, 6 findings |
-| OnPrimarySweep | every colorOnPrimary use classified by backdrop | pending |
+| OnPrimarySweep | every colorOnPrimary use classified by backdrop | delivered, 33 sites |
 
 ## Findings and decisions
 
@@ -108,6 +108,8 @@ Format: `SEV finding — verdict (fix/decline/defer) — reason`.
 - 920f6e42 shared widget tokens (spinners, empty-state button, guest avatar)
 - f3cabf3c bottom bar (dead divider -> colorSurfaceContainer bg, double insets removed, AMOLED token)
 - 8d2b1213 M3 bottom sheets + colorError hint + 12sp backup labels (+colorError attr decl)
+- 3d0faa5b shimmer attr + 9bf4a91d ascent 48dp + 539e1b2c M3 player dialog (gap round below)
+
 ## Sweep decisions (OnPrimary inventory, all 33 sites classified)
 
 - Toolbar titleTextColor colorOnPrimary -> colorOnSurface: fragment_episodes, fragment_links, fragment_title_statistic (surface toolbars)
@@ -129,3 +131,28 @@ Format: `SEV finding — verdict (fix/decline/defer) — reason`.
 - item_rate_sort orderView 24dp -> 48dp box with 12dp padding (icon renders 24dp, target 48dp)
 - Scan for remaining <40dp clickable elements: none left (0dp entries are constraint-sized, whole-row cards already >=48dp)
 - item_rate card row: whole-container selectableItemBackground — no per-button target needed
+
+## Gap round (2026-12-20)
+
+Every remaining "fix" verdict re-audited against the tree; three gaps, all landed.
+
+- 3d0faa5b shimmer: placeholder layouts referenced @color/colorShimmer directly.
+  The colorSurfaceContainerHigh verdict is declined: the AMOLED theme collapses
+  container tokens to amoled_colorSurface (#000000), which would hide
+  placeholders on black. Instead a dedicated ?attr/colorShimmer maps to
+  @color/colorShimmer in all 3 themes: unchanged look, >=3:1 on any surface,
+  per-theme tunable later.
+- 9bf4a91d ascent: AscentChipStyle carried ensureMinTouchTargetSize=false,
+  shrinking swatch targets to 40dp. Removing it restores the M3 48dp target
+  with no visual change (after/09-appearance-ascent.png vs baseline/09-appearance.png).
+- 539e1b2c player dialog: raw ListView replaced by MaterialAlertDialog setItems;
+  remember-choice checkbox kept via setView above the list, selection stays one
+  tap. IS_REMEMBER_PLAYER semantics checked: false = remember, so the
+  `!checkBox.isChecked` write is correct (naming is confusing, internal only).
+
+Verification: assembleDebug green; 243 unit tests 0 failures 0 errors; comment
+ratchet 451 = baseline. Dialog after-shot not capturable: the episode bottom
+sheet for the only reachable source renders an empty feed on the emulator
+(source hosts unreachable), so no episode exists to tap and the dialog is
+unreachable via the real flow. Observation, not fixed (environmental): that
+empty sheet shows neither a loading indicator nor an empty state.
