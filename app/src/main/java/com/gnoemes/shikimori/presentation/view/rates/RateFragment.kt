@@ -434,7 +434,7 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
         val b = _binding ?: return
         Snackbar.make(b.coordinator, message, Snackbar.LENGTH_LONG)
                 .floatingStyle(context!!)
-                .setActionTextColor(context!!.colorAttr(R.attr.colorSecondary))
+                .setActionTextColor(context!!.colorAttr(R.attr.colorOnInverseSurface))
                 .setAction(R.string.common_cancel_variant) { getPresenter().onTaskCanceled(taskId, rateId) }
                 .show()
     }

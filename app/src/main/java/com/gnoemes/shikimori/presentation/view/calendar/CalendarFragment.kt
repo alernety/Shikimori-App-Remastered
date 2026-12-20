@@ -63,8 +63,6 @@ class CalendarFragment : BaseFragment<CalendarPresenter, CalendarView>(), Calend
         val b = _binding ?: return
         val pb = _fragmentPlaceholdersBinding
 
-        b.toolbar.setNavigationIcon(R.drawable.ic_search)
-
         with(b.includedLayoutDefaultList.recyclerView) {
             adapter = this@CalendarFragment.adapter
             layoutManager = LinearLayoutManager(context).apply { initialPrefetchItemCount = 3 }
