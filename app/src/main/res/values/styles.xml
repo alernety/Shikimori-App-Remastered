@@ -99,7 +99,7 @@
 
     <style name="PlaceholderLabelStyle">
         <item name="android:textColor">@android:color/transparent</item>
-        <item name="android:background">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:background">?attr/colorShimmer</item>
     </style>
 
     <style name="RateProgressCountStyle">
@@ -168,6 +168,7 @@
         <item name="android:stateListAnimator" tools:targetApi="lollipop">@null</item>
         <item name="chipCornerRadius">20dp</item>
         <item name="chipStartPadding">8dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <style name="ActionChipStyle" parent="Widget.Material3.Chip.Assist">
