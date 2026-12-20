@@ -168,7 +168,6 @@
         <item name="android:stateListAnimator" tools:targetApi="lollipop">@null</item>
         <item name="chipCornerRadius">20dp</item>
         <item name="chipStartPadding">8dp</item>
-        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <style name="ActionChipStyle" parent="Widget.Material3.Chip.Assist">
