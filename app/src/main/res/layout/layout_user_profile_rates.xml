@@ -157,11 +157,11 @@
             tools:drawableEnd="@drawable/ic_mini_info"
             tools:drawableTint="?attr/colorOnSurface" />
 
-        <ImageButton
-            android:id="@+id/arrowBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
+            <ImageButton
+                android:id="@+id/arrowBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackgroundBorderless"
             android:paddingStart="16dp"
             android:paddingLeft="16dp"
             android:paddingTop="12dp"

@@ -59,6 +59,7 @@
                 android:id="@+id/nameCollapsedView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnPrimary"
                 android:textAppearance="@style/ToolbarTextAppearance"
                 app:layout_constraintEnd_toEndOf="@+id/avatarView"
                 app:layout_constraintStart_toStartOf="@+id/avatarView"
