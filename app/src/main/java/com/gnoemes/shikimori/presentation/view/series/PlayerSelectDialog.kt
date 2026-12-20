@@ -5,9 +5,9 @@ import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ListView
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
@@ -28,9 +28,9 @@ class PlayerSelectDialog : MvpDialogFragment() {
         callback = parentFragment as? Callback
 
         val players = resources!!.getStringArray(R.array.players)
-        val checkBox = CheckBox(context!!).apply { setText(R.string.common_remember_choice) }
+        val checkBox = MaterialCheckBox(context!!).apply { setText(R.string.common_remember_choice) }
         val listView = ListView(context!!).apply {
-            adapter = ArrayAdapter(context!!, android.R.layout.simple_list_item_1, players)
+            adapter = ArrayAdapter(context!!, R.layout.item_dialog_list_option, players)
             divider = null
         }
         val layout = LinearLayout(context!!).apply {
