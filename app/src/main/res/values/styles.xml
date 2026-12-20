@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="PopupMenuTheme" parent="Widget.AppCompat.ListPopupWindow">
-        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:popupBackground">?attr/dialogCustomBackground</item>
         <item name="android:colorBackground">?attr/colorDialogSurface</item>
     </style>

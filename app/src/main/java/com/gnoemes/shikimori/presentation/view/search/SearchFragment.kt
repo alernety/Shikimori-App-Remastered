@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import moxy.presenter.InjectPresenter
 import moxy.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
+import com.google.android.material.R as MaterialR
 import com.gnoemes.shikimori.databinding.FragmentSearchBinding
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
@@ -95,7 +96,7 @@ class SearchFragment : BasePaginationFragment<SearchItem, SearchPresenter, Searc
                 resources.getStringArray(R.array.search_types
                 ))
         spinner?.setOnItemClickListener { _, _, position, _ -> getPresenter().onTypeChanged(position) }
-        spinner?.background = spinner?.background?.apply { tint(context!!.colorAttr(R.attr.colorOnPrimary)) }
+        spinner?.background = spinner?.background?.apply { tint(context!!.colorAttr(MaterialR.attr.colorOnSurfaceVariant)) }
 
         toolbarBinding?.toolbar?.apply {
             title = null

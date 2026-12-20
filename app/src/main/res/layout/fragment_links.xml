@@ -26,7 +26,7 @@
             app:popupTheme="@style/PopupMenuTheme"
             app:subtitleTextAppearance="@style/SubtitleTextAppearance"
             app:title="@string/app_name"
-            app:titleTextColor="?attr/colorOnPrimary" />
+            app:titleTextColor="?attr/colorOnSurface" />
 
         <View
             android:layout_width="match_parent"

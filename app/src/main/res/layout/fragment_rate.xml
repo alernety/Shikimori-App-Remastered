@@ -97,7 +97,7 @@
         android:paddingRight="12dp"
         android:theme="@style/RateNavigationMenuStyle"
         app:elevation="0dp"
-        app:itemIconTint="?attr/colorOnPrimary"
-        app:itemTextColor="?attr/colorOnPrimary" />
+        app:itemIconTint="?attr/colorOnSurface"
+        app:itemTextColor="?attr/colorOnSurface" />
 
 </com.infideap.drawerbehavior.AdvanceDrawerLayout>

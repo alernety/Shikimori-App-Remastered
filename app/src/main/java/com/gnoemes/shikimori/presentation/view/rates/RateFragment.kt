@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import moxy.presenter.InjectPresenter
 import moxy.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
+import com.google.android.material.R as MaterialR
 import com.gnoemes.shikimori.databinding.FragmentRateBinding
 import com.gnoemes.shikimori.databinding.LayoutDefaultPlaceholdersBinding
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
@@ -143,7 +144,7 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
             }
             findViewById<ImageView>(androidx.appcompat.R.id.search_close_btn)?.apply {
                 setPadding(context!!.dp(12), 0, context!!.dp(12), 0)
-                tint(context.colorAttr(R.attr.colorOnPrimary))
+                tint(context.colorAttr(MaterialR.attr.colorOnSurfaceVariant))
             }
         }
 

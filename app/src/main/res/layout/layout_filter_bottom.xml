@@ -47,10 +47,10 @@
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:textAllCaps="false"
-                android:textColor="?attr/colorOnPrimary"
+                android:textColor="?attr/colorOnPrimaryContainer"
                 android:textSize="14sp"
                 app:icon="@drawable/ic_sort"
-                app:iconTint="?attr/colorOnPrimary"
+                app:iconTint="?attr/colorOnPrimaryContainer"
                 app:strokeColor="?attr/colorDivider"
                 app:strokeWidth="1dp"
                 tools:text="@string/sort_episodes" />

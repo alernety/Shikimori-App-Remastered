@@ -27,7 +27,7 @@
             app:popupTheme="@style/PopupMenuTheme"
             app:subtitleTextAppearance="@style/SubtitleTextAppearance"
             app:title="@string/app_name"
-            app:titleTextColor="?attr/colorOnPrimary" />
+            app:titleTextColor="?attr/colorOnSurface" />
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/searchToolbar"

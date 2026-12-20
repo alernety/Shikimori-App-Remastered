@@ -41,7 +41,7 @@
             android:layout_marginEnd="16dp"
             android:layout_marginRight="16dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="?attr/colorOnPrimary"
+            android:tint="?attr/colorOnSurface"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@+id/rateLabel"
             app:layout_constraintEnd_toEndOf="parent"
