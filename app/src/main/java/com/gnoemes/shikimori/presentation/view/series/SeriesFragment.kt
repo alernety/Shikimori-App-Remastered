@@ -283,8 +283,7 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
 
     override fun setEpisodeName(index: Int) {
         val b = seriesToolbarBinding ?: return
-        val text = "# ".colorSpan(context!!.colorAttr(R.attr.colorSecondaryTransparent)).append("$index")
-        b.episodeChip.text = text
+        b.episodeChip.text = "# $index"
     }
 
     override fun showNextEpisode(show: Boolean) {
