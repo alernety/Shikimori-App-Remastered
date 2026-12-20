@@ -29,7 +29,7 @@ UX easy to follow. Verified visually on emulator-5554 (API 36). Separate branch
 | AuditDetail | details, character, person, user, userhistory, screenshots | delivered, 8 findings |
 | AuditPlayer | player web + embedded | delivered, 7 findings |
 | AuditSocial | forum, topic, clubs, friends | delivered, 7 findings |
-| AuditFoundation | theme resources + ThemeExtensions | pending |
+| AuditFoundation | theme resources + ThemeExtensions | delivered, 6 findings |
 | OnPrimarySweep | every colorOnPrimary use classified by backdrop | pending |
 
 ## Findings and decisions
@@ -93,6 +93,15 @@ Format: `SEV finding — verdict (fix/decline/defer) — reason`.
 - L clickable author Group 0x0, ripple never draws (layout_topic_user.xml:15) — fix: ripple on real view
 - L bare-number count menu item (FriendsFragment.kt:80, UserClubsFragment.kt:80) — fix: labeled subtitle
 - L friends/clubs lists no divider decoration — fix: match forum lists
+
+### AuditFoundation
+
+- H toolbar title/nav/overflow/drawer resolve colorOnPrimary while every toolbar sits on colorSurface — unreadable in all 3 themes (styles.xml) — fix: colorOnSurface on ToolbarTextAppearance, ToolbarSmallTextAppearance, *.Tinted, DrawerIconStyle; colorOnPrimary reserved for true primary backdrops
+- M colorOnInverseSurface consumed (RateFragment snackbar action) but defined in no theme — fix: mirror colorOnSurfaceInverse in all 3 themes (attr-to-attr, single source)
+- M dark/amoled snackbar text colorOnSurfaceInverse on #424242/#212121 (~1.3:1) — fix: colorSnackbarSurface -> seed_dark_inverse_surface in both themes; light passes, left alone
+- L placeholder shimmer hardcodes @color/colorShimmer — fix: ?attr/colorSurfaceContainerHigh
+- L no M3 type scale, 10sp caps labels — decline: full type-scale rollout is a redesign, not a pass; noted for follow-up issue
+- L Player/Screenshots themes omit light-bar flags — fix: windowLightStatusBar/NavigationBar false (light icons over video)
 
 ## Landed units
 
