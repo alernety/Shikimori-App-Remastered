@@ -24,7 +24,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
-        android:fitsSystemWindows="true"
         android:focusableInTouchMode="true"
         app:elevation="0dp"
         app:layout_collapseMode="pin">
@@ -52,7 +51,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@android:color/transparent"
-                android:fitsSystemWindows="true"
                 android:theme="@style/ThemeOverlay.Shikimori.ToolbarSurface"
                 app:contentInsetStart="0dp"
                 app:contentInsetStartWithNavigation="0dp"
