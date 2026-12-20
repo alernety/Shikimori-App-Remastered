@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.user
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -70,6 +71,8 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         (utb.appBarLayout.height - utb.toolbar.height).toFloat()
     }
     private val primaryColor by lazy { requireContext().colorAttr(R.attr.colorPrimary) }
+    private val onSurfaceColor by lazy { requireContext().colorAttr(R.attr.colorOnSurface) }
+    private val onPrimaryColor by lazy { requireContext().colorAttr(R.attr.colorOnPrimary) }
 
     private val favoritesAdapter by lazy { UserFavoriteContentAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onAction) }
     private val friendsAdapter by lazy { UserProfileContentAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onAction) }
@@ -124,6 +127,12 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         infoContentBinding?.avatarView?.alpha = percent
         userToolbarBinding?.avatarCollapsedView?.alpha = 1 - percent
         userToolbarBinding?.nameCollapsedView?.alpha = 1 - percent
+        userToolbarBinding?.toolbar?.navigationIcon?.alpha = ((1 - percent) * 255).toInt()
+        val iconTint = ColorUtils.blendARGB(onSurfaceColor, onPrimaryColor, 1 - percent)
+        userToolbarBinding?.toolbar?.navigationIcon?.setTint(iconTint)
+        userToolbarBinding?.toolbar?.menu?.let { menu ->
+            for (i in 0 until menu.size()) menu.getItem(i).iconTintList = ColorStateList.valueOf(iconTint)
+        }
         val alpha = 255 - (255 * percent).toInt()
         userToolbarBinding?.toolbar?.setBackgroundColor(ColorUtils.setAlphaComponent(primaryColor, if (alpha < 0) 0 else if (alpha > 255) 255 else alpha))
     }
