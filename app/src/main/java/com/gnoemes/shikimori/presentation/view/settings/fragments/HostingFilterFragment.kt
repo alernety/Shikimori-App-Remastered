@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -155,7 +154,7 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
 
     private fun showError(hint: TextView) {
         hint.setText(R.string.settings_hosting_filter_input_error)
-        hint.setTextColor(ContextCompat.getColor(requireContext(), R.color.colorSecondary_red))
+        hint.setTextColor(requireContext().colorAttr(R.attr.colorError))
     }
 
     private fun seen(): Set<String> = prefs.getStringSet(SettingsExtras.SEEN_HOSTINGS, emptySet()).orEmpty()
