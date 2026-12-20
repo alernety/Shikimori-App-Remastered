@@ -108,3 +108,24 @@ Format: `SEV finding — verdict (fix/decline/defer) — reason`.
 - 920f6e42 shared widget tokens (spinners, empty-state button, guest avatar)
 - f3cabf3c bottom bar (dead divider -> colorSurfaceContainer bg, double insets removed, AMOLED token)
 - 8d2b1213 M3 bottom sheets + colorError hint + 12sp backup labels (+colorError attr decl)
+## Sweep decisions (OnPrimary inventory, all 33 sites classified)
+
+- Toolbar titleTextColor colorOnPrimary -> colorOnSurface: fragment_episodes, fragment_links, fragment_title_statistic (surface toolbars)
+- layout_toolbar_transparent_with_search title -> colorOnTransparentBackground (scrim-aware attr, exists in all 3 themes)
+- layout_toolbar_transparent.xml:18 — dead (no includes), left untouched
+- layout_appbar_tabs tabSelectedTextColor -> colorPrimary (M3 selected-tab-on-surface token)
+- fragment_rate NavigationView itemIconTint/itemTextColor -> colorOnSurface (drawer bg is colorRateMenuBackground, per-theme; selected item still overridden at runtime by updateNavColors)
+- fragment_edit_rate accept/delete tints, item_category_with_button + chip_group buttons, layout_filter_nested_toolbar, layout_user_profile_rates, item_translation author+menu, item_spinner_toolbar_normal, item_series_empty_placeholder, item_user_history_header/without_target, layout_user_profile_toolbar nameCollapsedView -> colorOnSurface (all on surface/sheet backdrops)
+- layout_series_toolbar gone-state translation buttons -> colorOnSecondaryContainer (match active duplicates)
+- PopupMenuTheme textColor -> colorOnSurface (popupBackground is dialogCustomBackground surface drawable)
+- layout_filter_bottom sort button -> colorOnPrimaryContainer (filled tonal button)
+- view_network_error repeat button colorOnSecondary -> colorOnPrimary (filled primary button)
+- Settings/list self-tinting drawables (ic_search, ic_history, ic_alternative_source, icon_*_setting) -> colorOnSurfaceVariant
+- search_close_btn tints (Calendar/Rate/Episodes/SearchFragment) -> colorOnSurfaceVariant; SeriesFragment (transparent toolbar over scrim) -> colorOnTransparentBackground
+- activity_screenshots title stays colorOnPrimary — hardcoded white-over-video pair inside player_surface scrim, functional
+
+## Touch-target unit
+
+- item_rate_sort orderView 24dp -> 48dp box with 12dp padding (icon renders 24dp, target 48dp)
+- Scan for remaining <40dp clickable elements: none left (0dp entries are constraint-sized, whole-row cards already >=48dp)
+- item_rate card row: whole-container selectableItemBackground — no per-button target needed
