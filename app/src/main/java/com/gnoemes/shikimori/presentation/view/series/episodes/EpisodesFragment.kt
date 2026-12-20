@@ -132,7 +132,7 @@ class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresente
             }
             findViewById<ImageView>(androidx.appcompat.R.id.search_close_btn)?.apply {
                 setPadding(context!!.dp(12), 0, context!!.dp(12), 0)
-                tint(context.colorAttr(MaterialR.attr.colorOnPrimary))
+                tint(context.colorAttr(MaterialR.attr.colorOnSurfaceVariant))
             }
         }
     }

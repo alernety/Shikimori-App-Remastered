@@ -42,7 +42,7 @@
         android:fontFamily="sans-serif-medium"
         android:padding="@dimen/margin_normal"
         android:text="@string/common_repeat"
-        android:textColor="?attr/colorOnSecondary"
+        android:textColor="?attr/colorOnPrimary"
         android:textStyle="bold"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
