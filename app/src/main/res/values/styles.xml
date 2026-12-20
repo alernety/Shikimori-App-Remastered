@@ -172,7 +172,7 @@
     </style>
 
     <style name="ActionChipStyle" parent="Widget.Material3.Chip.Assist">
-        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:textColor">@color/selector_action_chip_text_color</item>
         <item name="chipBackgroundColor">@drawable/selector_action_chip_background_color</item>
         <item name="chipStrokeColor">@drawable/selector_action_chip_stroke_color</item>
         <item name="chipStrokeWidth">1dp</item>
@@ -183,14 +183,14 @@
     </style>
 
     <style name="FilterChipStyle" parent="Widget.Material3.Chip.Filter">
-        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:textColor">@color/selector_action_chip_text_color</item>
         <item name="chipBackgroundColor">@color/selector_filter_chip_background_color</item>
         <item name="chipSurfaceColor">@android:color/transparent</item>
         <item name="chipStrokeColor">@drawable/selector_action_chip_stroke_color</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipIcon">@drawable/ic_minus</item>
         <item name="checkedIconEnabled">false</item>
-        <item name="chipIconTint">?attr/colorOnSecondaryContainer</item>
+        <item name="chipIconTint">@color/selector_action_chip_text_color</item>
         <item name="rippleColor">@color/selector_button_ripple_color</item>
         <item name="android:outlineAmbientShadowColor" tools:targetApi="p">?attr/colorSecondaryTransparent</item>
     </style>
