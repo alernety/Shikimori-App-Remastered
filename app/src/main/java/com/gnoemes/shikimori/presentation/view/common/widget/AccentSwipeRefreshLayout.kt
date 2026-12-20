@@ -11,7 +11,7 @@ class AccentSwipeRefreshLayout @JvmOverloads constructor(context: Context,
 ) : SwipeRefreshLayout(context, attrs) {
 
     init {
-        setColorSchemeColors(context.colorAttr(R.attr.colorSecondary))
-        setProgressBackgroundColorSchemeColor(context.colorAttr(R.attr.colorPrimary))
+        setColorSchemeColors(context.colorAttr(R.attr.colorPrimary))
+        setProgressBackgroundColorSchemeColor(context.colorAttr(R.attr.colorSurface))
     }
 }
