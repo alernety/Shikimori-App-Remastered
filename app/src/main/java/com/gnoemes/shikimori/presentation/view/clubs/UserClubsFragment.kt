@@ -1,8 +1,8 @@
 package com.gnoemes.shikimori.presentation.view.clubs
 
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.View
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import moxy.presenter.InjectPresenter
 import moxy.presenter.ProvidePresenter
@@ -56,6 +56,7 @@ class UserClubsFragment : BaseFragment<UserClubsPresenter, UserClubsView>(), Use
         with(b.includedLayoutDefaultList.recyclerView) {
             adapter = this@UserClubsFragment.adapter
             layoutManager = LinearLayoutManager(context)
+            addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
         }
 
         b.includedLayoutDefaultList.refreshLayout.setOnRefreshListener { getPresenter().onRefresh() }
@@ -77,11 +78,7 @@ class UserClubsFragment : BaseFragment<UserClubsPresenter, UserClubsView>(), Use
     }
 
     override fun showClubsCount(count: Int) {
-        toolbarBinding?.toolbar?.menu?.add("$count")
-        toolbarBinding?.toolbar?.menu?.getItem(0)?.apply {
-            isEnabled = false
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        }
+        toolbarBinding?.toolbar?.subtitle = resources.getQuantityString(R.plurals.clubs_count, count, count)
     }
 
     override fun showContent(show: Boolean) {

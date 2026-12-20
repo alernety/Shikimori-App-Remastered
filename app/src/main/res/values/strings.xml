@@ -777,4 +777,18 @@
         <item>@string/rate_swipe_disabled</item>
     </string-array>
 
+    <plurals name="friends_count">
+        <item quantity="one">%d друг</item>
+        <item quantity="few">%d друга</item>
+        <item quantity="many">%d друзей</item>
+        <item quantity="other">%d друга</item>
+    </plurals>
+
+    <plurals name="clubs_count">
+        <item quantity="one">%d клуб</item>
+        <item quantity="few">%d клуба</item>
+        <item quantity="many">%d клубов</item>
+        <item quantity="other">%d клуба</item>
+    </plurals>
+
 </resources>
