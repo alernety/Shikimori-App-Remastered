@@ -15,13 +15,13 @@
 
     <style name="ToolbarTextAppearance">
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
         <item name="android:textSize">20sp</item>
     </style>
 
     <style name="ToolbarSmallTextAppearance">
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
         <item name="android:textSize">16sp</item>
     </style>
 
@@ -32,11 +32,11 @@
     </style>
 
     <style name="Toolbar.Button.Navigation.Tinted" parent="Widget.AppCompat.Toolbar.Button.Navigation">
-        <item name="tint">?attr/colorOnPrimary</item>
+        <item name="tint">?attr/colorOnSurface</item>
     </style>
 
     <style name="Toolbar.Button.Overflow.Tinted" parent="Widget.AppCompat.ActionButton.Overflow">
-        <item name="android:tint">?attr/colorOnPrimary</item>
+        <item name="android:tint">?attr/colorOnSurface</item>
     </style>
 
     <style name="Toolbar.Button.Navigation.Surface" parent="Widget.AppCompat.Toolbar.Button.Navigation">
@@ -99,7 +99,7 @@
 
     <style name="PlaceholderLabelStyle">
         <item name="android:textColor">@android:color/transparent</item>
-        <item name="android:background">@color/colorShimmer</item>
+        <item name="android:background">?attr/colorSurfaceContainerHigh</item>
     </style>
 
     <style name="RateProgressCountStyle">
@@ -264,7 +264,7 @@
     </style>
 
     <style name="DrawerIconStyle" parent="Widget.AppCompat.DrawerArrowToggle">
-        <item name="color">?attr/colorOnPrimary</item>
+        <item name="color">?attr/colorOnSurface</item>
     </style>
 
     <style name="NavigationDialogMenuStyle" />

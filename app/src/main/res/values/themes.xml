@@ -51,6 +51,8 @@
 
         <item name="colorOnPrimary">@color/default_colorPrimary</item>
         <item name="colorControlHighlight">@color/dark_colorRipple</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="ShikimoriAppTheme.Screenshots" parent="ShikimoriAppTheme.Base">
@@ -61,6 +63,8 @@
 
         <item name="colorOnPrimary">@color/amoled_colorOnPrimary</item>
         <item name="colorControlHighlight">@color/amoled_colorRipple</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="ShikimoriAppTheme.Default" parent="ShikimoriAppTheme.Base">
@@ -94,6 +98,7 @@
         <item name="colorOnSurfaceVariant">@color/seed_light_on_surface_variant</item>
         <item name="colorSurfaceInverse">@color/seed_light_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/seed_light_inverse_on_surface</item>
+        <item name="colorOnInverseSurface">?attr/colorOnSurfaceInverse</item>
         <item name="colorSurfaceDim">@color/seed_light_surface_dim</item>
         <item name="colorSurfaceBright">@color/seed_light_surface_bright</item>
         <item name="colorSurfaceContainerLowest">@color/seed_light_surface_container_lowest</item>
@@ -169,6 +174,7 @@
         <item name="colorOnSurfaceVariant">@color/seed_dark_on_surface_variant</item>
         <item name="colorSurfaceInverse">@color/seed_dark_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/seed_dark_inverse_on_surface</item>
+        <item name="colorOnInverseSurface">?attr/colorOnSurfaceInverse</item>
         <item name="colorSurfaceDim">@color/seed_dark_surface_dim</item>
         <item name="colorSurfaceBright">@color/seed_dark_surface_bright</item>
         <item name="colorSurfaceContainerLowest">@color/seed_dark_surface_container_lowest</item>
@@ -187,7 +193,7 @@
         <item name="colorDialogSurface">@color/seed_dark_surface_container_high</item>
         <item name="colorRateMenuBackground">@color/dark_colorRateMenuBackground</item>
         <item name="colorRateDialog">@color/dark_colorRateDialog</item>
-        <item name="colorSnackbarSurface">@color/dark_colorSnackBar</item>
+        <item name="colorSnackbarSurface">@color/seed_dark_inverse_surface</item>
 
         <item name="android:textColor">@color/seed_dark_on_surface</item>
         <item name="android:textColorPrimary">?attr/colorOnSurface</item>
@@ -244,6 +250,7 @@
         <item name="colorOnSurfaceVariant">@color/seed_dark_on_surface_variant</item>
         <item name="colorSurfaceInverse">@color/seed_dark_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/seed_dark_inverse_on_surface</item>
+        <item name="colorOnInverseSurface">?attr/colorOnSurfaceInverse</item>
         <item name="colorSurfaceDim">@color/amoled_colorSurface</item>
         <item name="colorSurfaceBright">@color/amoled_colorSurface</item>
         <item name="colorSurfaceContainerLowest">@color/amoled_colorSurface</item>
@@ -262,7 +269,7 @@
         <item name="colorDialogSurface">@color/amoled_colorDialogSurface</item>
         <item name="colorRateMenuBackground">@color/amoled_colorRateMenuBackground</item>
         <item name="colorRateDialog">@color/amoled_colorRateDialog</item>
-        <item name="colorSnackbarSurface">@color/amoled_colorSnackBar</item>
+        <item name="colorSnackbarSurface">@color/seed_dark_inverse_surface</item>
 
         <item name="android:textColor">@color/amoled_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnSurface</item>
