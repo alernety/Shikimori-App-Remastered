@@ -48,6 +48,7 @@ class MoreProfileAdapterDelegate(
                 fun onGuest() {
                     nameView.text = binding.root.context.getString(R.string.common_guest)
                     hintView.text = binding.root.context.getString(R.string.more_guest_hint)
+                    imageLoader.clearImage(imageView)
                 }
 
                 when (item.status) {
