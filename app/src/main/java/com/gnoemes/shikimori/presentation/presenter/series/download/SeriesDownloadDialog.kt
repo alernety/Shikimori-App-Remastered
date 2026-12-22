@@ -80,6 +80,6 @@ class SeriesDownloadDialog : BaseBottomSheetDialogFragment() {
 
     interface SeriesDownloadCallback {
         fun onDownload(url: String, video: Video)
-        fun onShare(url: String)
+        fun onShare(item: SeriesDownloadItem)
     }
 }

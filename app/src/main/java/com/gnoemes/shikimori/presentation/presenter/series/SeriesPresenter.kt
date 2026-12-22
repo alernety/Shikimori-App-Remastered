@@ -241,12 +241,14 @@ class SeriesPresenter @Inject constructor(
         loadWithEpisode()
     }
 
-    fun onShare(url: String) {
-        val videoUrl = if (url.contains("m3u8")) {
-            url.replaceAfterLast("mp4", "")
-        } else url
-
-        val text = shareResourceProvider.getEpisodeShareFormattedMessage(navigationData.name, episode!!, videoUrl)
+    fun onShare(item: SeriesDownloadItem) {
+        val details = listOf(
+                item.video.author,
+                item.video.translationType?.takeIf { it != TranslationType.ALL }?.localizedType.orEmpty(),
+                item.quality.orEmpty(),
+                item.hosting
+        ).filter { it.isNotBlank() }
+        val text = shareResourceProvider.getEpisodeShareFormattedMessage(navigationData.name, episode!!, item.url, details)
         router.navigateTo(KeyScreen(Screens.SHARE, text))
     }
 
@@ -262,16 +264,18 @@ class SeriesPresenter @Inject constructor(
 
         if (filteredItems.isEmpty()) return
 
-        //remembered rather than thrown, because a failed hosting is dropped from the list instead
-        //of failing it - but if that leaves nothing at all, the reason is worth reporting
-        var challenged = false
+        if (filteredItems.size == 1) showDownloadQualities(filteredItems)
+        else viewState.showDownloadHostingDialog(filteredItems, filteredItems.size < videos.size)
+    }
 
-        Observable.fromIterable(filteredItems)
+    fun onDownloadHostingSelected(video: TranslationVideo) = showDownloadQualities(listOf(video))
+
+    private fun showDownloadQualities(videos: List<TranslationVideo>) {
+        var challenged = false
+        Observable.fromIterable(videos)
                 .flatMapSingle { payload ->
                     interactor.getVideo(payload)
                             .map { video -> video.tracks.map { converter.convertTrack(video, it) } }
-                            //a hosting that cannot be resolved is left out rather than failing the
-                            //whole list, which matters when more than one is being resolved
                             .onErrorReturn {
                                 if (it is HostingChallengeException) challenged = true
                                 emptyList<SeriesDownloadItem>()
@@ -282,7 +286,7 @@ class SeriesPresenter @Inject constructor(
                 .appendLoadingLogic(viewState)
                 .subscribe({ items ->
                     when {
-                        items.isNotEmpty() -> viewState.showDownloadDialog(filteredItems.first().author, items)
+                        items.isNotEmpty() -> viewState.showDownloadDialog(videos.first().author, items)
                         challenged -> viewState.showHostingChallengeError()
                         else -> viewState.showTracksNotFoundError()
                     }
