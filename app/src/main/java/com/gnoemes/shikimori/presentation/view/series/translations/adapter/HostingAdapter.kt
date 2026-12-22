@@ -9,7 +9,8 @@ import com.gnoemes.shikimori.utils.clearAndAddAll
 import com.gnoemes.shikimori.utils.onClick
 
 class HostingAdapter(
-        private val callback: (TranslationVideo) -> Unit
+        private val callback: (TranslationVideo) -> Unit,
+        private val longCallback: (TranslationVideo) -> Unit
 ) : RecyclerView.Adapter<HostingAdapter.ViewHolder>() {
 
     private val items = mutableListOf<TranslationVideo>()
@@ -34,6 +35,7 @@ class HostingAdapter(
 
         init {
             binding.chip.onClick { callback.invoke(item) }
+            binding.chip.setOnLongClickListener { longCallback.invoke(item); true }
         }
 
         fun bind(item: TranslationVideo) {

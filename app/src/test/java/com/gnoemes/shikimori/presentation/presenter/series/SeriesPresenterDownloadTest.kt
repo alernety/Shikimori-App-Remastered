@@ -30,6 +30,8 @@ import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -101,18 +103,48 @@ class SeriesPresenterDownloadTest {
     }
 
     @Test
-    fun `a hosting that fails to resolve is left out while the healthy ones still render`() {
-        val broken = translationOf(VideoHosting.VK())
-        val healthy = translationOf(VideoHosting.SIBNET())
-        every { interactor.getVideo(broken) } returns Single.error(RuntimeException("parse failed"))
-        every { interactor.getVideo(healthy) } returns Single.just(videoOf(VideoHosting.SIBNET(), "https://sb/720.m3u8"))
+    fun `several supported hostings open the picker before resolving any quality`() {
+        val vk = translationOf(VideoHosting.VK())
+        val sibnet = translationOf(VideoHosting.SIBNET())
 
-        presenter.onMenuClicked(TranslationMenu.Download(listOf(broken, healthy)))
+        presenter.onMenuClicked(TranslationMenu.Download(listOf(vk, sibnet)))
+
+        val picked = slot<List<TranslationVideo>>()
+        val unsupported = slot<Boolean>()
+        verify { view.showDownloadHostingDialog(capture(picked), capture(unsupported)) }
+        assertEquals(listOf(vk, sibnet), picked.captured)
+        assertFalse(unsupported.captured)
+        verify(exactly = 0) { interactor.getVideo(any()) }
+        verify(exactly = 0) { view.showDownloadDialog(any(), any()) }
+    }
+
+    @Test
+    fun `selecting a hosting resolves only that hosting`() {
+        val vk = translationOf(VideoHosting.VK())
+        val sibnet = translationOf(VideoHosting.SIBNET())
+        every { interactor.getVideo(sibnet) } returns Single.just(videoOf(VideoHosting.SIBNET(), "https://sb/720.m3u8"))
+
+        presenter.onDownloadHostingSelected(sibnet)
 
         val shown = slot<List<SeriesDownloadItem>>()
         verify { view.showDownloadDialog("author", capture(shown)) }
         assertEquals(listOf("https://sb/720.m3u8"), shown.captured.map { it.url })
-        verify(exactly = 0) { view.showTracksNotFoundError() }
+        verify(exactly = 0) { interactor.getVideo(vk) }
+    }
+
+    @Test
+    fun `an unsupported hosting is dropped from the picker and raises the flag`() {
+        val vk = translationOf(VideoHosting.VK())
+        val sibnet = translationOf(VideoHosting.SIBNET())
+        val unknown = translationOf(VideoHosting.UNKNOWN())
+
+        presenter.onMenuClicked(TranslationMenu.Download(listOf(vk, sibnet, unknown)))
+
+        val picked = slot<List<TranslationVideo>>()
+        val unsupported = slot<Boolean>()
+        verify { view.showDownloadHostingDialog(capture(picked), capture(unsupported)) }
+        assertEquals(listOf(vk, sibnet), picked.captured)
+        assertTrue(unsupported.captured)
     }
 
     @Test

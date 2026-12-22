@@ -28,7 +28,7 @@ class SeriesDownloadAdapter(
 
         init {
             binding.episodeContainer.onClick { callback?.onDownload(item.url, item.video); onAction.invoke() }
-            binding.sharingBtn.onClick { callback?.onShare(item.url) }
+            binding.sharingBtn.onClick { callback?.onShare(item) }
         }
 
         fun bind(item: SeriesDownloadItem) {

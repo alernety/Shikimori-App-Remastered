@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.series
 
 import android.Manifest
+import android.content.ClipData
 import android.os.Build
 import android.net.Uri
 import android.os.Bundle
@@ -36,6 +37,7 @@ import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.presentation.*
 import com.gnoemes.shikimori.presentation.presenter.series.SeriesPresenter
 import com.gnoemes.shikimori.presentation.presenter.series.download.SeriesDownloadDialog
+import com.gnoemes.shikimori.presentation.presenter.series.download.SeriesDownloadHostingDialog
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.common.fragment.DescriptionDialogFragment
@@ -57,6 +59,7 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         ListDialogFragment.DialogCallback,
         EpisodesFragment.EpisodesCallback,
         SeriesDownloadDialog.SeriesDownloadCallback,
+        SeriesDownloadHostingDialog.Callback,
         HasAndroidInjector {
 
     private var _seriesBinding: FragmentSeriesBinding? = null
@@ -123,7 +126,7 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
 
     private val defaultCorners by lazy { context!!.dimen(R.dimen.margin_big) }
 
-    private val adapter by lazy { TranslationsAdapter(getPresenter()::onHostingClicked, getPresenter()::onMenuClicked) }
+    private val adapter by lazy { TranslationsAdapter(getPresenter()::onHostingClicked, ::copyHostingUrl, getPresenter()::onMenuClicked) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         _seriesBinding = FragmentSeriesBinding.inflate(inflater, container, false)
@@ -249,7 +252,16 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
     }
 
     override fun onDownload(url: String, video: Video) = getPresenter().onTrackForDownloadSelected(url, video)
-    override fun onShare(url: String) = getPresenter().onShare(url)
+    override fun onShare(item: SeriesDownloadItem) = getPresenter().onShare(item)
+    override fun onDownloadHostingSelected(video: TranslationVideo) = getPresenter().onDownloadHostingSelected(video)
+
+    private fun copyHostingUrl(video: TranslationVideo) {
+        val url = video.webPlayerUrl
+        if (url.isNullOrBlank()) return
+        val context = context ?: return
+        context.clipboardManager().setPrimaryClip(ClipData.newPlainText(video.videoHosting.synonymType, url))
+        Toast.makeText(context, R.string.series_link_copied, Toast.LENGTH_SHORT).show()
+    }
 
     override fun onRateCreated(id: Long) = getPresenter().onRateCreated(id)
     override fun onEpisodeSelected(episodeId: Long, episode: Int) =
@@ -351,6 +363,11 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
     override fun showDownloadDialog(title: String, items: List<SeriesDownloadItem>) {
         val dialog = SeriesDownloadDialog.newInstance(title, items)
         dialog.show(childFragmentManager, "DownloadDialog")
+    }
+
+    override fun showDownloadHostingDialog(videos: List<TranslationVideo>, hasUnsupported: Boolean) {
+        SeriesDownloadHostingDialog.newInstance(videos, hasUnsupported)
+                .show(childFragmentManager, "DownloadHostingDialog")
     }
 
     override fun showAuthorDialog(author: String) {

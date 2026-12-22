@@ -17,6 +17,7 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 class TranslationAdapterDelegate(
         private val callback: (TranslationVideo) -> Unit,
+        private val longCallback: (TranslationVideo) -> Unit,
         private val menuListener: (TranslationMenu) -> Unit
 ) : AbsListItemAdapterDelegate<TranslationViewModel, Any, TranslationAdapterDelegate.ViewHolder>() {
 
@@ -37,7 +38,8 @@ class TranslationAdapterDelegate(
         private val layoutManager by lazy { LinearLayoutManager(binding.root.context, RecyclerView.HORIZONTAL, false) }
 
         private val videoHostingCallback = { videoData: TranslationVideo -> callback.invoke(videoData) }
-        private val adapter by lazy { HostingAdapter(videoHostingCallback) }
+        private val videoHostingLongCallback = { videoData: TranslationVideo -> longCallback.invoke(videoData) }
+        private val adapter by lazy { HostingAdapter(videoHostingCallback, videoHostingLongCallback) }
 
         init {
             if (binding.hostingRecyclerView.onFlingListener == null) {
