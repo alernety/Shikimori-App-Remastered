@@ -17,7 +17,6 @@ package com.gnoemes.shikimori.presentation.view.common.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-import android.view.MotionEvent;
 
 import androidx.annotation.Nullable;
 
@@ -29,12 +28,10 @@ import com.google.android.exoplayer2.ui.StyledPlayerView;
  *
  * <p>This replaces the original forked ExoPlayer 2.9.6 PlayerView. The upstream
  * {@link StyledPlayerView} (ExoPlayer 2.19.1) provides all the same functionality
- * natively. This subclass adds only the custom {@link #setControllerShowOnTouch(boolean)}
- * method used by the app.
+ * natively. This subclass only bridges the legacy
+ * {@link PlayerControlView.VisibilityListener} interface.
  */
 public class PlayerView extends StyledPlayerView {
-
-    private boolean controllerShowOnTouch = true;
 
     public PlayerView(Context context) {
         super(context);
@@ -65,37 +62,5 @@ public class PlayerView extends StyledPlayerView {
                     (StyledPlayerView.ControllerVisibilityListener) visibility ->
                             listener.onVisibilityChange(visibility));
         }
-    }
-
-    /**
-     * Sets whether tapping on the view shows the playback controller.
-     *
-     * <p>If {@code true} (the default), tapping the view when the controller is hidden
-     * will show it (standard {@link StyledPlayerView} behavior).
-     *
-     * <p>If {@code false}, tapping the view will never show the controller; it can only
-     * hide it if it was already visible. The app uses this in combination with a
-     * custom gesture detector to manage controller visibility.
-     *
-     * @param controllerShowOnTouch Whether tapping the view should show the controller.
-     */
-    public void setControllerShowOnTouch(boolean controllerShowOnTouch) {
-        this.controllerShowOnTouch = controllerShowOnTouch;
-    }
-
-    @Override
-    public boolean onTouchEvent(MotionEvent ev) {
-        if (ev.getActionMasked() != MotionEvent.ACTION_DOWN) {
-            return false;
-        }
-        if (!controllerShowOnTouch) {
-            // Only allow hiding, never showing on touch.
-            // The app manages controller visibility via its own gesture detector.
-            if (isControllerFullyVisible()) {
-                hideController();
-            }
-            return true;
-        }
-        return super.onTouchEvent(ev);
     }
 }

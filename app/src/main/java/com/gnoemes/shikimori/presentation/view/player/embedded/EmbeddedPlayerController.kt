@@ -124,7 +124,6 @@ class PlayerController(
             .build()
         player.addListener(this)
         activity.binding.playerView.player = player
-        activity.binding.playerView.setControllerShowOnTouch(false)
         activity.binding.playerView.setControllerVisibilityListener(this)
         activity.binding.playerView.controllerAutoShow = false
         detector = GestureDetector(activity, gestureListener)
@@ -140,6 +139,10 @@ class PlayerController(
 
     val isVisible
         get() = controlsVisibility == View.VISIBLE
+
+    fun togglePlayPause() {
+        player.playWhenReady = !player.playWhenReady
+    }
 
     fun enableNextButton(enable: Boolean) {
         val alpha =
@@ -270,6 +273,9 @@ class PlayerController(
             Player.STATE_BUFFERING -> activity.onShowLightLoading()
             else -> activity.onHideLightLoading()
         }
+        activity.playPause.setImageResource(
+            if (playWhenReady) R.drawable.ic_pause else R.drawable.ic_play
+        )
     }
 
     private fun toggleControllerVisibility(): Boolean {
@@ -348,8 +354,11 @@ class PlayerController(
                     onScrollEnd()
                 }
 
-                if (isGesturesEnabled) kotlin.run { scaleDetector.onTouchEvent(event); detector.onTouchEvent(event) }
-                else {
+                if (isGesturesEnabled) {
+                    scaleDetector.onTouchEvent(event)
+                    detector.onTouchEvent(event)
+                    true
+                } else {
                     when {
                         (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_DOWN) && System.currentTimeMillis() - lastTapMills > 500 -> {
                             lastTapMills = System.currentTimeMillis()

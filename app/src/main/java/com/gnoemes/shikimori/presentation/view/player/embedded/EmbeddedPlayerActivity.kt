@@ -108,6 +108,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
     internal val dragProgress: TextView by lazy { binding.playerView.findViewById(R.id.dragProgress) }
     internal val prev: ImageButton by lazy { binding.playerView.findViewById(R.id.prev) }
     internal val next: ImageButton by lazy { binding.playerView.findViewById(R.id.next) }
+    internal val playPause: ImageButton by lazy { binding.playerView.findViewById(R.id.playPauseView) }
     private val lockView: ImageButton by lazy { binding.playerView.findViewById(R.id.lockView) }
     private val pipView: ImageButton by lazy { binding.playerView.findViewById(R.id.pipView) }
     private val rotationView: ImageButton by lazy { binding.playerView.findViewById(R.id.rotationView) }
@@ -153,6 +154,7 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
 
         prev.onClick { presenter.loadPrevEpisode() }
         next.onClick { presenter.loadNextEpisode() }
+        playPause.onClick { controller.togglePlayPause() }
         rotationView.onClick { toggleOrientation() }
         lockView.onClick { controller.lock() }
         binding.unlockView.onClick { controller.unlock() }
