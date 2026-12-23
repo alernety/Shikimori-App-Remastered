@@ -15,7 +15,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
-import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
+import com.gnoemes.shikimori.ui.auth.AuthActivity
 import com.gnoemes.shikimori.utils.*
 
 class SettingsAnimeFragment : BaseSettingsFragment() {
