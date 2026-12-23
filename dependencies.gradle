@@ -34,6 +34,7 @@ ext.versions = [
         moxy              : '2.2.2',
         materialDialogs   : '3.3.0',
         glide             : '4.16.0',
+        coil              : '2.7.0',
         spinKit           : '1.4.0',
         reSpinner         : '1.0.5',
         adapterDelegate   : '4.3.2',

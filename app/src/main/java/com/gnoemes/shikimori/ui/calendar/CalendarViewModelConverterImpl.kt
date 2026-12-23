@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.calendar.converter
+package com.gnoemes.shikimori.ui.calendar
 
 import android.content.Context
 import android.graphics.Color

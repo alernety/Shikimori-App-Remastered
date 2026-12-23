@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.calendar.converter
+package com.gnoemes.shikimori.ui.calendar
 
 import com.gnoemes.shikimori.entity.calendar.domain.CalendarItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarViewModel
