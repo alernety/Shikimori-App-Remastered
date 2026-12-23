@@ -13,6 +13,7 @@ ext.versions = [
         androidxFragment  : '1.8.4',
         androidxPrefs     : '1.2.1',
         material          : '1.12.0',
+        composeBom        : '2025.12.01',
         ktx               : '1.13.1',
         splashscreen      : '1.0.1',
 
@@ -63,6 +64,7 @@ ext.versions = [
 
         // Test dependencies
         junitJupiter      : '5.11.0',
+        robolectric       : '4.14.1',
         mockk             : '1.13.12',
         turbine           : '1.1.0',
         archCoreTesting   : '2.2.0',
