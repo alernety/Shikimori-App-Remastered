@@ -5,11 +5,14 @@ import com.gnoemes.shikimori.presentation.presenter.user.converter.UserDetailsVi
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface UserUtilModule {
     @Binds
-    @Reusable
+    @Singleton
     UserDetailsViewModelConverter bindUserDetailsViewModelConverter(UserDetailsViewModelConverterImpl converter);
 }

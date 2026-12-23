@@ -23,8 +23,10 @@ import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class CharacterFragment : BaseFragment<CharacterPresenter, CharacterView>(), CharacterView {
 
     private var _binding: FragmentCharacterBinding? = null

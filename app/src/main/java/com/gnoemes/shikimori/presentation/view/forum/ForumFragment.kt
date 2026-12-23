@@ -17,7 +17,9 @@ import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.hideRefresh
 import com.gnoemes.shikimori.utils.showRefresh
 import com.gnoemes.shikimori.utils.visibleIf
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ForumFragment : BaseFragment<ForumPresenter, ForumView>(), ForumView {
 
     private var _viewBinding: FragmentForumBinding? = null

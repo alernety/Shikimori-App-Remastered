@@ -42,8 +42,10 @@ import ru.terrakok.cicerone.NavigatorHolder
 import ru.terrakok.cicerone.Router
 import ru.terrakok.cicerone.commands.Command
 import ru.terrakok.cicerone.commands.Replace
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterProvider, BottomNavigationProvider {
 
     companion object {
@@ -116,7 +118,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     }
 
     private fun initContainer() {
-        val fm = fragmentManager
+        val fm = supportFragmentManager
         val ta = fm.beginTransaction()
         tabs.forEach { tab ->
             var fragment: Fragment? = fm.findFragmentByTag(tab.screenKey)
@@ -194,7 +196,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     }
 
     private fun invokeTabRootActionOrClearBackStack(screenKey: String) {
-        val fm = fragmentManager
+        val fm = supportFragmentManager
         val fragment: Fragment? = fm.findFragmentByTag(screenKey)
         fragment.ifNotNull {
             if (it is TabContainer && it.invokeTabRootAction())
@@ -203,7 +205,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     }
 
     private fun clearBackStack(screenKey: String) {
-        val fm = fragmentManager
+        val fm = supportFragmentManager
         val fragment: Fragment? = fm.findFragmentByTag(screenKey)
         fragment.ifNotNull {
             (it as RouterProvider).localRouter.backTo(null)
@@ -236,7 +238,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     override val presenter: MainPresenter
         get() = mainPresenter
 
-    override fun getNavigator(): Navigator = object : SupportAppNavigator(this@MainActivity, fragmentManager, R.id.activity_container) {
+    override fun getNavigator(): Navigator = object : SupportAppNavigator(this@MainActivity, supportFragmentManager, R.id.activity_container) {
 
         override fun createActivityIntent(context: Context?, screenKey: String?, data: Any?): Intent? = null
 
@@ -253,7 +255,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         }
 
         override fun replace(command: Replace) {
-            val fm = fragmentManager
+            val fm = supportFragmentManager
             if (findViewById<View>(R.id.activity_container) == null) return
             val ta = fm.beginTransaction()
             tabs.forEach { tab ->

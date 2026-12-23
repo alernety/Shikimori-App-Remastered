@@ -21,8 +21,11 @@ import dagger.Provides;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Converter;
 import retrofit2.converter.gson.GsonConverterFactory;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface RetrofitModule {
 
     @Provides

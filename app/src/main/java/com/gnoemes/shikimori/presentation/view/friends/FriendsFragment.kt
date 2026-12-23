@@ -16,8 +16,10 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.friends.adapter.FriendsAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class FriendsFragment : BaseFragment<FriendsPresenter, FriendsView>(), FriendsView {
 
     private var _viewBinding: FragmentDefaultListBinding? = null

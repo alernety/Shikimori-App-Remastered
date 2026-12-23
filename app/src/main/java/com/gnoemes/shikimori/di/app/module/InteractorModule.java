@@ -15,13 +15,15 @@ import javax.inject.Singleton;
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface InteractorModule {
 
     @Binds
-    @Reusable
+    @Singleton
     DownloadInteractor bindDownloadInteractor(DownloadInteractorImpl interactor);
 
     @Binds

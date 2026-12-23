@@ -18,8 +18,10 @@ import com.gnoemes.shikimori.presentation.view.favorites.holders.FavoriteCategor
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class FavoritesFragment : BaseFragment<FavoritesPresenter, FavoritesView>(), FavoritesView {
 
     private var _viewBinding: FragmentFavoritesBinding? = null

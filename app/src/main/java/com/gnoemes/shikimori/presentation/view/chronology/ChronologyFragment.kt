@@ -20,8 +20,10 @@ import com.gnoemes.shikimori.presentation.view.rates.status.RateStatusDialog
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ChronologyFragment : BaseFragment<ChronologyPresenter, ChronologyView>(), ChronologyView, RateStatusDialog.RateStatusCallback, ChronologyTypeDialog.Callback {
 
     @Inject

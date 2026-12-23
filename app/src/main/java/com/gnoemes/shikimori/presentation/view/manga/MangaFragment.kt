@@ -23,7 +23,9 @@ import com.gnoemes.shikimori.presentation.view.details.BaseDetailsFragment
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.onMenuClick
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MangaFragment : BaseDetailsFragment<MangaPresenter, MangaView>(), MangaView {
 
     private var _detailsBinding: FragmentDetailsBinding? = null

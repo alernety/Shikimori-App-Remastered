@@ -10,8 +10,11 @@ import com.gnoemes.shikimori.presentation.view.topic.details.converter.CommentVi
 import com.gnoemes.shikimori.presentation.view.topic.details.converter.CommentViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface CommentModule {
 
     @Binds

@@ -26,7 +26,9 @@ import com.gnoemes.shikimori.presentation.view.search.filter.seasons.FilterSeaso
 import com.gnoemes.shikimori.utils.*
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class FilterFragment : BaseBottomSheetInjectionDialogFragment<FilterPresenter, FilterView>(), FilterView, FilterCallback, ListDialogFragment.DialogCallback {
 
     @InjectPresenter

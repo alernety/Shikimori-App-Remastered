@@ -27,57 +27,60 @@ import com.gnoemes.shikimori.presentation.presenter.common.converter.KefirBBCode
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface ConverterModule {
 
     @Binds
-    @Reusable
+    @Singleton
     LinkResponseConverter bindLinkResponseConverter(LinkResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     AnimeResponseConverter bindAnimeResponseConverter(AnimeResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     CharacterResponseConverter bindCharacterResponseConverter(CharacterResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     RolesResponseConverter bindRolesResponseConverter(RolesResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     FranchiseResponseConverter bindFranchiseResponseConverter(FranchiseResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     GenreResponseConverter bindGenreResponseConverter(GenreResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     ImageResponseConverter bindImageResponseConverter(ImageResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     MangaResponseConverter bindMangaResponseConverter(MangaResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     UserBriefResponseConverter bindUserBriefResponseConverter(UserBriefResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     LinkedContentResponseConverter bindLinkedContentResponseConverter(LinkedContentResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     PersonResponseConverter bindPersonResponseConverter(PersonResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     BBCodesTextProcessor bindBbCodesTextProcessor(KefirBBCodesTextProcessorImpl processor);
 
 }

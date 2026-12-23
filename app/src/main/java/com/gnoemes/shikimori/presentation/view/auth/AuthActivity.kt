@@ -29,8 +29,10 @@ import com.gnoemes.shikimori.databinding.ActivityAuthBinding
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.NavigatorHolder
 import java.util.regex.Pattern
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
 
     @Inject

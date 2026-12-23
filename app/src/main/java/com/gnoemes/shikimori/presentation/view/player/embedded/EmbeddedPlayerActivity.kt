@@ -55,11 +55,13 @@ import com.gnoemes.shikimori.databinding.ActivityEmbeddedPlayerBinding
 import org.joda.time.Duration
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.NavigatorHolder
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
 
+@AndroidEntryPoint
 class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPlayerView>(),
     EmbeddedPlayerView {
 

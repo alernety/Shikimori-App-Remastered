@@ -8,48 +8,29 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.di.base.modules.BaseFragmentModule
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.main.LocalCiceroneHolder
 import com.gnoemes.shikimori.presentation.presenter.common.RouteHolder
 import com.gnoemes.shikimori.presentation.view.base.fragment.*
 import com.gnoemes.shikimori.utils.navigation.SupportAppNavigator
-import dagger.android.AndroidInjector
-import dagger.android.DispatchingAndroidInjector
-import dagger.android.HasAndroidInjector
-import dagger.android.support.AndroidSupportInjection
+import dagger.hilt.android.AndroidEntryPoint
 import ru.terrakok.cicerone.Cicerone
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.Router
 import ru.terrakok.cicerone.commands.Command
 import javax.inject.Inject
-import javax.inject.Named
 
-class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, HasAndroidInjector, TabContainer {
+@AndroidEntryPoint
+class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, TabContainer {
 
     @Inject
     lateinit var ciceroneHolder: LocalCiceroneHolder
-
-    @Inject
-    @field:Named(BaseFragmentModule.CHILD_FRAGMENT_MANAGER)
-    lateinit var childFM: FragmentManager
-
-    @Inject
-    lateinit var childFragmentInjector: DispatchingAndroidInjector<Any>
-
-    override fun androidInjector(): AndroidInjector<Any> = childFragmentInjector
 
     companion object {
         fun newInstance() = BottomTabContainer()
     }
 
-
-    override fun onAttach(context: Context) {
-        AndroidSupportInjection.inject(this)
-        super.onAttach(context)
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_tab, container, false)
@@ -58,7 +39,7 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (childFM.findFragmentById(R.id.fragment_container) == null) {
+        if (childFragmentManager.findFragmentById(R.id.fragment_container) == null) {
             getCicerone().router.replaceScreen(KeyScreen(getContainerName()))
         }
     }
@@ -74,7 +55,7 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
     }
 
     override fun invokeTabRootAction(): Boolean {
-        val fragment = childFM.findFragmentById(R.id.fragment_container)
+        val fragment = childFragmentManager.findFragmentById(R.id.fragment_container)
         return fragment?.let {
             if (it is TabRootFragment) {
                 it.onTabRootAction()
@@ -89,7 +70,7 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
     private fun getCicerone(): Cicerone<Router> = ciceroneHolder.getCicerone(getContainerName())
 
     override fun onBackPressed(): Boolean {
-        val fragment = childFM.findFragmentById(R.id.fragment_container)
+        val fragment = childFragmentManager.findFragmentById(R.id.fragment_container)
         return if (fragment is BaseFragmentView) {
             fragment.onBackPressed()
             true
@@ -100,7 +81,7 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ha
         get() = getCicerone().router
 
     override val localNavigator: Navigator
-        get() = object : SupportAppNavigator(activity, childFM, R.id.fragment_container) {
+        get() = object : SupportAppNavigator(activity, childFragmentManager, R.id.fragment_container) {
             override fun createFragment(screenKey: String?, data: Any?): Fragment? =
                     RouteHolder.createFragment(screenKey, data)
 

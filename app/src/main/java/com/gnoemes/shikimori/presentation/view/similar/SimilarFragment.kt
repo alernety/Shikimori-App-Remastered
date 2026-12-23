@@ -19,8 +19,10 @@ import com.gnoemes.shikimori.presentation.view.similar.adapter.SimilarAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class SimilarFragment : BaseFragment<SimilarPresenter, SimilarView>(), SimilarView, RateStatusDialog.RateStatusCallback {
 
     private var _viewBinding: FragmentDefaultListBinding? = null

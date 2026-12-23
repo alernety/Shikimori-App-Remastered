@@ -9,21 +9,24 @@ import com.gnoemes.shikimori.domain.related.RelatedInteractorImpl;
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface RelatedModule {
 
     @Binds
-    @Reusable
+    @Singleton
     RelatedInteractor bindRelatedInteractor(RelatedInteractorImpl interactor);
 
     @Binds
-    @Reusable
+    @Singleton
     RelatedRepository bindRelatedRepository(RelatedRepositoryImpl repository);
 
     @Binds
-    @Reusable
+    @Singleton
     RelatedResponseConverter bindRelatedResponseConverter(RelatedResponseConverterImpl converter);
 
 }

@@ -23,7 +23,9 @@ import com.gnoemes.shikimori.presentation.view.search.filter.FilterFragment
 import com.gnoemes.shikimori.presentation.view.search.filter.genres.adapter.FilterGenreAdapter
 import com.gnoemes.shikimori.utils.*
 import com.google.gson.Gson
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class FilterGenresFragment : BaseBottomSheetInjectionDialogFragment<FilterGenresPresenter, FilterGenresView>(), FilterGenresView {
 
     @InjectPresenter

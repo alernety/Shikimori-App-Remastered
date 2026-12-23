@@ -48,19 +48,17 @@ import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import androidx.activity.result.contract.ActivityResultContracts
-import dagger.android.AndroidInjector
-import dagger.android.DispatchingAndroidInjector
-import dagger.android.HasAndroidInjector
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         SeriesView,
         PlayerSelectDialog.Callback,
         ListDialogFragment.DialogCallback,
         EpisodesFragment.EpisodesCallback,
         SeriesDownloadDialog.SeriesDownloadCallback,
-        SeriesDownloadHostingDialog.Callback,
-        HasAndroidInjector {
+        SeriesDownloadHostingDialog.Callback {
 
     private var _seriesBinding: FragmentSeriesBinding? = null
     private val seriesBinding: FragmentSeriesBinding? get() = _seriesBinding
@@ -102,11 +100,6 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
 
     @InjectPresenter
     lateinit var seriesPresenter: SeriesPresenter
-
-    @Inject
-    lateinit var childFragmentInjector: DispatchingAndroidInjector<Any>
-
-    override fun androidInjector(): AndroidInjector<Any> = childFragmentInjector
 
     @ProvidePresenter
     fun providePresenter(): SeriesPresenter = presenterProvider.get().apply {

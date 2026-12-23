@@ -6,16 +6,19 @@ import com.gnoemes.shikimori.data.repository.progress.AnimeProgressRepository
 import com.gnoemes.shikimori.data.repository.progress.AnimeProgressRepositoryImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface AnimeProgressModule {
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindAnimeProgressRepository(repository: AnimeProgressRepositoryImpl): AnimeProgressRepository
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindTranslationSettingSoure(source : TranslationSettingDbSourceImpl) : TranslationSettingDbSource
 }

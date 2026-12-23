@@ -31,14 +31,15 @@ import com.gnoemes.shikimori.utils.Utils
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.toHttps
 import com.gnoemes.shikimori.utils.widgets.VideoWebChromeClient
-import dagger.android.AndroidInjection
 import com.gnoemes.shikimori.databinding.ActivityWebPlayerBinding
+import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
 import java.util.regex.Pattern
 import kotlin.math.abs
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class WebPlayerActivity : BaseThemedActivity() {
 
     private lateinit var binding: ActivityWebPlayerBinding
@@ -152,7 +153,6 @@ class WebPlayerActivity : BaseThemedActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
-        AndroidInjection.inject(this)
         super.onCreate(savedInstanceState)
         binding = ActivityWebPlayerBinding.inflate(layoutInflater)
         setContentView(binding.root)

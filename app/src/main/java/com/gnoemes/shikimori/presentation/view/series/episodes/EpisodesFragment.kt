@@ -28,7 +28,9 @@ import com.gnoemes.shikimori.presentation.view.common.fragment.ListDialogFragmen
 import com.gnoemes.shikimori.presentation.view.series.episodes.adapter.EpisodeAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class EpisodesFragment : BaseBottomSheetInjectionDialogFragment<EpisodesPresenter, EpisodesView>(), EpisodesView, ListDialogFragment.DialogCallback {
 
     @InjectPresenter

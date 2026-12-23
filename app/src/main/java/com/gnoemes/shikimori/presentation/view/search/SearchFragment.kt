@@ -31,12 +31,11 @@ import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.GridItemDecorator
 import com.gnoemes.shikimori.presentation.view.common.widget.ReSpinner
-import dagger.android.AndroidInjector
-import dagger.android.DispatchingAndroidInjector
-import dagger.android.HasAndroidInjector
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-class SearchFragment : BasePaginationFragment<SearchItem, SearchPresenter, SearchView>(), SearchView, FilterCallback, HasAndroidInjector, TabRootFragment {
+@AndroidEntryPoint
+class SearchFragment : BasePaginationFragment<SearchItem, SearchPresenter, SearchView>(), SearchView, FilterCallback, TabRootFragment {
 
     private var _viewBinding: FragmentSearchBinding? = null
     private val viewBinding: FragmentSearchBinding? get() = _viewBinding
@@ -46,11 +45,6 @@ class SearchFragment : BasePaginationFragment<SearchItem, SearchPresenter, Searc
 
     @InjectPresenter
     lateinit var searchPresenter: SearchPresenter
-
-    @Inject
-    lateinit var fragmentInjector: DispatchingAndroidInjector<Any>
-
-    override fun androidInjector(): AndroidInjector<Any> = fragmentInjector
 
     @ProvidePresenter
     fun providePresenter(): SearchPresenter {
