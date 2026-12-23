@@ -4,12 +4,15 @@ import com.gnoemes.shikimori.data.repository.common.GenreGraphQLSource
 import com.gnoemes.shikimori.data.repository.common.impl.GenreGraphQLSourceImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface GraphQLSourceModule {
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindGenreGraphQLSource(impl: GenreGraphQLSourceImpl): GenreGraphQLSource
 }

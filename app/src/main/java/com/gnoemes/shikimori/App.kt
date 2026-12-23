@@ -1,34 +1,26 @@
 package com.gnoemes.shikimori
 
 import android.app.Application
-import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.gnoemes.shikimori.data.local.services.impl.PendingMuxDrainer
-import com.gnoemes.shikimori.di.app.component.DaggerAppComponent
-import dagger.android.*
+import dagger.hilt.android.HiltAndroidApp
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
 import net.danlew.android.joda.JodaTimeAndroid
 import java.io.IOException
-import javax.inject.Inject
 import kotlin.concurrent.thread
 
-class App : Application(), HasAndroidInjector {
-
-    @Inject
-    lateinit var androidInjector: DispatchingAndroidInjector<Any>
+@HiltAndroidApp
+class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
         RxJavaPlugins.setErrorHandler(::logUndeliverable)
         JodaTimeAndroid.init(this)
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        DaggerAppComponent.builder().create(this).inject(this)
         thread(name = "pending-mux-drain") { PendingMuxDrainer.drain(this) }
     }
-
-    override fun androidInjector(): AndroidInjector<Any> = androidInjector
 }
 
 /**

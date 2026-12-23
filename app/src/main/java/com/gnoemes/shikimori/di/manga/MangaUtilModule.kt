@@ -2,22 +2,24 @@ package com.gnoemes.shikimori.di.manga
 
 import com.gnoemes.shikimori.data.repository.manga.converter.MangaDetailsResponseConverter
 import com.gnoemes.shikimori.data.repository.manga.converter.MangaDetailsResponseConverterImpl
-import com.gnoemes.shikimori.di.details.DetailsUtilModule
 import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-@Module(includes = [DetailsUtilModule::class])
+@Module
+@InstallIn(SingletonComponent::class)
 interface MangaUtilModule {
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindMangaViewModelConverter(converter : MangaDetailsViewModelConverterImpl) : MangaDetailsViewModelConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindMangaDetailsResponseConverter(responseConverter: MangaDetailsResponseConverterImpl): MangaDetailsResponseConverter
 
 }

@@ -6,17 +6,20 @@ import com.gnoemes.shikimori.data.repository.rates.PinnedRateRepository
 import com.gnoemes.shikimori.data.repository.rates.PinnedRateRepositoryImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-@Module(includes = [AnimeProgressModule::class])
+@Module
+@InstallIn(SingletonComponent::class)
 interface SyncModule {
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindPinnedSource(source : PinnedRateDbSourceImpl) : PinnedRateDbSource
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindPinnedRepo(repo : PinnedRateRepositoryImpl) : PinnedRateRepository
 
 }

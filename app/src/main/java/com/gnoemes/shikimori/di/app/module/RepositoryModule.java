@@ -39,9 +39,11 @@ import javax.inject.Singleton;
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface RepositoryModule {
 
     @Binds
@@ -53,15 +55,15 @@ public interface RepositoryModule {
     TokenSource bindTokenSource(TokenSourceImpl source);
 
     @Binds
-    @Reusable
+    @Singleton
     UserRepository bindUserRepository(GraphQLUserRepositoryImpl repository);
 
     @Binds
-    @Reusable
+    @Singleton
     RatesRepository bindRatesRepository(GraphQLRatesRepositoryImpl repository);
 
     @Binds
-    @Reusable
+    @Singleton
     AuthorizationRepository bindAuthorizationRepository(AuthorizationRepositoryImpl repository);
 
     @Binds
@@ -73,7 +75,7 @@ public interface RepositoryModule {
     DownloadSource bindDownloadSource(DownloadSourceImpl source);
 
     @Binds
-    @Reusable
+    @Singleton
     DownloadRepository bindDownloadRepository(DownloadRepositoryImpl repository);
 
     @Binds
@@ -105,7 +107,7 @@ public interface RepositoryModule {
     AnimeRateSyncDbSource bindAnimeRateSyncDbSource(AnimeRateSyncDbSourceImpl source);
 
     @Binds
-    @Reusable
+    @Singleton
     MangaRateSyncDbSource bindMangaRateSyncDbSource(MangaRateSyncDbSourceImpl source);
 
     @Binds

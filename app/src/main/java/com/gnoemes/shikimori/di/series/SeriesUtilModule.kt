@@ -8,89 +8,92 @@ import com.gnoemes.shikimori.presentation.presenter.series.translations.converte
 import com.gnoemes.shikimori.presentation.presenter.series.translations.converter.TranslationsViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface SeriesUtilModule {
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindSeriesResponseConverter(converter: EpisodeResponseConverterImpl): EpisodeResponseConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindTranslationResponseConverter(converter: TranslationResponseConverterImpl): TranslationResponseConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindEpisodeViewModelConverter(conterter: EpisodeViewModelConverterImpl): EpisodeViewModelConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindTranslationViewModelConverter(converter: TranslationsViewModelConverterImpl): TranslationsViewModelConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindVideoResponseConverter(converter: VideoResponseConverterImpl): VideoResponseConverter
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindVkParser(parser: VkParserImpl): VkParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindSovetRomanticaParser(parser: SovetRomanticaParserImpl): SovetRomanticaParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindSibnetParser(parser: SibnetParserImpl): SibnetParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindOkParser(parser: OkParserImpl): OkParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindMailRuParser(parser: MailRuParserImpl): MailRuParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindNuumParser(parser: NuumParserImpl): NuumParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindMyviParser(parser: MyviParserImpl): MyviParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindAllVideoParser(parser: AllVideoParserImpl): AllVideoParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindAnimeJoyParser(parser: AnimeJoyParserImpl): AnimeJoyParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindDzenParser(parser: DzenParserImpl): DzenParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindCdaParser(parser: CdaParserImpl): CdaParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindKodikParser(parser: KodikParserImpl): KodikParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindAnime365Parser(parser: Anime365ParserImpl): Anime365Parser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindMatreshkaParser(parser: MatreshkaParserImpl): MatreshkaParser
 
     @Binds
-    @Reusable
+    @Singleton
     fun bindParsingConverter(converter: DocumentParsingConverterImpl): DocumentParsingConverter
 
 }

@@ -29,8 +29,10 @@ import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class TopicListFragment : BasePaginationFragment<TopicViewModel, TopicListPresenter, TopicListView>(), TopicListView {
 
     @Inject

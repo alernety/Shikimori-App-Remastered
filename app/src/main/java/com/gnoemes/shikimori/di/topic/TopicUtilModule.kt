@@ -10,8 +10,11 @@ import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResource
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProviderImpl
 import dagger.Binds
 import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface TopicUtilModule {
 
     @Binds

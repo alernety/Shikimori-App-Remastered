@@ -36,9 +36,11 @@ import javax.inject.Singleton;
 import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface UtilModule {
 
     @Binds
@@ -46,27 +48,27 @@ public interface UtilModule {
     ImageLoader bindImageLoader(GlideImageLoader loader);
 
     @Binds
-    @Reusable
+    @Singleton
     DateTimeConverter bindDateTimeConverter(DateTimeConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     DateTimeUtils bindDateTimeUtils(DateTimeUtilsImpl utils);
 
     @Binds
-    @Reusable
+    @Singleton
     DateTimeResourceProvider bindDateTimeResourceProvider(DateTimeResourceProviderImpl provider);
 
     @Binds
-    @Reusable
+    @Singleton
     ClubResponseConverter bindClubResponseConverter(ClubResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     CommonResourceProvider bindCommonResourceProvider(CommonResourceProviderImpl provider);
 
     @Binds
-    @Reusable
+    @Singleton
     SortResourceProvider bindSortResourceProvider(SortResourceProviderImpl provider);
 
     @Singleton
@@ -82,26 +84,26 @@ public interface UtilModule {
     }
 
     @Binds
-    @Reusable
+    @Singleton
     ShareResourceProvider bindShareResourceProvider(ShareResourceProviderImpl provider);
 
     @Binds
-    @Reusable
+    @Singleton
     RateResponseConverter bindRateResponseConverter(RateResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     UserDetailsResponseConverter bindUserDetailsResponseConverter(UserDetailsResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     UserHistoryConverter bindUserHistoryConverter(UserHistoryConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     FavoriteListResponseConverter bindFavoriteListResponseConverter(FavoriteListResponseConverterImpl converter);
 
     @Binds
-    @Reusable
+    @Singleton
     MessageResponseConverter bindMessageResponseConverter(MessageResponseConverterImpl converter);
 }

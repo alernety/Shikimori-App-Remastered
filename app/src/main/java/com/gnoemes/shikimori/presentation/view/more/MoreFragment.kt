@@ -15,8 +15,10 @@ import com.gnoemes.shikimori.presentation.view.more.adapter.MoreAdapter
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class MoreFragment : BaseFragment<MorePresenter, MoreView>(), MoreView, AuthDialog.AuthCallback {
 
     private var _viewBinding: FragmentMoreBinding? = null

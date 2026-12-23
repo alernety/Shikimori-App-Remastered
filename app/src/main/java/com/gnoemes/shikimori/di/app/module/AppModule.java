@@ -2,20 +2,22 @@ package com.gnoemes.shikimori.di.app.module;
 
 import android.content.Context;
 
-import com.gnoemes.shikimori.App;
-
 import javax.inject.Singleton;
 
-import dagger.Binds;
 import dagger.Module;
-import dagger.android.AndroidInjectionModule;
-import dagger.android.support.AndroidSupportInjectionModule;
+import dagger.Provides;
+import dagger.hilt.InstallIn;
+import dagger.hilt.android.qualifiers.ApplicationContext;
+import dagger.hilt.components.SingletonComponent;
 
-@Module(includes = {AndroidInjectionModule.class, AndroidSupportInjectionModule.class})
+@Module
+@InstallIn(SingletonComponent.class)
 public interface AppModule {
 
-    @Binds
+    @Provides
     @Singleton
-    Context bindContext(App app);
+    static Context provideContext(@ApplicationContext Context context) {
+        return context;
+    }
 
 }

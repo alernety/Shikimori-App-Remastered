@@ -18,7 +18,7 @@ ext.versions = [
 
         room              : '2.7.1',
 
-        dagger            : '2.59.2',
+        hilt              : '2.59.2',
         rxJava            : '2.2.21',
         rxAndroid         : '2.1.1',
 

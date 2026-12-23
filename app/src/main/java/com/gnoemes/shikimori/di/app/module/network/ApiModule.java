@@ -17,9 +17,11 @@ import javax.inject.Singleton;
 import dagger.Module;
 import dagger.Provides;
 import retrofit2.Retrofit;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
 
-@Module(includes = {RetrofitModule.class, CommonNetworkModule.class, VideoNetworkModule.class,
-        AuthCommonNetworkModule.class, GithubNetworkModule.class})
+@Module
+@InstallIn(SingletonComponent.class)
 public interface ApiModule {
 
     @Singleton

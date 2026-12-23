@@ -7,9 +7,12 @@ import com.gnoemes.shikimori.di.app.annotations.AuthCommonApi
 import dagger.Module
 import dagger.Provides
 import okhttp3.OkHttpClient
+import dagger.hilt.InstallIn
 import javax.inject.Singleton
+import dagger.hilt.components.SingletonComponent
 
 @Module
+@InstallIn(SingletonComponent::class)
 object GraphQLModule {
 
     @Provides

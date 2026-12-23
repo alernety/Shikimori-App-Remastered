@@ -25,8 +25,10 @@ import com.gnoemes.shikimori.utils.dimen
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class UserHistoryFragment : BasePaginationFragment<UserHistoryViewModel, UserHistoryPresenter, UserHistoryView>(), UserHistoryView {
 
     @Inject

@@ -23,8 +23,10 @@ import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.withArgs
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class PersonFragment : BaseFragment<PersonPresenter, PersonView>(), PersonView {
 
     private var _viewBinding: FragmentPersonBinding? = null

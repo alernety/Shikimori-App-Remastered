@@ -1,30 +1,20 @@
 package com.gnoemes.shikimori.di.person;
 
-import moxy.MvpPresenter;
 import com.gnoemes.shikimori.data.repository.roles.PersonRepository;
 import com.gnoemes.shikimori.data.repository.roles.RestPersonRepositoryImpl;
 
-import com.gnoemes.shikimori.di.base.modules.BaseChildFragmentModule;
-import com.gnoemes.shikimori.di.base.scopes.BottomChildScope;
 import com.gnoemes.shikimori.domain.roles.PersonInteractor;
 import com.gnoemes.shikimori.domain.roles.PersonInteractorImpl;
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter;
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverterImpl;
-import com.gnoemes.shikimori.presentation.presenter.person.PersonPresenter;
 import com.gnoemes.shikimori.presentation.presenter.person.converter.PersonDetailsViewModelConverter;
 import com.gnoemes.shikimori.presentation.presenter.person.converter.PersonDetailsViewModelConverterImpl;
-import com.gnoemes.shikimori.presentation.view.person.PersonFragment;
 
-import javax.inject.Named;
-
-import androidx.fragment.app.Fragment;
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.android.components.FragmentComponent;
 
-@Module(includes = {
-        BaseChildFragmentModule.class,
-})
+@Module
+@InstallIn(FragmentComponent.class)
 public interface PersonModule {
 
     @Binds
@@ -35,15 +25,4 @@ public interface PersonModule {
     @Binds
     PersonDetailsViewModelConverter bindPersonDetailsViewModelConverter(PersonDetailsViewModelConverterImpl converter);
 
-    @Binds
-    @Reusable
-    DetailsContentViewModelConverter bindDetailsContentViewModelConverter(DetailsContentViewModelConverterImpl converter);
-
-    @Binds
-    MvpPresenter bindPresenter(PersonPresenter presenter);
-
-    @Binds
-    @Named(BaseChildFragmentModule.CHILD_FRAGMENT)
-    @BottomChildScope
-    Fragment bindFragment(PersonFragment fragment);
 }

@@ -7,16 +7,19 @@ import com.gnoemes.shikimori.domain.rates.RateChangesInteractorImpl;
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface RateInteractorModule {
 
     @Binds
-    @Reusable
+    @Singleton
     RateChangesInteractor bindRateChangesInteractor(RateChangesInteractorImpl interactor);
 
     @Binds
-    @Reusable
+    @Singleton
     PinnedRateInteractor bindPinnedRateInteractor(PinnedRateInteractorImpl interactor);
 }

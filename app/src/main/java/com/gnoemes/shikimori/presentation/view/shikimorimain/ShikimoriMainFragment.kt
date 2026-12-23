@@ -19,22 +19,15 @@ import com.gnoemes.shikimori.presentation.view.forum.ForumFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
-import dagger.android.AndroidInjector
-import dagger.android.DispatchingAndroidInjector
-import dagger.android.HasAndroidInjector
+import dagger.hilt.android.AndroidEntryPoint
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.Router
-import javax.inject.Inject
 
-class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMainView>(), ShikimoriMainView, RouterProvider, HasAndroidInjector {
+@AndroidEntryPoint
+class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMainView>(), ShikimoriMainView, RouterProvider {
 
     private var _viewBinding: FragmentShikimoriMainBinding? = null
     private val viewBinding: FragmentShikimoriMainBinding? get() = _viewBinding
-
-    @Inject
-    lateinit var childFragmentInjector: DispatchingAndroidInjector<Any>
-
-    override fun androidInjector(): AndroidInjector<Any> = childFragmentInjector
 
     @InjectPresenter
     lateinit var mainPresenter: ShikimoriMainPresenter

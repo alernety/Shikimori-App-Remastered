@@ -9,20 +9,23 @@ import com.gnoemes.shikimori.presentation.presenter.rates.provider.RateResourceP
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface RateUtilModule {
 
     @Binds
-    @Reusable
+    @Singleton
     RateResourceProvider bindRateResourceProvider(RateResourceProviderImpl provider);
 
     @Binds
-    @Reusable
+    @Singleton
     RatingResourceProvider bindRatingResourceProvider(RatingResourceProviderImpl provider);
 
     @Binds
-    @Reusable
+    @Singleton
     RateViewModelConverter bindRateViewModelConverter(RateViewModelConverterImpl converter);
 }

@@ -5,12 +5,15 @@ import com.gnoemes.shikimori.data.repository.studio.StudioResponseConverterImpl;
 
 import dagger.Binds;
 import dagger.Module;
-import dagger.Reusable;
+import dagger.hilt.InstallIn;
+import dagger.hilt.components.SingletonComponent;
+import javax.inject.Singleton;
 
 @Module
+@InstallIn(SingletonComponent.class)
 public interface StudioUtilModule {
 
     @Binds
-    @Reusable
+    @Singleton
     StudioResponseConverter bindStudioResponseConverter(StudioResponseConverterImpl converter);
 }

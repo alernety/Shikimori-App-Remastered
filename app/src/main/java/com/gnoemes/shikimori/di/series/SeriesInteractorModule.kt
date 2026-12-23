@@ -4,11 +4,14 @@ import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractorImpl
 import dagger.Binds
 import dagger.Module
-import dagger.Reusable
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 @Module
+@InstallIn(SingletonComponent::class)
 interface SeriesInteractorModule {
     @Binds
-    @Reusable
+    @Singleton
     fun bindSeriesInteractor(interactor: SeriesInteractorImpl): SeriesInteractor
 }

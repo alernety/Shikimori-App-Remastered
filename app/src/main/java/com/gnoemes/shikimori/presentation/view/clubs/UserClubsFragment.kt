@@ -16,8 +16,10 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.clubs.adapter.UserClubAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class UserClubsFragment : BaseFragment<UserClubsPresenter, UserClubsView>(), UserClubsView {
 
     private var _binding: FragmentDefaultListBinding? = null

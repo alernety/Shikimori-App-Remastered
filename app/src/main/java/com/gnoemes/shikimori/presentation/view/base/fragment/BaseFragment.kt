@@ -1,6 +1,5 @@
 package com.gnoemes.shikimori.presentation.view.base.fragment
 
-import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,7 +20,6 @@ import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.visible
 import com.gnoemes.shikimori.utils.visibleIf
-import dagger.android.support.AndroidSupportInjection
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -47,11 +45,6 @@ abstract class BaseFragment<Presenter : BasePresenter<V>, V : BaseNetworkView>
     private var _progressBinding: LayoutProgressBinding? = null
     protected val progressBinding: LayoutProgressBinding?
         get() = _progressBinding
-
-    override fun onAttach(context: Context) {
-        AndroidSupportInjection.inject(this)
-        super.onAttach(context)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
