@@ -23,7 +23,6 @@ import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
-import com.gnoemes.shikimori.presentation.view.calendar.CalendarFragment
 import com.gnoemes.shikimori.presentation.view.character.CharacterFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
@@ -45,6 +44,7 @@ import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
+import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.utils.toUri
 
 object RouteHolder {

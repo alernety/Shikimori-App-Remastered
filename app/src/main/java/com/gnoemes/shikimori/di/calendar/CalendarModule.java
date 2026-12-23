@@ -6,8 +6,8 @@ import com.gnoemes.shikimori.data.repository.calendar.converter.CalendarResponse
 import com.gnoemes.shikimori.data.repository.calendar.converter.CalendarResponseConverterImpl;
 import com.gnoemes.shikimori.domain.calendar.CalendarInteractor;
 import com.gnoemes.shikimori.domain.calendar.CalendarInteractorImpl;
-import com.gnoemes.shikimori.presentation.presenter.calendar.converter.CalendarViewModelConverter;
-import com.gnoemes.shikimori.presentation.presenter.calendar.converter.CalendarViewModelConverterImpl;
+import com.gnoemes.shikimori.ui.calendar.CalendarViewModelConverter;
+import com.gnoemes.shikimori.ui.calendar.CalendarViewModelConverterImpl;
 
 import dagger.Binds;
 import dagger.Module;
