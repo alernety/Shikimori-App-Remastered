@@ -15,8 +15,8 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.presentation.presenter.shikimorimain.ShikimoriMainPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
-import com.gnoemes.shikimori.presentation.view.forum.ForumFragment
-import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
+import com.gnoemes.shikimori.ui.forum.ForumFragment
+import com.gnoemes.shikimori.ui.topic.list.TopicListFragment
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
 import dagger.hilt.android.AndroidEntryPoint

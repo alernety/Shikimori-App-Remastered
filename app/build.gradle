@@ -147,10 +147,9 @@ dependencies {
     implementation 'androidx.compose.runtime:runtime'
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'io.coil-kt:coil-compose:' + versions.coil
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
-
-    implementation 'io.coil-kt:coil-compose:' + versions.coil
 
     implementation "androidx.room:room-runtime:" + versions.room
     implementation "androidx.room:room-rxjava2:" + versions.room

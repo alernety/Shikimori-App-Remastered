@@ -4,10 +4,10 @@ import com.gnoemes.shikimori.data.repository.topic.converter.ForumResponseConver
 import com.gnoemes.shikimori.data.repository.topic.converter.ForumResponseConverterImpl
 import com.gnoemes.shikimori.data.repository.topic.converter.TopicResponseConverter
 import com.gnoemes.shikimori.data.repository.topic.converter.TopicResponseConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProviderImpl
+import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
+import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverterImpl
+import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
+import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProviderImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
