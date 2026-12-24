@@ -40,11 +40,11 @@ import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
-import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
-import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
+import com.gnoemes.shikimori.ui.topic.details.TopicFragment
+import com.gnoemes.shikimori.ui.topic.list.TopicListFragment
 import com.gnoemes.shikimori.utils.toUri
 
 object RouteHolder {
