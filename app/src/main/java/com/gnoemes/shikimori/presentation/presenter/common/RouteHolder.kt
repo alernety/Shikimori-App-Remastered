@@ -23,13 +23,11 @@ import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
-import com.gnoemes.shikimori.presentation.view.character.CharacterFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
-import com.gnoemes.shikimori.presentation.view.person.PersonFragment
 import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerActivity
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.presentation.view.rates.RateFragment
@@ -43,6 +41,8 @@ import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
+import com.gnoemes.shikimori.ui.character.CharacterFragment
+import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.topic.details.TopicFragment
 import com.gnoemes.shikimori.ui.topic.list.TopicListFragment
 import com.gnoemes.shikimori.utils.toUri

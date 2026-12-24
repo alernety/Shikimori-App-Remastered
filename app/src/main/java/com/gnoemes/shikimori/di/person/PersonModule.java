@@ -5,16 +5,14 @@ import com.gnoemes.shikimori.data.repository.roles.RestPersonRepositoryImpl;
 
 import com.gnoemes.shikimori.domain.roles.PersonInteractor;
 import com.gnoemes.shikimori.domain.roles.PersonInteractorImpl;
-import com.gnoemes.shikimori.presentation.presenter.person.converter.PersonDetailsViewModelConverter;
-import com.gnoemes.shikimori.presentation.presenter.person.converter.PersonDetailsViewModelConverterImpl;
 
 import dagger.Binds;
 import dagger.Module;
 import dagger.hilt.InstallIn;
-import dagger.hilt.android.components.FragmentComponent;
+import dagger.hilt.components.SingletonComponent;
 
 @Module
-@InstallIn(FragmentComponent.class)
+@InstallIn(SingletonComponent.class)
 public interface PersonModule {
 
     @Binds
@@ -22,7 +20,5 @@ public interface PersonModule {
 
     @Binds
     PersonRepository bindPersonRepository(RestPersonRepositoryImpl repository);
-    @Binds
-    PersonDetailsViewModelConverter bindPersonDetailsViewModelConverter(PersonDetailsViewModelConverterImpl converter);
 
 }
