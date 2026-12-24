@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.settings.fragments
+package com.gnoemes.shikimori.ui.settings
 
 import android.content.ClipData
 import android.content.Context

@@ -28,30 +28,6 @@ object ThemeStyles {
         else -> AscentTheme.AUTO.index
     }
 
-    fun ascentIdFromStyle(@StyleRes ascentStyle: Int): Int = when (ascentStyle) {
-        R.style.AscentStyle_Auto -> R.id.autoView
-        R.style.AscentStyle_Red, R.style.AscentStyle_Red_Light -> R.id.redView
-        R.style.AscentStyle_Orange, R.style.AscentStyle_Orange_Light -> R.id.orangeView
-        R.style.AscentStyle_Yellow, R.style.AscentStyle_Yellow_Light -> R.id.yellowView
-        R.style.AscentStyle_Green, R.style.AscentStyle_Green_Light -> R.id.greenView
-        R.style.AscentStyle_Cyan, R.style.AscentStyle_Cyan_Light -> R.id.cyanView
-        R.style.AscentStyle_Blue, R.style.AscentStyle_Blue_Light -> R.id.blueView
-        R.style.AscentStyle_Purple, R.style.AscentStyle_Purple_Light -> R.id.purpleView
-        else -> 0
-    }
-
-    fun ascentStyleFromId(id: Int): Int = when (id) {
-        R.id.autoView -> R.style.AscentStyle_Auto
-        R.id.redView -> R.style.AscentStyle_Red
-        R.id.orangeView -> R.style.AscentStyle_Orange
-        R.id.yellowView -> R.style.AscentStyle_Yellow
-        R.id.greenView -> R.style.AscentStyle_Green
-        R.id.cyanView -> R.style.AscentStyle_Cyan
-        R.id.blueView -> R.style.AscentStyle_Blue
-        R.id.purpleView -> R.style.AscentStyle_Purple
-        else -> 0
-    }
-
     fun themeStyleOf(index: Int): Int = when (index) {
         Theme.DEFAULT.index -> R.style.ShikimoriAppTheme_Default
         Theme.DARK.index -> R.style.ShikimoriAppTheme_Dark
