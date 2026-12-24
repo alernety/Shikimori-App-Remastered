@@ -56,7 +56,7 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".presentation.view.settings.SettingsActivity"
+            android:name=".ui.settings.SettingsActivity"
             android:label="@string/more_settings"
             android:screenOrientation="portrait" />
 
