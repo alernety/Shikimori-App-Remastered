@@ -142,7 +142,9 @@ dependencies {
     implementation 'androidx.viewpager2:viewpager2:' + versions.viewpager2
 
     implementation platform('androidx.compose:compose-bom:' + versions.composeBom)
+    implementation 'androidx.activity:activity-compose'
     implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
     implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.compose.runtime:runtime'
     implementation 'androidx.compose.ui:ui'

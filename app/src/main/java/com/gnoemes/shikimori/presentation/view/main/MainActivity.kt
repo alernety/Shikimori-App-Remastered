@@ -15,19 +15,16 @@ import androidx.fragment.app.FragmentTransaction
 import moxy.presenter.InjectPresenter
 import moxy.presenter.ProvidePresenter
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ActivityMainBinding
 import com.gnoemes.shikimori.databinding.LayoutBottomBarBinding
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
-import com.gnoemes.shikimori.data.local.services.impl.AppUpdateService
-import com.gnoemes.shikimori.data.network.GithubApi
-import com.gnoemes.shikimori.entity.app.data.GithubReleaseResponse
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.presentation.presenter.main.MainPresenter
-import com.gnoemes.shikimori.presentation.view.update.ChangelogDialog
+import com.gnoemes.shikimori.ui.update.ChangelogSheetFragment
+import com.gnoemes.shikimori.ui.update.UpdateCheckRepository
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseActivity
 import com.gnoemes.shikimori.presentation.view.base.fragment.BottomNavigationProvider
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
@@ -36,7 +33,10 @@ import com.gnoemes.shikimori.presentation.view.bottom.BottomTabContainer
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.navigation.SupportAppNavigator
 import com.google.firebase.firestore.FirebaseFirestore
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.NavigatorHolder
 import ru.terrakok.cicerone.Router
@@ -62,7 +62,9 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     lateinit var localNavigatorHolder: NavigatorHolder
 
     @Inject
-    lateinit var githubApi: GithubApi
+    lateinit var updateRepository: UpdateCheckRepository
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var bottomBinding: LayoutBottomBarBinding
@@ -91,6 +93,10 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         }
 
         showChangelogIfRequested()
+    }
+
+    private fun checkForUpdate() {
+        scope.launch { updateRepository.checkForUpdate() }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -143,36 +149,6 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
                 }.addOnFailureListener { FirebaseCrashlytics.getInstance().recordException(it) }
     }
 
-    private fun checkForUpdate() {
-        if (!getDefaultSharedPreferences().getBoolean(SettingsExtras.CHECK_UPDATES_ON_START, true)) return
-
-        githubApi.getLatestRelease()
-                .subscribeOn(Schedulers.io())
-                .subscribe({ onReleaseChecked(it) }, { FirebaseCrashlytics.getInstance().recordException(it) })
-    }
-
-    private fun onReleaseChecked(release: GithubReleaseResponse) {
-        val hasUpdate = compareVersions(release.tag, BuildConfig.VERSION_NAME) > 0
-        val prefs = getDefaultSharedPreferences()
-
-        prefs.putBoolean(SettingsExtras.NEW_VERSION_AVAILABLE, hasUpdate)
-
-        if (!hasUpdate) {
-            prefs.remove(SettingsExtras.NEW_VERSION_TAG)
-            prefs.remove(SettingsExtras.NEW_VERSION_CHANGELOG)
-            prefs.remove(SettingsExtras.NEW_VERSION_APK_URL)
-            return
-        }
-
-        val version = release.tag.orEmpty().trimStart('v', 'V')
-
-        prefs.putString(SettingsExtras.NEW_VERSION_TAG, version)
-        prefs.putString(SettingsExtras.NEW_VERSION_CHANGELOG, release.localizedBody)
-        prefs.putString(SettingsExtras.NEW_VERSION_APK_URL, release.apkUrl)
-
-        AppUpdateService.notifyAvailable(applicationContext, version, release.apkUrl)
-    }
-
     private fun showChangelogIfRequested() {
         if (intent?.getBooleanExtra(EXTRA_SHOW_CHANGELOG, false) != true) return
 
@@ -189,9 +165,9 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
             notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        val dialog = ChangelogDialog.fromPreferences(this)
+        val sheet = ChangelogSheetFragment.fromPreferences(this)
 
-        if (dialog != null) dialog.show(supportFragmentManager, ChangelogDialog.TAG)
+        if (sheet != null) sheet.show(supportFragmentManager, ChangelogSheetFragment.TAG)
         else startActivity(Intent(Intent.ACTION_VIEW, Constants.GITHUB_RELEASES_URL.toUri()))
     }
 
