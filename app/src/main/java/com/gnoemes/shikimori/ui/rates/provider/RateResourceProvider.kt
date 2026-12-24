@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.rates.provider
+package com.gnoemes.shikimori.ui.rates.provider
 
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus

@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.rates.converter
+package com.gnoemes.shikimori.ui.rates.converter
 
 import com.gnoemes.shikimori.entity.rates.domain.PinnedRate
 

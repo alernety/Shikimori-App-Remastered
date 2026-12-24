@@ -172,6 +172,12 @@
     <string name="rate_search_empty_title">В этом списке ничего не найдено</string>
     <string name="rate_search_empty_message">Измените запрос или воспользуйтесь разделом поиска.</string>
     <string name="rate_pin_max_message">Закрепить можно до трех элементов</string>
+    <string name="rates_categories">Категории</string>
+    <string name="rates_edit">Изменить</string>
+    <string name="rates_pin">Закрепить</string>
+    <string name="rates_unpin">Открепить</string>
+    <string name="rates_order_toggle">Порядок</string>
+    <string name="common_close">Закрыть</string>
     <string name="rate_swipe_increment">+1</string>
     <string name="rate_swipe_change">Изменить список</string>
     <string name="rate_swipe_hold">Отложить</string>
