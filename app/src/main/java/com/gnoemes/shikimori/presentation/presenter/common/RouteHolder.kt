@@ -24,9 +24,9 @@ import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
-import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
-import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
-import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment
+import com.gnoemes.shikimori.ui.clubs.UserClubsFragment
+import com.gnoemes.shikimori.ui.favorites.FavoritesFragment
+import com.gnoemes.shikimori.ui.friends.FriendsFragment
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
 import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerActivity
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
