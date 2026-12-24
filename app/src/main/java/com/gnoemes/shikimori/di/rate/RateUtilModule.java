@@ -2,10 +2,10 @@ package com.gnoemes.shikimori.di.rate;
 
 import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProvider;
 import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProviderImpl;
-import com.gnoemes.shikimori.presentation.presenter.rates.converter.RateViewModelConverter;
-import com.gnoemes.shikimori.presentation.presenter.rates.converter.RateViewModelConverterImpl;
-import com.gnoemes.shikimori.presentation.presenter.rates.provider.RateResourceProvider;
-import com.gnoemes.shikimori.presentation.presenter.rates.provider.RateResourceProviderImpl;
+import com.gnoemes.shikimori.ui.rates.converter.RateViewModelConverter;
+import com.gnoemes.shikimori.ui.rates.converter.RateViewModelConverterImpl;
+import com.gnoemes.shikimori.ui.rates.provider.RateResourceProvider;
+import com.gnoemes.shikimori.ui.rates.provider.RateResourceProviderImpl;
 
 import dagger.Binds;
 import dagger.Module;

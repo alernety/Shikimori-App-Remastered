@@ -1,10 +1,10 @@
-package com.gnoemes.shikimori.presentation.presenter.rates.converter
+package com.gnoemes.shikimori.ui.rates.converter
 
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
 import com.gnoemes.shikimori.entity.user.domain.Status
 import com.gnoemes.shikimori.entity.user.domain.UserDetails
-import com.gnoemes.shikimori.presentation.presenter.rates.provider.RateResourceProvider
+import com.gnoemes.shikimori.ui.rates.provider.RateResourceProvider
 import javax.inject.Inject
 
 class RateCountConverterImpl @Inject constructor(

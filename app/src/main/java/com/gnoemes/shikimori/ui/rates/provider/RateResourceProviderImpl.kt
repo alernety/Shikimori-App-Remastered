@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.rates.provider
+package com.gnoemes.shikimori.ui.rates.provider
 
 import android.content.Context
 import com.gnoemes.shikimori.R

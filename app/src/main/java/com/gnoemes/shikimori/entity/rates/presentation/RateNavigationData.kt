@@ -9,5 +9,5 @@ import kotlinx.parcelize.Parcelize
 data class RateNavigationData(
         val userId : Long,
         val type : Type,
-        val status : RateStatus
+        val status : RateStatus?
 ) : Parcelable
