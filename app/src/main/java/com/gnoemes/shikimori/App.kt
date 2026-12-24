@@ -4,6 +4,8 @@ import android.app.Application
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.gnoemes.shikimori.data.local.services.impl.PendingMuxDrainer
+import com.gnoemes.shikimori.ui.update.UpdateFailureLogger
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
@@ -17,6 +19,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         RxJavaPlugins.setErrorHandler(::logUndeliverable)
+        UpdateFailureLogger.instance = UpdateFailureLogger { FirebaseCrashlytics.getInstance().recordException(it) }
         JodaTimeAndroid.init(this)
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
         thread(name = "pending-mux-drain") { PendingMuxDrainer.drain(this) }
