@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.user.adapter
+package com.gnoemes.shikimori.presentation.view.common.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

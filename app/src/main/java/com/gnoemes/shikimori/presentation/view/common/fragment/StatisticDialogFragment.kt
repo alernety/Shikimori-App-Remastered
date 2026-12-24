@@ -11,7 +11,7 @@ import com.gnoemes.shikimori.databinding.FragmentTitleStatisticBinding
 import com.gnoemes.shikimori.databinding.LayoutUserProfileStatisticBinding
 import com.gnoemes.shikimori.entity.user.presentation.UserStatisticItem
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetDialogFragment
-import com.gnoemes.shikimori.presentation.view.user.adapter.UserStatisticItemAdapter
+import com.gnoemes.shikimori.presentation.view.common.adapter.UserStatisticItemAdapter
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.visibleIf

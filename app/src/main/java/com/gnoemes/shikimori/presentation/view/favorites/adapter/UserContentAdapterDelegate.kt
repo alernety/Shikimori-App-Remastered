@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.user.adapter
+package com.gnoemes.shikimori.presentation.view.favorites.adapter
 
 import android.view.View
 import android.view.ViewGroup
@@ -40,8 +40,7 @@ class UserContentAdapterDelegate(
 
         fun bind(item: UserContentItem) {
             this.item = item
-            if (layoutRes == R.layout.item_profile) imageLoader.setCircleImage(imageView, item.image)
-            else imageLoader.setImageWithPlaceHolder(imageView, item.image, GlideImageLoader.entityType(item.type), item.id)
+            imageLoader.setImageWithPlaceHolder(imageView, item.image, GlideImageLoader.entityType(item.type), item.id)
         }
 
     }

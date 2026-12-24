@@ -38,13 +38,13 @@ import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
-import com.gnoemes.shikimori.presentation.view.user.UserFragment
-import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.ui.character.CharacterFragment
 import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.topic.details.TopicFragment
 import com.gnoemes.shikimori.ui.topic.list.TopicListFragment
+import com.gnoemes.shikimori.ui.user.UserProfileFragment
+import com.gnoemes.shikimori.ui.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.utils.toUri
 
 object RouteHolder {
@@ -55,13 +55,13 @@ object RouteHolder {
             BottomScreens.CALENDAR -> CalendarFragment.newInstance()
             BottomScreens.SEARCH -> SearchFragment.newInstance(data as? SearchNavigationData)
             BottomScreens.MAIN -> ShikimoriMainFragment.newInstance()
-            BottomScreens.MORE -> UserFragment.newInstance()
+            BottomScreens.MORE -> UserProfileFragment.newInstance()
             Screens.ANIME_DETAILS -> AnimeFragment.newInstance(data as Long)
             Screens.MANGA_DETAILS -> MangaFragment.newInstance(data as MangaNavigationData)
             Screens.CHARACTER_DETAILS -> CharacterFragment.newInstance(data as Long)
             Screens.PERSON_DETAILS -> PersonFragment.newInstance(data as Long)
             Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
-            Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
+            Screens.USER_DETAILS -> UserProfileFragment.newInstance(data as Long)
             Screens.TOPICS -> TopicListFragment.newInstance(data as ForumType)
             Screens.EPISODES -> EpisodesFragment.newInstance(data as EpisodesNavigationData)
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
