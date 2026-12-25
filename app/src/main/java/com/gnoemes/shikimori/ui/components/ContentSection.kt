@@ -64,7 +64,7 @@ fun ContentSection(
 }
 
 @Composable
-private fun ContentItemCard(item: ContentItem, onClick: () -> Unit) {
+fun ContentItemCard(item: ContentItem, onClick: () -> Unit) {
     val circle = item.raw is Character
     val description = item.description?.takeIf { it.isNotEmpty() }
 
