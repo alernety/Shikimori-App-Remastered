@@ -41,4 +41,21 @@ class SettingsScreenTest {
 
         verify { holder.openTheme() }
     }
+
+    @Test
+    fun donationCardRendersHtmlWithoutLiteralTags() {
+        val holder = mockk<SettingsStateHolder>(relaxed = true)
+        every { holder.uiState } returns MutableStateFlow(SettingsUiState())
+
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                SettingsScreen(holder)
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("<b>", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Поддержать разработчика", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("неофициальным", substring = true).assertIsDisplayed()
+    }
 }
