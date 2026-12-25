@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.search.converter
+package com.gnoemes.shikimori.ui.search
 
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import io.reactivex.functions.Function
