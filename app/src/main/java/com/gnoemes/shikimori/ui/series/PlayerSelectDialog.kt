@@ -1,16 +1,16 @@
-package com.gnoemes.shikimori.presentation.view.series
+package com.gnoemes.shikimori.ui.series
 
 import android.app.Dialog
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatDialogFragment
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
-import com.gnoemes.shikimori.presentation.view.base.fragment.MvpDialogFragment
 import com.gnoemes.shikimori.utils.putSetting
 
-class PlayerSelectDialog : MvpDialogFragment() {
+class PlayerSelectDialog : AppCompatDialogFragment() {
 
     private var callback: Callback? = null
 
