@@ -1,5 +1,10 @@
 package com.gnoemes.shikimori.ui.settings
 
+import android.graphics.Typeface
+import android.text.Html
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -22,12 +27,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.getSpans
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
@@ -61,8 +72,9 @@ internal fun RootScreen(holder: SettingsStateHolder) {
 
 @Composable
 private fun DonationGroup(holder: SettingsStateHolder) {
-    val title = stringResource(R.string.settings_donation_title)
-    val message = stringResource(R.string.settings_donation_message)
+    val context = LocalContext.current
+    val title = remember(context) { context.getText(R.string.settings_donation_title).toAnnotatedString() }
+    val message = remember(context) { Html.fromHtml(context.getString(R.string.settings_donation_message)).toAnnotatedString() }
 
     Card(
         Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -89,6 +101,26 @@ private fun DonationGroup(holder: SettingsStateHolder) {
         PreferenceRow(stringResource(R.string.settings_about_send_title), null, R.drawable.icon_github_setting, true, holder::onFeedbackClicked)
         PreferenceRow(stringResource(R.string.settings_about_forum_title), null, R.drawable.icon_4pda_setting, true, holder::onForumClicked)
         PreferenceRow(stringResource(R.string.settings_club_title), null, R.drawable.icon_shikimori_setting, true, holder::onClubClicked)
+    }
+}
+
+private fun CharSequence.toAnnotatedString(): AnnotatedString {
+    if (this !is Spanned) return AnnotatedString(toString())
+    val raw = toString()
+    return buildAnnotatedString {
+        append(raw)
+        getSpans<Any>().forEach { span ->
+            val start = getSpanStart(span)
+            val end = getSpanEnd(span)
+            if (start >= 0 && end > start && end <= raw.length) {
+                when (span) {
+                    is StyleSpan -> if (span.style == Typeface.BOLD) {
+                        addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, end)
+                    }
+                    is ForegroundColorSpan -> addStyle(SpanStyle(color = Color(span.foregroundColor)), start, end)
+                }
+            }
+        }
     }
 }
 
