@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.search.converter
+package com.gnoemes.shikimori.ui.search
 
 import android.content.Context
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
