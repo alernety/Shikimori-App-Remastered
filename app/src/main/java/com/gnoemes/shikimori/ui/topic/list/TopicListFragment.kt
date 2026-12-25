@@ -16,13 +16,11 @@ import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
-import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
-import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import ru.terrakok.cicerone.Router
@@ -73,9 +71,7 @@ class TopicListFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val root = inflater.inflate(R.layout.fragment_base, container, false)
-        val toolbar = root.findViewById<Toolbar>(R.id.toolbar)
-        if (parentFragment is ShikimoriMainFragment) toolbar.gone()
-        else toolbar.addBackButton { router.exit() }
+        root.findViewById<Toolbar>(R.id.toolbar).addBackButton { router.exit() }
         root.findViewById<FrameLayout>(R.id.fragment_content).addView(
                 ComposeView(requireContext()).apply {
                     layoutParams = FrameLayout.LayoutParams(
