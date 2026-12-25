@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.bottom
+package com.gnoemes.shikimori.ui.main
 
 import android.content.Context
 import android.content.Intent
@@ -6,13 +6,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
+import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.main.LocalCiceroneHolder
 import com.gnoemes.shikimori.presentation.presenter.common.RouteHolder
-import com.gnoemes.shikimori.presentation.view.base.fragment.*
+import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.base.fragment.TabRootFragment
 import com.gnoemes.shikimori.utils.navigation.SupportAppNavigator
 import dagger.hilt.android.AndroidEntryPoint
 import ru.terrakok.cicerone.Cicerone
@@ -22,26 +25,37 @@ import ru.terrakok.cicerone.commands.Command
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, TabContainer {
+class TabHostFragment : Fragment(), RouterProvider, TabHost {
+
+    companion object {
+        const val ARG_SCREEN = "arg_screen"
+    }
 
     @Inject
     lateinit var ciceroneHolder: LocalCiceroneHolder
 
-    companion object {
-        fun newInstance() = BottomTabContainer()
-    }
+    private val stateHolder: MainStateHolder
+        get() = (requireActivity() as MainActivity).mainStateHolder
 
+    private val screenKey: String
+        get() = arguments?.getString(ARG_SCREEN) ?: BottomScreens.RATES
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        return inflater.inflate(R.layout.fragment_tab, container, false)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        return FrameLayout(inflater.context).apply { id = R.id.tab_fragment_container }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (childFragmentManager.findFragmentById(R.id.fragment_container) == null) {
-            getCicerone().router.replaceScreen(KeyScreen(getContainerName()))
+        stateHolder.registerTabHost(screenKey, this)
+        if (childFragmentManager.findFragmentById(R.id.tab_fragment_container) == null) {
+            getCicerone().router.replaceScreen(KeyScreen(screenKey))
         }
+    }
+
+    override fun onDestroyView() {
+        stateHolder.unregisterTabHost(screenKey)
+        super.onDestroyView()
     }
 
     override fun onResume() {
@@ -54,34 +68,24 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ta
         super.onPause()
     }
 
-    override fun invokeTabRootAction(): Boolean {
-        val fragment = childFragmentManager.findFragmentById(R.id.fragment_container)
-        return fragment?.let {
-            if (it is TabRootFragment) {
-                it.onTabRootAction()
-                true
-            } else false
-        } ?: false
+    override val hasInnerBackStack: Boolean
+        get() = childFragmentManager.backStackEntryCount > 0
+
+    override fun popInnerBackStack() {
+        localRouter.exit()
     }
 
-
-    private fun getContainerName(): String = tag!!
-
-    private fun getCicerone(): Cicerone<Router> = ciceroneHolder.getCicerone(getContainerName())
-
-    override fun onBackPressed(): Boolean {
-        val fragment = childFragmentManager.findFragmentById(R.id.fragment_container)
-        return if (fragment is BaseFragmentView) {
-            fragment.onBackPressed()
-            true
-        } else false
+    override fun invokeTabRootActionOrClearBackStack() {
+        val fragment = childFragmentManager.findFragmentById(R.id.tab_fragment_container)
+        if (fragment is TabRootFragment) fragment.onTabRootAction()
+        else localRouter.backTo(null)
     }
 
     override val localRouter: Router
         get() = getCicerone().router
 
     override val localNavigator: Navigator
-        get() = object : SupportAppNavigator(activity, childFragmentManager, R.id.fragment_container) {
+        get() = object : SupportAppNavigator(requireActivity(), childFragmentManager, R.id.tab_fragment_container) {
             override fun createFragment(screenKey: String?, data: Any?): Fragment? =
                     RouteHolder.createFragment(screenKey, data)
 
@@ -93,13 +97,13 @@ class BottomTabContainer : MvpFragment(), RouterProvider, BackButtonListener, Ta
             }
 
             override fun exit() {
-                (activity as? RouterProvider)?.localRouter?.exit()
+                stateHolder.confirmExit()
             }
 
             override fun unknownScreen(command: Command?) {
-                (activity as? RouterProvider)?.localNavigator?.applyCommands(arrayOf(command))
+                showSystemMessage(getString(R.string.error_not_realized))
             }
         }
 
-
+    private fun getCicerone(): Cicerone<Router> = ciceroneHolder.getCicerone(screenKey)
 }

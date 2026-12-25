@@ -2,7 +2,7 @@ package com.gnoemes.shikimori.ui.splash
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import com.gnoemes.shikimori.presentation.view.main.MainActivity
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

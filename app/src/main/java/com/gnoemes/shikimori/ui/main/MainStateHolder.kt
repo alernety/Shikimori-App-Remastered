@@ -1,0 +1,106 @@
+package com.gnoemes.shikimori.ui.main
+
+import android.os.Handler
+import android.os.Looper
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.gnoemes.shikimori.domain.app.AnalyticInteractor
+import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
+import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
+import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.main.BottomScreens
+import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import javax.inject.Inject
+
+data class MainState(
+        val selectedTab: String = BottomScreens.RATES,
+        val showExitHint: Boolean = false,
+        val exitRequested: Boolean = false
+)
+
+sealed interface MainEvent {
+    data class SelectTab(val screenKey: String) : MainEvent
+    data class TabRootAction(val screenKey: String) : MainEvent
+}
+
+interface TabHost {
+    val hasInnerBackStack: Boolean
+
+    fun popInnerBackStack()
+
+    fun invokeTabRootActionOrClearBackStack()
+}
+
+class MainStateHolder @Inject constructor(
+        private val analyticInteractor: AnalyticInteractor,
+        private val syncInteractor: SeriesSyncInteractor
+) {
+
+    private val _state = MutableStateFlow(MainState())
+    val state: StateFlow<MainState> = _state.asStateFlow()
+
+    private val tabHosts = mutableMapOf<String, TabHost>()
+    private val syncDisposable = CompositeDisposable()
+    private val handler = Handler(Looper.getMainLooper())
+    private val resetExitHint = Runnable { _state.update { it.copy(showExitHint = false) } }
+
+    fun start() {
+        syncDisposable.add(
+                syncInteractor.startSync()
+                        .subscribe({}, { FirebaseCrashlytics.getInstance().recordException(it) })
+        )
+    }
+
+    fun onEvent(event: MainEvent) {
+        when (event) {
+            is MainEvent.SelectTab -> selectTab(event.screenKey)
+            is MainEvent.TabRootAction -> tabHosts[event.screenKey]?.invokeTabRootActionOrClearBackStack()
+        }
+    }
+
+    fun registerTabHost(screenKey: String, host: TabHost) {
+        tabHosts[screenKey] = host
+    }
+
+    fun unregisterTabHost(screenKey: String) {
+        tabHosts.remove(screenKey)
+    }
+
+    fun onBackPressed() {
+        val host = tabHosts[state.value.selectedTab]
+        if (host != null && host.hasInnerBackStack) host.popInnerBackStack()
+        else confirmExit()
+    }
+
+    fun confirmExit() {
+        if (state.value.showExitHint) {
+            handler.removeCallbacks(resetExitHint)
+            _state.update { it.copy(showExitHint = false, exitRequested = true) }
+        } else {
+            _state.update { it.copy(showExitHint = true) }
+            handler.postDelayed(resetExitHint, Constants.EXIT_TIMEOUT)
+        }
+    }
+
+    fun destroy() {
+        syncDisposable.clear()
+        handler.removeCallbacks(resetExitHint)
+    }
+
+    private fun selectTab(screenKey: String) {
+        if (screenKey == BottomScreens.MORE) {
+            tabHosts[screenKey]?.invokeTabRootActionOrClearBackStack()
+        }
+        when (screenKey) {
+            BottomScreens.RATES -> analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_BOTTOM_RATES)
+            BottomScreens.CALENDAR -> analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_BOTTOM_CALENDAR)
+            BottomScreens.SEARCH -> analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_BOTTOM_SEARCH)
+            BottomScreens.MAIN -> analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_BOTTOM_MAIN)
+            BottomScreens.MORE -> analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_BOTTOM_MORE)
+        }
+        _state.update { it.copy(selectedTab = screenKey) }
+    }
+}
