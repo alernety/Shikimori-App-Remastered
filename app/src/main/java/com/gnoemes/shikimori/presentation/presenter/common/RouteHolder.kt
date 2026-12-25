@@ -32,15 +32,15 @@ import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.ui.rates.RateFragment
 import com.gnoemes.shikimori.presentation.view.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment
-import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
+import com.gnoemes.shikimori.ui.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
-import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
 import com.gnoemes.shikimori.ui.auth.AuthActivity
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.ui.character.CharacterFragment
 import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.settings.SettingsActivity
+import com.gnoemes.shikimori.ui.similar.SimilarFragment
 import com.gnoemes.shikimori.ui.topic.details.TopicFragment
 import com.gnoemes.shikimori.ui.topic.list.TopicListFragment
 import com.gnoemes.shikimori.ui.user.UserProfileFragment
