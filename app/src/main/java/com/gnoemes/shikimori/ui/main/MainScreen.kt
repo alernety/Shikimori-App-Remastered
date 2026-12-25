@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.main
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ private data class Tab(val screenKey: String, val selectedIconRes: Int, val icon
 fun MainScreen(
         state: MainState,
         onEvent: (MainEvent) -> Unit,
+        onBackPress: () -> Unit,
         content: (@Composable (String) -> Unit)? = null
 ) {
     val navController = rememberNavController()
@@ -74,6 +76,7 @@ fun MainScreen(
                 }
             }
         }
+        BackHandler(enabled = true) { onBackPress() }
         NavigationBar {
             tabs.forEach { tab ->
                 val selected = state.selectedTab == tab.screenKey
