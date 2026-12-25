@@ -417,6 +417,8 @@
     <string name="player_no_ads">The hosting may show ads</string>
     <string name="player_seconds_short">sec.</string>
     <string name="player_hosting_error">This hosting is not supported by the player</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
 
     <string name="profile_write">Message</string>
     <string name="profile_message_box">Mailbox</string>
