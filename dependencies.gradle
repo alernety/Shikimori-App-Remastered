@@ -14,6 +14,7 @@ ext.versions = [
         androidxPrefs     : '1.2.1',
         material          : '1.12.0',
         composeBom        : '2025.12.01',
+        navigationCompose : '2.9.8',
         lifecycle         : '2.9.4',
         ktx               : '1.13.1',
         splashscreen      : '1.0.1',

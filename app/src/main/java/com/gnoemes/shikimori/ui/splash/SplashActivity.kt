@@ -9,7 +9,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Palette
 import com.gnoemes.shikimori.entity.app.domain.Theme
-import com.gnoemes.shikimori.presentation.view.main.MainActivity
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.applyDynamicPalette
 import com.gnoemes.shikimori.utils.ascentStyle

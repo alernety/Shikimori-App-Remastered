@@ -133,6 +133,7 @@ dependencies {
     implementation 'androidx.preference:preference:' + versions.androidxPrefs
     implementation 'androidx.constraintlayout:constraintlayout:' + versions.constraint
     implementation 'androidx.fragment:fragment-ktx:' + versions.androidxFragment
+    implementation 'androidx.fragment:fragment-compose:' + versions.androidxFragment
     implementation 'androidx.core:core-ktx:' + versions.ktx
     implementation 'androidx.core:core-splashscreen:' + versions.splashscreen
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
@@ -143,6 +144,7 @@ dependencies {
 
     implementation platform('androidx.compose:compose-bom:' + versions.composeBom)
     implementation 'androidx.activity:activity-compose'
+    implementation 'androidx.navigation:navigation-compose:' + versions.navigationCompose
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-core'
     implementation 'androidx.compose.foundation:foundation'
