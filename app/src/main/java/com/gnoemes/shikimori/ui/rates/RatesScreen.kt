@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.rates
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +54,7 @@ import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.presentation.RateViewModel
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -154,6 +158,9 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
                     onEvent(RatesEvent.LoadMore)
                 }
             }
+            LaunchedEffect(state.scrollToTopTick) {
+                listState.scrollToItem(0)
+            }
 
             PullToRefreshBox(
                 isRefreshing = state.refreshing,
@@ -172,7 +179,8 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
                             onRateClick = { onEvent(RatesEvent.ContentClicked(rate)) },
                             onWatchOnline = { onEvent(RatesEvent.WatchOnline(rate)) },
                             onEdit = { onEvent(RatesEvent.EditRate(rate)) },
-                            onPin = { onEvent(RatesEvent.PinRate(rate)) }
+                            onPin = { onEvent(RatesEvent.PinRate(rate)) },
+                            onSwiped = { toLeft -> onEvent(RatesEvent.Swiped(rate, toLeft)) }
                         )
                     }
                     if (state.pageLoading) {
@@ -253,9 +261,41 @@ private fun RateRow(
     onRateClick: () -> Unit,
     onWatchOnline: () -> Unit,
     onEdit: () -> Unit,
-    onPin: () -> Unit
+    onPin: () -> Unit,
+    onSwiped: (toLeft: Boolean) -> Unit
 ) {
-    Card(onClick = onRateClick, modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = onRateClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("rate_row")
+            .pointerInput(Unit) {
+                var total = 0f
+                var fired = false
+                detectHorizontalDragGestures(
+                    onDragStart = {
+                        total = 0f
+                        fired = false
+                    },
+                    onDragEnd = {
+                        total = 0f
+                        fired = false
+                    },
+                    onDragCancel = {
+                        total = 0f
+                        fired = false
+                    }
+                ) { _, dragAmount ->
+                    if (!fired) {
+                        total += dragAmount
+                        if (abs(total) >= size.width / 2f) {
+                            fired = true
+                            onSwiped(total < 0)
+                        }
+                    }
+                }
+            }
+    ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically

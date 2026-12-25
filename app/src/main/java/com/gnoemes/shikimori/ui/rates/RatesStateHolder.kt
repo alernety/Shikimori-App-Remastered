@@ -340,6 +340,7 @@ class RatesStateHolder @Inject constructor(
             is RatesEvent.EditRate -> onEditRate(event.rate)
             is RatesEvent.PinRate -> onPinRate(event.rate)
             is RatesEvent.SwipeAction -> onRateSwipeAction(event.rate, event.action)
+            is RatesEvent.Swiped -> onRateSwiped(event.rate, event.toLeft)
             RatesEvent.EmptyClicked -> navigator.openSearch(isAnime)
             RatesEvent.Retry -> initData()
             RatesEvent.SignIn -> navigator.openSignIn()

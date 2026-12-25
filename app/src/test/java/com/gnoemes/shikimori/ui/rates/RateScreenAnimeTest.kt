@@ -2,9 +2,13 @@ package com.gnoemes.shikimori.ui.rates
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.gnoemes.shikimori.data.local.preference.RateSortSource
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
@@ -18,6 +22,7 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ContentException
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
@@ -29,6 +34,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.plugins.RxJavaPlugins
@@ -194,6 +200,46 @@ class RateScreenAnimeTest {
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.errorMessage != null }
         showScreen()
         composeRule.onNodeWithText("Something went wrong").assertIsDisplayed()
+    }
+
+    @Test
+    fun swipeRightOnRateRowOpensStatusDialog() {
+        every { settingsSource.rateSwipeToRightAction } returns RateSwipeAction.CHANGE
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
+        showScreen()
+        composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
+            swipe(start = Offset(4f, centerY), end = Offset(width - 4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.statusDialogRequest != null }
+    }
+
+    @Test
+    fun swipeLeftOnRateRowIncrementsProgress() {
+        every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.INCREMENT
+        every { ratesInteractor.increment(any<Long>()) } returns Completable.complete()
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
+        showScreen()
+        composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
+            swipe(start = Offset(width - 4f, centerY), end = Offset(4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitForIdle()
+        verify { ratesInteractor.increment(1L) }
+    }
+
+    @Test
+    fun swipeLeftDoesNothingWhenDisabled() {
+        every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.DISABLED
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
+        showScreen()
+        composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
+            swipe(start = Offset(width - 4f, centerY), end = Offset(4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitForIdle()
+        verify(exactly = 0) { ratesInteractor.increment(any<Long>()) }
+        assert(holder.state.value.statusDialogRequest == null)
     }
 
     private fun showScreen() {

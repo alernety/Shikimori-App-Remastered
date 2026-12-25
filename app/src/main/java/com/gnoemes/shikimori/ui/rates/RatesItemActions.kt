@@ -19,6 +19,11 @@ import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
 
+internal fun RatesStateHolder.onRateSwiped(rate: RateViewModel, toLeft: Boolean) {
+    val action = if (toLeft) settingsSource.rateSwipeToLeftAction else settingsSource.rateSwipeToRightAction
+    onRateSwipeAction(rate, action)
+}
+
 internal fun RatesStateHolder.onRateSwipeAction(rate: RateViewModel, action: RateSwipeAction) {
     val rateItem = items.find { it.id == rate.id }
     if (rateItem != null) {
