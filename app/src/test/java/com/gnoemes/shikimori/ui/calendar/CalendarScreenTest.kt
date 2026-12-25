@@ -1,5 +1,9 @@
 package com.gnoemes.shikimori.ui.calendar
 
+import android.graphics.Color
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -73,5 +77,36 @@ class CalendarScreenTest {
         verify { router.navigateTo(capture(screen)) }
         assertEquals(Screens.ANIME_DETAILS, screen.captured.screenKey)
         assertEquals(1L, (screen.captured as KeyScreen).transitionData)
+    }
+
+    @Test
+    fun `spanned description renders its text not builder identity`() {
+        val interactor = mockk<CalendarInteractor>()
+        val converter = mockk<CalendarViewModelConverter>()
+        val router = mockk<Router>(relaxed = true)
+
+        val anime = Anime(
+                2L, "Fullmetal Alchemist", null, Image("https://shikimori.one/i/2.jpg", null, null, null),
+                "https://shikimori.one/animes/2", AnimeType.TV, null, Status.ONGOING, 64, 2, null, null
+        )
+        val description = SpannableStringBuilder("Tomorrow 03:00 MSK").apply {
+            setSpan(ForegroundColorSpan(Color.GRAY), 0, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val animeItem = CalendarAnimeItem(2L, "Fullmetal Alchemist", anime.image, false, description, RateStatus.WATCHING)
+        val group = CalendarViewModel("Tomorrow", listOf(animeItem))
+
+        every { interactor.getCalendarData() } returns Single.just(emptyList<CalendarItem>())
+        every { converter.apply(any()) } returns listOf(group)
+
+        val holder = CalendarStateHolder(interactor, converter, router)
+        holder.start()
+
+        composeRule.setContent {
+            ShikimoriAppTheme { CalendarScreen(holder) }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Tomorrow 03:00 MSK").assertIsDisplayed()
+        composeRule.onNodeWithText("AnnotatedString", substring = true).assertDoesNotExist()
     }
 }

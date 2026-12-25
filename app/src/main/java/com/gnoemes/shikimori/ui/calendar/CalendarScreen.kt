@@ -241,12 +241,13 @@ private fun rateIcon(status: RateStatus): Int = when (status) {
 
 private fun CharSequence.toAnnotatedString(): AnnotatedString {
     if (this !is Spanned) return AnnotatedString(toString())
+    val raw = toString()
     return buildAnnotatedString {
-        append(toString())
+        append(raw)
         getSpans<ForegroundColorSpan>().forEach { span ->
             val start = getSpanStart(span)
             val end = getSpanEnd(span)
-            if (start >= 0 && end > start && end <= length) {
+            if (start >= 0 && end > start && end <= raw.length) {
                 addStyle(SpanStyle(color = Color(span.foregroundColor)), start, end)
             }
         }
