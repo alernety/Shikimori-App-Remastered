@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
@@ -60,17 +59,11 @@ class MainActivity : BaseThemedActivity() {
 
         showChangelogIfRequested()
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                mainStateHolder.onBackPressed()
-            }
-        })
-
         setContent {
             val state by mainStateHolder.state.collectAsState()
 
             ShikimoriAppTheme {
-                MainScreen(state = state, onEvent = mainStateHolder::onEvent)
+                MainScreen(state = state, onEvent = mainStateHolder::onEvent, onBackPress = mainStateHolder::onBackPressed)
 
                 LaunchedEffect(state.exitRequested) {
                     if (state.exitRequested) finish()

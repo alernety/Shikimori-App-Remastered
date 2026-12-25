@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.ui.main
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,7 +59,7 @@ class MainScreenTest {
 
         composeRule.setContent {
             val state by stateHolder.state.collectAsState()
-            MainScreen(state = state, onEvent = stateHolder::onEvent) { key ->
+            MainScreen(state = state, onEvent = stateHolder::onEvent, onBackPress = {}) { key ->
                 Box(Modifier.testTag(tabContentTag(key)))
             }
         }
@@ -96,6 +98,24 @@ class MainScreenTest {
         stateHolder.onBackPressed()
 
         assertTrue(stateHolder.state.value.exitRequested)
+    }
+
+    @Test
+    fun `back dispatch reaches the screen before the nav host consumes it`() {
+        var backCount = 0
+        lateinit var backDispatcher: OnBackPressedDispatcher
+
+        composeRule.setContent {
+            backDispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            val state by stateHolder.state.collectAsState()
+            MainScreen(state = state, onEvent = stateHolder::onEvent, onBackPress = { backCount++ }) { key ->
+                Box(Modifier.testTag(tabContentTag(key)))
+            }
+        }
+
+        backDispatcher.onBackPressed()
+
+        assertEquals(1, backCount)
     }
 
     private class FakeTabHost(override var hasInnerBackStack: Boolean = false) : TabHost {
