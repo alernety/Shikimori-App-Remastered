@@ -29,7 +29,7 @@ import com.gnoemes.shikimori.ui.friends.FriendsFragment
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.ui.rates.RateFragment
-import com.gnoemes.shikimori.presentation.view.search.SearchFragment
+import com.gnoemes.shikimori.ui.search.SearchFragment
 import com.gnoemes.shikimori.ui.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment

@@ -2,8 +2,8 @@ package com.gnoemes.shikimori.di.search;
 
 import com.gnoemes.shikimori.domain.search.SearchQueryBuilder;
 import com.gnoemes.shikimori.domain.search.SearchQueryBuilderImpl;
-import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter;
-import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverterImpl;
+import com.gnoemes.shikimori.ui.search.SearchViewModelConverter;
+import com.gnoemes.shikimori.ui.search.SearchViewModelConverterImpl;
 
 import dagger.Binds;
 import dagger.Module;
