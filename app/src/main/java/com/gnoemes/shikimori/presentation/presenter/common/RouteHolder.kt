@@ -21,13 +21,11 @@ import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
-import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
 import com.gnoemes.shikimori.ui.clubs.UserClubsFragment
 import com.gnoemes.shikimori.ui.favorites.FavoritesFragment
 import com.gnoemes.shikimori.ui.friends.FriendsFragment
 import com.gnoemes.shikimori.ui.main.MainFeedFragment
-import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.ui.rates.RateFragment
 import com.gnoemes.shikimori.ui.search.SearchFragment
@@ -36,6 +34,7 @@ import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.ui.auth.AuthActivity
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.ui.character.CharacterFragment
+import com.gnoemes.shikimori.ui.details.DetailsFragment
 import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.player.PlayerActivity
 import com.gnoemes.shikimori.ui.screenshots.ScreenshotsActivity
@@ -56,8 +55,8 @@ object RouteHolder {
             BottomScreens.SEARCH -> SearchFragment.newInstance(data as? SearchNavigationData)
             BottomScreens.MAIN -> MainFeedFragment.newInstance()
             BottomScreens.MORE -> UserProfileFragment.newInstance()
-            Screens.ANIME_DETAILS -> AnimeFragment.newInstance(data as Long)
-            Screens.MANGA_DETAILS -> MangaFragment.newInstance(data as MangaNavigationData)
+            Screens.ANIME_DETAILS -> DetailsFragment.newInstance(data as Long)
+            Screens.MANGA_DETAILS -> DetailsFragment.newInstance(data as MangaNavigationData)
             Screens.CHARACTER_DETAILS -> CharacterFragment.newInstance(data as Long)
             Screens.PERSON_DETAILS -> PersonFragment.newInstance(data as Long)
             Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
