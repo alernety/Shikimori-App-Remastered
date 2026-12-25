@@ -28,14 +28,14 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.main.BottomScreens
 
 private val tabs = listOf(
-        Tab(BottomScreens.RATES, R.drawable.selector_bottom_nav_rate, R.string.common_rates),
-        Tab(BottomScreens.CALENDAR, R.drawable.selector_bottom_nav_calendar, R.string.common_calendar),
-        Tab(BottomScreens.SEARCH, R.drawable.ic_search, R.string.common_search),
-        Tab(BottomScreens.MAIN, R.drawable.selector_bottom_nav_main, R.string.common_main),
-        Tab(BottomScreens.MORE, R.drawable.selector_bottom_nav_profile, R.string.common_profile)
+        Tab(BottomScreens.RATES, R.drawable.ic_bookmark_filled, R.drawable.ic_bookmark, R.string.common_rates),
+        Tab(BottomScreens.CALENDAR, R.drawable.ic_calendar_filled, R.drawable.ic_calendar, R.string.common_calendar),
+        Tab(BottomScreens.SEARCH, R.drawable.ic_search, R.drawable.ic_search, R.string.common_search),
+        Tab(BottomScreens.MAIN, R.drawable.ic_group_filled, R.drawable.ic_group, R.string.common_main),
+        Tab(BottomScreens.MORE, R.drawable.ic_profile_selected, R.drawable.ic_profile, R.string.common_profile)
 )
 
-private data class Tab(val screenKey: String, val iconRes: Int, val labelRes: Int)
+private data class Tab(val screenKey: String, val selectedIconRes: Int, val iconRes: Int, val labelRes: Int)
 
 @Composable
 fun MainScreen(
@@ -85,7 +85,7 @@ fun MainScreen(
                         },
                         icon = {
                             Icon(
-                                    painter = painterResource(tab.iconRes),
+                                    painter = painterResource(if (selected) tab.selectedIconRes else tab.iconRes),
                                     contentDescription = stringResource(tab.labelRes)
                             )
                         },
