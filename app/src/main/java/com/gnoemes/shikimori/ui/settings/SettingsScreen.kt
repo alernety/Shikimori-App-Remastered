@@ -48,12 +48,12 @@ internal enum class SwipeKind { LEFT, RIGHT }
 internal enum class TimeSlot { START, END }
 
 @Composable
-fun SettingsScreen(holder: SettingsStateHolder) {
+fun SettingsScreen(holder: SettingsStateHolder, onBack: () -> Unit) {
     val state by holder.uiState.collectAsState()
     var showHint by remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { SettingsTopBar(state, holder, onShowHint = { showHint = true }) },
+        topBar = { SettingsTopBar(state, holder, onBack, onShowHint = { showHint = true }) },
     ) { padding ->
         Column(
             Modifier
@@ -77,7 +77,12 @@ fun SettingsScreen(holder: SettingsStateHolder) {
 }
 
 @Composable
-private fun SettingsTopBar(state: SettingsUiState, holder: SettingsStateHolder, onShowHint: () -> Unit) {
+private fun SettingsTopBar(
+    state: SettingsUiState,
+    holder: SettingsStateHolder,
+    onBack: () -> Unit,
+    onShowHint: () -> Unit,
+) {
     val titleRes = when (state.destination) {
         SettingsDestination.ROOT -> R.string.more_settings
         SettingsDestination.GENERAL -> R.string.settings_general
@@ -85,16 +90,13 @@ private fun SettingsTopBar(state: SettingsUiState, holder: SettingsStateHolder, 
         SettingsDestination.THEME -> R.string.settings_theme
         SettingsDestination.HOSTING_FILTER -> R.string.settings_hosting_filter_title
     }
-    val backIcon: (@Composable () -> Unit)? = if (state.destination == SettingsDestination.ROOT) null else {
-        {
-            IconButton(onClick = { holder.goRoot() }) {
-                Icon(painterResource(R.drawable.ic_arrow_back), null)
-            }
-        }
-    }
     TopAppBar(
         title = { Text(stringResource(titleRes)) },
-        navigationIcon = backIcon ?: {},
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(painterResource(R.drawable.ic_arrow_back), null)
+            }
+        },
         actions = {
             when (state.destination) {
                 SettingsDestination.ROOT -> Row(

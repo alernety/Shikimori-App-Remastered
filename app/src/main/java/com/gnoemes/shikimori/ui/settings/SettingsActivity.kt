@@ -30,11 +30,12 @@ class SettingsActivity : FragmentActivity() {
         setTheme()
         super.onCreate(savedInstanceState)
 
+        val goBack = {
+            if (holder.uiState.value.destination == SettingsDestination.ROOT) finish()
+            else holder.goRoot()
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (holder.uiState.value.destination == SettingsDestination.ROOT) finish()
-                else holder.goRoot()
-            }
+            override fun handleOnBackPressed() = goBack()
         })
 
         lifecycleScope.launch {
@@ -51,7 +52,7 @@ class SettingsActivity : FragmentActivity() {
 
         setContent {
             ShikimoriAppTheme {
-                SettingsScreen(holder)
+                SettingsScreen(holder, onBack = goBack)
             }
         }
     }
