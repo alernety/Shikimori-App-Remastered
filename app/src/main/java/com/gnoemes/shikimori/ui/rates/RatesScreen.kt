@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.rates
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,87 +14,135 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.common.presentation.RateSort
-import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.domain.UserRate
+import com.gnoemes.shikimori.ui.details.RateEditDialog
+import com.gnoemes.shikimori.ui.details.rateStatusIcon
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
+fun RatesScreen(
+    state: RatesUiState,
+    onEvent: (RatesEvent) -> Unit,
+    onSearchClicked: () -> Unit,
+    onEmptySearchClicked: () -> Unit,
+    onUpdateRate: (UserRate) -> Unit,
+    onDeleteRate: (Long) -> Unit
+) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
 
     val content: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = state.query.orEmpty(),
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.common_search)) },
+                    leadingIcon = {
+                        IconButton(onClick = {
+                            keyboard?.hide()
+                            scope.launch { drawerState.open() }
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_menu),
+                                contentDescription = stringResource(R.string.rates_categories),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { onEvent(RatesEvent.TypeSwitched) }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_switch_list),
+                                contentDescription = stringResource(R.string.rate_switch_list),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
+                // The read-only field consumes taps for focus, so the tap catcher must
+                // sit in front of it; the horizontal padding keeps the icon zones tappable.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(horizontal = 64.dp)
+                        .pointerInput(Unit) { detectTapGestures { onSearchClicked() } }
+                )
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = {
-                    keyboard?.hide()
-                    scope.launch { drawerState.open() }
-                }) {
-                    Text(stringResource(R.string.rates_categories))
+                Text(
+                    text = state.categories.firstOrNull { it.status == state.status }?.localizedCategory.orEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onEvent(RatesEvent.OpenRandom) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_random),
+                        contentDescription = stringResource(R.string.sort_random),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-                Spacer(modifier = Modifier.weight(1f))
-                TextButton(onClick = { onEvent(RatesEvent.TypeSwitched) }) {
-                    Text(stringResource(R.string.rate_switch_list))
-                }
-                TextButton(onClick = { onEvent(RatesEvent.OpenRandom) }) {
-                    Text(stringResource(R.string.sort_random))
+                IconButton(onClick = { onEvent(RatesEvent.OrderToggled) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_sort),
+                        contentDescription = stringResource(R.string.rates_order_toggle),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.graphicsLayer { scaleY = if (state.descending) 1f else -1f }
+                    )
                 }
                 TextButton(onClick = { onEvent(RatesEvent.SortDialogToggled) }) {
                     val sortTitle = state.sorts.firstOrNull { it.first == state.sort }?.second ?: ""
-                    Text(stringResource(R.string.sort) + " " + sortTitle)
+                    Text(sortTitle, style = MaterialTheme.typography.labelMedium)
                 }
             }
-
-            var query by remember(state.query) { mutableStateOf(state.query ?: "") }
-            OutlinedTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    onEvent(RatesEvent.QueryChanged(it))
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                singleLine = true,
-                label = { Text(stringResource(R.string.common_search)) }
-            )
 
             if (state.errorMessage != null) {
                 RateMessageBanner(
@@ -118,25 +167,6 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
                 )
             }
 
-            if (state.sortDialogOpen) {
-                SortDialog(
-                    sorts = state.sorts,
-                    selected = state.sort,
-                    descending = state.descending,
-                    onSortSelected = { onEvent(RatesEvent.SortSelected(it)) },
-                    onOrderToggled = { onEvent(RatesEvent.OrderToggled) },
-                    onDismiss = { onEvent(RatesEvent.SortDialogToggled) }
-                )
-            }
-
-            state.statusDialogRequest?.let { request ->
-                RateStatusDialogRequestDialog(
-                    request = request,
-                    onResult = { newStatus -> onEvent(RatesEvent.StatusDialogResult(request.id, newStatus)) },
-                    onDismiss = { onEvent(RatesEvent.StatusDialogClosed) }
-                )
-            }
-
             val listState = rememberLazyListState()
             val shouldLoadMore by remember {
                 derivedStateOf {
@@ -153,40 +183,92 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
                 listState.scrollToItem(0)
             }
 
-            PullToRefreshBox(
-                isRefreshing = state.refreshing,
-                onRefresh = { onEvent(RatesEvent.Refresh) },
-                modifier = Modifier.fillMaxSize()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(16.dp)
-                ) {
-                    items(state.rates, key = { it.id }) { rate ->
-                        RateRow(
-                            rate = rate,
-                            onRateClick = { onEvent(RatesEvent.ContentClicked(rate)) },
-                            onWatchOnline = { onEvent(RatesEvent.WatchOnline(rate)) },
-                            onEdit = { onEvent(RatesEvent.EditRate(rate)) },
-                            onPin = { onEvent(RatesEvent.PinRate(rate)) },
-                            onSwiped = { toLeft -> onEvent(RatesEvent.Swiped(rate, toLeft)) }
-                        )
-                    }
-                    if (state.pageLoading) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator()
+                when {
+                    state.needAuth -> NeedAuthContent(onEvent)
+                    state.emptySearch -> SearchEmptyContent()
+                    state.emptyRates -> EmptyRatesContent(
+                        isAnime = state.type == Type.ANIME,
+                        onEmptyClicked = onEmptySearchClicked,
+                        onRetry = { onEvent(RatesEvent.Retry) },
+                        networkError = state.networkError
+                    )
+                    else -> PullToRefreshBox(
+                        isRefreshing = state.refreshing,
+                        onRefresh = { onEvent(RatesEvent.Refresh) },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(16.dp)
+                        ) {
+                            items(state.rates, key = { it.id }) { rate ->
+                                RateRow(
+                                    rate = rate,
+                                    onRateClick = { onEvent(RatesEvent.ContentClicked(rate)) },
+                                    onWatchOnline = { onEvent(RatesEvent.WatchOnline(rate)) },
+                                    onEdit = { onEvent(RatesEvent.EditRate(rate)) },
+                                    onPin = { onEvent(RatesEvent.PinRate(rate)) },
+                                    onSwiped = { toLeft -> onEvent(RatesEvent.Swiped(rate, toLeft)) }
+                                )
+                            }
+                            if (state.pageLoading && !state.allLoading) {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator()
+                                    }
+                                }
                             }
                         }
                     }
                 }
+                if (state.allLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(8.dp)
+                    )
+                }
+            }
+
+            if (state.sortDialogOpen) {
+                SortDialog(
+                    sorts = state.sorts,
+                    selected = state.sort,
+                    descending = state.descending,
+                    onSortSelected = { onEvent(RatesEvent.SortSelected(it)) },
+                    onDismiss = { onEvent(RatesEvent.SortDialogToggled) }
+                )
+            }
+
+            state.statusDialogRequest?.let { request ->
+                RateStatusDialogRequestDialog(
+                    request = request,
+                    onResult = { newStatus -> onEvent(RatesEvent.StatusDialogResult(request.id, newStatus)) },
+                    onDismiss = { onEvent(RatesEvent.StatusDialogClosed) }
+                )
+            }
+
+            state.editRateRequest?.let { request ->
+                RateEditDialog(
+                    title = request.title,
+                    isAnime = request.isAnime,
+                    rate = request.rate,
+                    onDismiss = { onEvent(RatesEvent.EditDialogClosed) },
+                    onUpdateRate = onUpdateRate,
+                    onDeleteRate = onDeleteRate
+                )
             }
         }
     }
@@ -208,6 +290,13 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
                                 scope.launch { drawerState.close() }
                                 keyboard?.hide()
                             },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(rateStatusIcon(category.status)),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
                             label = {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -223,26 +312,7 @@ fun RatesScreen(state: RatesUiState, onEvent: (RatesEvent) -> Unit) {
             }
         }
     ) {
-        when {
-            state.needAuth -> NeedAuthContent(onEvent)
-            state.emptySearch -> SearchEmptyContent()
-            state.emptyRates -> EmptyRatesContent(
-                isAnime = state.type == Type.ANIME,
-                onEmptyClicked = { onEvent(RatesEvent.EmptyClicked) },
-                onRetry = { onEvent(RatesEvent.Retry) },
-                networkError = state.networkError
-            )
-            else -> Box(modifier = Modifier.fillMaxSize()) {
-                content()
-                if (state.allLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(8.dp)
-                    )
-                }
-            }
-        }
+        content()
     }
 }
 
@@ -274,82 +344,6 @@ private fun RateMessageBanner(
             }
         }
     }
-}
-
-@Composable
-private fun SortDialog(
-    sorts: List<Pair<RateSort, String>>,
-    selected: RateSort,
-    descending: Boolean,
-    onSortSelected: (RateSort) -> Unit,
-    onOrderToggled: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.sort)) },
-        text = {
-            Column {
-                sorts.forEach { (sort, title) ->
-                    val order = if (sort == selected) if (descending) " ↓" else " ↑" else ""
-                    TextButton(
-                        onClick = {
-                            onSortSelected(sort)
-                            onDismiss()
-                        }
-                    ) {
-                        Text(title + order)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            Row {
-                TextButton(onClick = onOrderToggled) {
-                    Text(stringResource(R.string.rates_order_toggle))
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        }
-    )
-}
-
-@Composable
-private fun RateStatusDialogRequestDialog(
-    request: StatusDialogRequest,
-    onResult: (RateStatus) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val statuses = stringArrayResource(
-        if (request.isAnime) R.array.anime_rate_stasuses else R.array.manga_rate_stasuses
-    )
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(request.title) },
-        text = {
-            Column {
-                RateStatus.values().forEachIndexed { index, status ->
-                    TextButton(
-                        onClick = {
-                            onResult(status)
-                            onDismiss()
-                        }
-                    ) {
-                        Text(statuses.getOrNull(index) ?: status.status)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel))
-            }
-        }
-    )
 }
 
 @Composable

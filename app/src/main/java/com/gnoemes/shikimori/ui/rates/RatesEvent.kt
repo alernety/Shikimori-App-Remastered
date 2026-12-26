@@ -29,8 +29,6 @@ sealed interface RatesEvent {
 
     data class Swiped(val rate: RateViewModel, val toLeft: Boolean) : RatesEvent
 
-    object EmptyClicked : RatesEvent
-
     object Retry : RatesEvent
 
     object SignIn : RatesEvent

@@ -173,7 +173,14 @@ class RateScreenMangaTest {
         composeRule.setContent {
             ShikimoriAppTheme {
                 val state by holder.state.collectAsState()
-                RatesScreen(state = state, onEvent = { holder.onEvent(it) })
+                RatesScreen(
+                    state = state,
+                    onEvent = { holder.onEvent(it) },
+                    onSearchClicked = {},
+                    onEmptySearchClicked = {},
+                    onUpdateRate = {},
+                    onDeleteRate = {}
+                )
             }
         }
     }
