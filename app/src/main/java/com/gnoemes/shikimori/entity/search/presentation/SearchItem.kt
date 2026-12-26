@@ -8,5 +8,6 @@ data class SearchItem(
         val type: Type,
         val name: String,
         val image: Image,
-        val typeText: String?
+        val typeText: String?,
+        val infoText: String? = null
 )

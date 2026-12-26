@@ -53,9 +53,10 @@ class SearchStateHolder @Inject constructor(
             payload = it.payload
             type = it.type
         }
+        val initialType = type
         setState {
             copy(
-                    type = type,
+                    type = initialType,
                     backVisible = payload != null,
                     filterButtonVisible = isPagination()
             )

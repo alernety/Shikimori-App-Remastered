@@ -217,8 +217,8 @@
     <string name="calendar_empty_description">Change your query or try finding a later release date on the title page.</string>
     <string name="similar_empty_description">Nothing found</string>
 
-    <string name="episodes_format">\n[%s of %s]</string>
-    <string name="volumes_format">\n[%s-%s]</string>
+    <string name="episodes_format">[%s of %s]</string>
+    <string name="volumes_format">[%s-%s]</string>
     <string name="episode_number">Episode %d</string>
     <string name="episode_short">ep.</string>
     <string name="episode_in">in %s</string>
