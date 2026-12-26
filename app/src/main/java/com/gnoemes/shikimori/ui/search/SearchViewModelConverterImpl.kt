@@ -54,26 +54,28 @@ class SearchViewModelConverterImpl @Inject constructor(
 
     private fun convertManga(it: Manga): SearchItem {
         val name = if (!settings.isRussianNaming) it.name else it.nameRu.nullIfEmpty() ?: it.name
-        val nameText = name.plus(String.format(context.getString(R.string.volumes_format), it.volumes.unknownIfZero(), it.chapters.unknownIfZero()))
+        val info = String.format(context.getString(R.string.volumes_format), it.volumes.unknownIfZero(), it.chapters.unknownIfZero())
         return SearchItem(
                 it.id,
                 if (it.isRanobe) Type.RANOBE else Type.MANGA,
-                nameText,
+                name,
                 it.image,
-                it.type.type
+                it.type.type,
+                info
         )
     }
 
     private fun convertAnime(it: Anime): SearchItem {
         val name = if (!settings.isRussianNaming) it.name else it.nameRu.nullIfEmpty() ?: it.name
         val aired = if (it.status == Status.RELEASED) it.episodes else it.episodesAired
-        val nameText = name.plus(String.format(context.getString(R.string.episodes_format), aired, it.episodes.unknownIfZero()))
+        val info = String.format(context.getString(R.string.episodes_format), aired, it.episodes.unknownIfZero())
         return SearchItem(
                 it.id,
                 Type.ANIME,
-                nameText,
+                name,
                 it.image,
-                it.type.type
+                it.type.type,
+                info
         )
     }
 }

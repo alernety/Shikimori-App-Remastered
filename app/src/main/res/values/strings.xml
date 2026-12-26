@@ -246,8 +246,8 @@
     <string name="calendar_empty_description">Измените запрос или попробуйте найти более позднюю дату выхода на странице тайтла.</string>
     <string name="similar_empty_description">Ничего не найдено</string>
 
-    <string name="episodes_format">\n[%s из %s]</string>
-    <string name="volumes_format">\n[%s-%s]</string>
+    <string name="episodes_format">[%s из %s]</string>
+    <string name="volumes_format">[%s-%s]</string>
     <string name="episode_number">%d эпизод</string>
     <string name="episode_short">эп.</string>
     <string name="episode_in">через %s</string>

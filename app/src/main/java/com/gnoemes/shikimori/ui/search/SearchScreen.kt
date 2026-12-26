@@ -1,11 +1,11 @@
 package com.gnoemes.shikimori.ui.search
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -121,34 +123,24 @@ private fun SearchToolbar(state: SearchUiState, onEvent: (SearchEvent) -> Unit) 
                 )
             }
         }
-        if (state.inputOpen) {
-            var query by remember { mutableStateOf("") }
-            OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.common_search)) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.QuerySubmitted(query)) }),
-                    trailingIcon = {
-                        IconButton(onClick = { onEvent(SearchEvent.QuerySubmitted(query)) }) {
-                            Icon(
-                                    painter = painterResource(R.drawable.ic_search),
-                                    contentDescription = stringResource(R.string.common_search)
-                            )
-                        }
+        var query by remember { mutableStateOf("") }
+        OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.common_search)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.QuerySubmitted(query)) }),
+                trailingIcon = {
+                    IconButton(onClick = { onEvent(SearchEvent.QuerySubmitted(query)) }) {
+                        Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = stringResource(R.string.common_search)
+                        )
                     }
-            )
-        } else {
-            IconButton(onClick = { onEvent(SearchEvent.InputToggled) }) {
-                Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.common_search)
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-        }
+                }
+        )
         TypeSelector(type = state.type, types = types, onEvent = onEvent)
     }
 }
@@ -239,29 +231,60 @@ private fun MessageContent(message: String) {
 @Composable
 private fun SearchItemCard(item: SearchItem, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column {
+        Box(modifier = Modifier.aspectRatio(0.7f)) {
             ShikimoriImage(
                     url = item.image.preview ?: item.image.original,
                     contentDescription = null,
-                    modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(0.7f)
+                    cornerRadius = 0.dp,
+                    modifier = Modifier.fillMaxSize()
             )
-            Column(modifier = Modifier.padding(8.dp)) {
+            Box(
+                    modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                    Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            0.45f to Color.Transparent,
+                                            0.75f to Color.Black.copy(alpha = 0.45f),
+                                            1f to Color.Black.copy(alpha = 0.85f)
+                                    )
+                            )
+            )
+            Column(
+                    modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(10.dp)
+            ) {
                 Text(
                         text = item.name,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Color.White
                 )
-                item.typeText?.let { text ->
-                    Text(
-                            text = text,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    item.typeText?.let { text ->
+                        Text(
+                                text = text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.75f),
+                                modifier = Modifier.weight(1f)
+                        )
+                    }
+                    item.infoText?.let { text ->
+                        Text(
+                                text = text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.75f),
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
