@@ -14,10 +14,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -44,62 +49,82 @@ import com.gnoemes.shikimori.entity.rates.domain.UserRate
 import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProviderImpl
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RateEditDialog(
-        dialog: DetailsDialog.Rate,
+        title: String,
+        isAnime: Boolean,
+        rate: UserRate?,
         onDismiss: () -> Unit,
         onUpdateRate: (UserRate) -> Unit,
         onDeleteRate: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val ratingProvider = remember { RatingResourceProviderImpl(context) }
-    var selectedStatus by remember { mutableStateOf(dialog.rate?.status) }
-    var rating by remember { mutableStateOf((dialog.rate?.score ?: 0.0).roundToInt()) }
+    var selectedStatus by remember { mutableStateOf(rate?.status) }
+    var rating by remember { mutableStateOf((rate?.score ?: 0.0).roundToInt()) }
     var progressText by remember {
-        mutableStateOf((if (dialog.isAnime) dialog.rate?.episodes else dialog.rate?.chapters)?.toString() ?: "0")
+        mutableStateOf((if (isAnime) rate?.episodes else rate?.chapters)?.toString() ?: "0")
     }
-    var rewatchesText by remember { mutableStateOf(dialog.rate?.rewatches?.toString() ?: "0") }
-    var commentText by remember { mutableStateOf(dialog.rate?.text.orEmpty()) }
+    var rewatchesText by remember { mutableStateOf(rate?.rewatches?.toString() ?: "0") }
+    var commentText by remember { mutableStateOf(rate?.text.orEmpty()) }
 
-    DialogScaffold(
-            onDismiss = onDismiss,
-            title = dialog.title,
-            actions = {
-                if (dialog.rate?.status != null) {
-                    IconButton(onClick = {
-                        onDeleteRate(dialog.rate?.id ?: Constants.NO_ID)
-                        onDismiss()
-                    }) {
-                        Icon(
-                                painter = painterResource(R.drawable.ic_delete),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Row(
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 12.dp)
+            )
+            if (rate?.status != null) {
                 IconButton(onClick = {
-                    onUpdateRate(
-                            UserRate(
-                                    id = dialog.rate?.id ?: Constants.NO_ID,
-                                    score = rating.toDouble(),
-                                    status = selectedStatus,
-                                    rewatches = rewatchesText.toIntOrNull(),
-                                    episodes = if (dialog.isAnime) progressText.toIntOrNull() else null,
-                                    chapters = if (dialog.isAnime) null else progressText.toIntOrNull(),
-                                    text = commentText
-                            )
-                    )
+                    onDeleteRate(rate?.id ?: Constants.NO_ID)
                     onDismiss()
                 }) {
                     Icon(
-                            painter = painterResource(R.drawable.ic_check),
+                            painter = painterResource(R.drawable.ic_delete),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+            IconButton(onClick = {
+                onUpdateRate(
+                        UserRate(
+                                id = rate?.id ?: Constants.NO_ID,
+                                score = rating.toDouble(),
+                                status = selectedStatus,
+                                rewatches = rewatchesText.toIntOrNull(),
+                                episodes = if (isAnime) progressText.toIntOrNull() else null,
+                                chapters = if (isAnime) null else progressText.toIntOrNull(),
+                                text = commentText
+                        )
+                )
+                onDismiss()
+            }) {
+                Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+        DialogDivider()
+        Column(
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+        ) {
             Row(
                     modifier = Modifier
                             .fillMaxWidth()
@@ -108,7 +133,7 @@ internal fun RateEditDialog(
             ) {
                 RateChip(
                         status = RateStatus.WATCHING,
-                        label = stringResource(if (dialog.isAnime) R.string.rate_watching else R.string.rate_reading),
+                        label = stringResource(if (isAnime) R.string.rate_watching else R.string.rate_reading),
                         selected = selectedStatus == RateStatus.WATCHING,
                         onClick = { selectedStatus = RateStatus.WATCHING }
                 )
@@ -120,7 +145,7 @@ internal fun RateEditDialog(
                 )
                 RateChip(
                         status = RateStatus.REWATCHING,
-                        label = stringResource(if (dialog.isAnime) R.string.rate_rewatch_short else R.string.rate_rereading),
+                        label = stringResource(if (isAnime) R.string.rate_rewatch_short else R.string.rate_rereading),
                         selected = selectedStatus == RateStatus.REWATCHING,
                         onClick = { selectedStatus = RateStatus.REWATCHING }
                 )
@@ -133,7 +158,7 @@ internal fun RateEditDialog(
             ) {
                 RateChip(
                         status = RateStatus.COMPLETED,
-                        label = stringResource(if (dialog.isAnime) R.string.rate_completed else R.string.rate_readed),
+                        label = stringResource(if (isAnime) R.string.rate_completed else R.string.rate_readed),
                         selected = selectedStatus == RateStatus.COMPLETED,
                         onClick = { selectedStatus = RateStatus.COMPLETED }
                 )
@@ -179,7 +204,7 @@ internal fun RateEditDialog(
             }
             DialogDivider()
             ProgressRow(
-                    isAnime = dialog.isAnime,
+                    isAnime = isAnime,
                     progressText = progressText,
                     onProgressChanged = { progressText = it },
                     rewatchesText = rewatchesText
@@ -215,7 +240,7 @@ private fun RateChip(status: RateStatus, label: String, selected: Boolean, onCli
         ) {
             IconButton(onClick = onClick) {
                 Icon(
-                        painter = painterResource(selectedIcon(status)),
+                        painter = painterResource(rateStatusIcon(status)),
                         contentDescription = null,
                         tint = if (selected) Color(ContextCompat.getColor(context, selectedIconColor(status))) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -333,7 +358,7 @@ private fun StepAction(icon: Int, onClick: () -> Unit) {
     }
 }
 
-private fun selectedIcon(status: RateStatus): Int = when (status) {
+internal fun rateStatusIcon(status: RateStatus): Int = when (status) {
     RateStatus.WATCHING -> R.drawable.ic_play_rate
     RateStatus.PLANNED -> R.drawable.ic_planned
     RateStatus.REWATCHING -> R.drawable.ic_replay
