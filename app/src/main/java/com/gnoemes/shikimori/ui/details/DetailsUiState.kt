@@ -16,7 +16,9 @@ data class DetailsUiState(
         val description: String? = null,
         val sections: List<DetailsSection> = emptyList(),
         val frameSections: List<DetailsFrameSection> = emptyList(),
-        val error: DetailsError? = null
+        val error: DetailsError? = null,
+        val dialog: DetailsDialog? = null,
+        val isAnime: Boolean = true
 )
 
 data class DetailsFrameSection(
