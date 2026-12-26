@@ -110,30 +110,21 @@ internal fun RateCard(
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
         ) {
-            val planned = rate.rates[RateProgressStatus.PLANNED] ?: 0
-            val inProgress = rate.rates[RateProgressStatus.IN_PROGRESS] ?: 0
-            val completed = rate.rates[RateProgressStatus.COMPLETED] ?: 0
-            val dropped = rate.rates[RateProgressStatus.DROPPED] ?: 0
-            Box(
-                Modifier
-                    .weight(planned.toFloat())
-                    .background(Color(LocalContext.current.resources.getColor(R.color.rate_default_dark, null))),
+            val segments = listOf(
+                (rate.rates[RateProgressStatus.PLANNED] ?: 0) to R.color.rate_default_dark,
+                (rate.rates[RateProgressStatus.IN_PROGRESS] ?: 0) to R.color.rate_default_dark,
+                (rate.rates[RateProgressStatus.COMPLETED] ?: 0) to R.color.rate_watched_dark,
+                (rate.rates[RateProgressStatus.DROPPED] ?: 0) to R.color.rate_dropped_dark,
             )
-            Box(
-                Modifier
-                    .weight(inProgress.toFloat())
-                    .background(Color(LocalContext.current.resources.getColor(R.color.rate_default_dark, null))),
-            )
-            Box(
-                Modifier
-                    .weight(completed.toFloat())
-                    .background(Color(LocalContext.current.resources.getColor(R.color.rate_watched_dark, null))),
-            )
-            Box(
-                Modifier
-                    .weight(dropped.toFloat())
-                    .background(Color(LocalContext.current.resources.getColor(R.color.rate_dropped_dark, null))),
-            )
+            segments
+                .filter { (count, _) -> count > 0 }
+                .forEach { (count, colorRes) ->
+                    Box(
+                        Modifier
+                            .weight(count.toFloat())
+                            .background(Color(LocalContext.current.resources.getColor(colorRes, null))),
+                    )
+                }
         }
         Row(
             Modifier.padding(top = 8.dp),
