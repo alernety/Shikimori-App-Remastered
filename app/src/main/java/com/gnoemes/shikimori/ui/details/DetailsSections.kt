@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -230,22 +231,30 @@ internal fun DetailsInfo(
                 modifier = Modifier.padding(top = 16.dp),
                 color = MaterialTheme.colorScheme.outlineVariant
         )
-        info.info.forEach { item ->
-            when (item) {
-                is InfoItem -> InfoRow(item)
-                is InfoClickableItem -> InfoClickableRow(item, onInfoClicked)
-                else -> Unit
+        LazyRow(
+                modifier = Modifier.padding(top = 16.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(info.info) { item ->
+                when (item) {
+                    is InfoItem -> InfoCard(item)
+                    is InfoClickableItem -> InfoClickableCard(item, onInfoClicked)
+                    else -> Unit
+                }
             }
         }
     }
 }
 
 @Composable
-private fun InfoRow(item: InfoItem) {
+private fun InfoCard(item: InfoItem) {
     Column(
             modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .widthIn(max = 200.dp)
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
                 text = item.description.toString(),
@@ -262,12 +271,14 @@ private fun InfoRow(item: InfoItem) {
 }
 
 @Composable
-private fun InfoClickableRow(item: InfoClickableItem, onInfoClicked: (Type, Long) -> Unit) {
+private fun InfoClickableCard(item: InfoClickableItem, onInfoClicked: (Type, Long) -> Unit) {
     Row(
             modifier = Modifier
-                    .fillMaxWidth()
+                    .widthIn(max = 240.dp)
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                     .clickable { onInfoClicked(item.type, item.id) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
     ) {
         if (item.image != null) {
@@ -279,7 +290,7 @@ private fun InfoClickableRow(item: InfoClickableItem, onInfoClicked: (Type, Long
             )
             Spacer(Modifier.width(8.dp))
         }
-        Column(Modifier.weight(1f)) {
+        Column {
             Text(
                     text = item.description.toString(),
                     fontSize = 12.sp,
@@ -327,11 +338,10 @@ private fun ActionCard(action: DetailsActionType, onAction: (DetailsAction) -> U
     }
     Column(
             modifier = Modifier
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                     .clickable { onAction(action.toDetailsAction()) }
-                    .padding(horizontal = 16.dp, vertical = 11.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 11.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
