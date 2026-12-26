@@ -11,11 +11,14 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
+import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.user.domain.FavoriteList
 import com.gnoemes.shikimori.entity.user.domain.UserDetails
 import com.gnoemes.shikimori.entity.user.domain.UserImage
 import com.gnoemes.shikimori.entity.user.domain.UserStat
 import com.gnoemes.shikimori.entity.user.domain.UserStats
+import com.gnoemes.shikimori.entity.user.domain.Status
 import com.gnoemes.shikimori.entity.user.domain.UserStatus
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
@@ -119,6 +122,38 @@ class UserProfileScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(context.getString(R.string.profile_auth_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `renders rate card when some status counts are zero`() {
+        val details = userDetails.copy(
+            stats = userDetails.stats.copy(
+                animeStatuses = listOf(Status(1, RateStatus.COMPLETED, 3, Type.ANIME)),
+            ),
+        )
+        every { interactor.getDetails(7) } returns Single.just(details)
+        every { interactor.getFavorites(7) } returns Single.just(
+            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        )
+        every { interactor.getFriends(7) } returns Single.just(emptyList())
+        every { interactor.getClubs(7) } returns Single.just(emptyList())
+
+        val viewModel = UserProfileViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(AppExtras.ARGUMENT_USER_ID to 7L)),
+            interactor = interactor,
+            resourceProvider = resourceProvider,
+            analyticInteractor = analyticInteractor,
+            context = context,
+        )
+
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                UserProfileScreen(viewModel = viewModel, onBack = {})
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("3").assertIsDisplayed()
     }
 
     @Test
