@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.chronology.converter
+package com.gnoemes.shikimori.ui.chronology.converter
 
 import com.gnoemes.shikimori.entity.chronology.ChronologyItem
 import com.gnoemes.shikimori.entity.chronology.ChronologyViewModel

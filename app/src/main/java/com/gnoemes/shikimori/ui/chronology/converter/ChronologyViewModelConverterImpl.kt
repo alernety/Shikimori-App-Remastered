@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.chronology.converter
+package com.gnoemes.shikimori.ui.chronology.converter
 
 import android.content.Context
 import android.graphics.Color
