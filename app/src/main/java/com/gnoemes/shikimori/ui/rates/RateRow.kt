@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.rates
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,10 +26,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -42,6 +46,7 @@ import coil.compose.AsyncImage
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.presentation.RateViewModel
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 @Composable
@@ -53,11 +58,14 @@ fun RateRow(
     onPin: () -> Unit,
     onSwiped: (toLeft: Boolean) -> Unit
 ) {
+    val translation = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     Card(
         onClick = onRateClick,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("rate_row")
+            .graphicsLayer { translationX = translation.value }
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
             .pointerInput(Unit) {
                 var total = 0f
@@ -68,19 +76,28 @@ fun RateRow(
                         fired = false
                     },
                     onDragEnd = {
-                        total = 0f
-                        fired = false
+                        if (!fired) {
+                            total = 0f
+                            scope.launch { translation.animateTo(0f) }
+                        }
                     },
                     onDragCancel = {
                         total = 0f
                         fired = false
+                        scope.launch { translation.animateTo(0f) }
                     }
                 ) { _, dragAmount ->
                     if (!fired) {
                         total += dragAmount
+                        scope.launch { translation.snapTo(total) }
                         if (abs(total) >= size.width / 2f) {
                             fired = true
                             onSwiped(total < 0)
+                            scope.launch {
+                                translation.animateTo(
+                                    if (total < 0) -size.width.toFloat() else size.width.toFloat()
+                                )
+                            }
                         }
                     }
                 }
@@ -124,42 +141,44 @@ fun RateRow(
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = rate.name,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = rate.description.toString(),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = rate.progress,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .height(120.dp)
-                    .padding(start = 8.dp),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
+            Box(modifier = Modifier.weight(1f).height(120.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = rate.name,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = rate.description.toString(),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = rate.progress,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
                 if (rate.isPinned) {
                     Image(
                         painter = painterResource(R.drawable.ic_pin_badge),
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(24.dp)
                     )
-                } else {
-                    Spacer(Modifier.size(24.dp))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(start = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     RateCircleButton(
                         icon = R.drawable.ic_edit_small,
                         description = stringResource(R.string.rates_edit),
