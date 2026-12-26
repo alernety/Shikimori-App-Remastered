@@ -12,11 +12,13 @@ internal fun RatesStateHolder.onSortChanged(sort: RateSort) {
     onSortChanged(sort, isDescendingSort)
 }
 
-internal fun RatesStateHolder.onSortChanged(sort: RateSort, desc: Boolean) {
+internal fun RatesStateHolder.onSortChanged(sort: RateSort, desc: Boolean, resetScroll: Boolean = false) {
     isDescendingSort = desc
     this.sort = sort
+    pendingScrollReset = resetScroll
     sortSource.saveSort(type, sort)
     sortSource.saveOrder(type, desc)
+    setState { copy(sort = sort, descending = desc) }
 
     when (sort) {
         is RateSort.Id -> sortAndShow { it.idSort(isDescendingSort) }
@@ -51,7 +53,15 @@ internal fun RatesStateHolder.removeFromListAndRefresh(item: Rate) {
 internal fun RatesStateHolder.setData(list: List<RateViewModel>) {
     if (query.isNullOrBlank()) pinnedRates = list.count { rate -> rate.isPinned }
     val emptySearch = !query.isNullOrBlank() && list.isEmpty()
-    setState { copy(rates = list, emptySearch = emptySearch, contentVisible = !emptySearch) }
+    val resetScroll = pendingScrollReset
+    pendingScrollReset = false
+    // Reset after the swap: before it, the key-anchor remap re-shifts the viewport mid-card.
+    setState {
+        copy(
+            rates = list, emptySearch = emptySearch, contentVisible = !emptySearch,
+            scrollToTopTick = if (resetScroll) scrollToTopTick + 1 else scrollToTopTick
+        )
+    }
 }
 
 internal inline fun RatesStateHolder.sortAndShow(crossinline sortAction: (MutableList<Rate>) -> MutableList<Rate>) {

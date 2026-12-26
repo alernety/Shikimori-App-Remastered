@@ -78,6 +78,7 @@ class RatesStateHolder @Inject constructor(
     internal var items = mutableListOf<Rate>()
     internal var sort: RateSort = RateSort.Id
     internal var query: String? = null
+    internal var pendingScrollReset = false
     internal var pinnedRates: Int = 0
     internal var localRemovedItems = mutableListOf<Long>()
     private var rateCategories: List<RateCategory> = emptyList()
@@ -102,7 +103,7 @@ class RatesStateHolder @Inject constructor(
         isDescendingSort = sortSource.getOrder(type)
         updateSorts()
         val initialType = type
-        setState { copy(type = initialType) }
+        setState { copy(type = initialType, sort = sort, descending = isDescendingSort) }
         loadMyUser()
     }
 
@@ -121,7 +122,16 @@ class RatesStateHolder @Inject constructor(
         isDescendingSort = sortSource.getOrder(type)
         updateSorts()
         val currentType = type
-        setState { copy(type = currentType, categories = emptyList(), rates = emptyList(), emptySearch = false) }
+        setState {
+            copy(
+                type = currentType,
+                sort = sort,
+                descending = isDescendingSort,
+                categories = emptyList(),
+                rates = emptyList(),
+                emptySearch = false
+            )
+        }
         loadUserOrCategories()
     }
 
@@ -333,16 +343,17 @@ class RatesStateHolder @Inject constructor(
             is RatesEvent.QueryChanged -> onQueryChanged(event.query)
             is RatesEvent.SortSelected -> {
                 setState { copy(sortDialogOpen = false) }
-                onSortChanged(event.sort)
+                // Re-picking the active sort flips the direction instead of being a no-op
+                if (event.sort == sort) onSortChanged(sort, !isDescendingSort, true)
+                else onSortChanged(event.sort, isDescendingSort, true)
             }
-            RatesEvent.OrderToggled -> onSortChanged(sort, !isDescendingSort)
+            RatesEvent.OrderToggled -> onSortChanged(sort, !isDescendingSort, true)
             is RatesEvent.ContentClicked -> navigator.openContent(event.rate.type, event.rate.contentId)
             is RatesEvent.WatchOnline -> onWatchOnline(event.rate.id)
             is RatesEvent.EditRate -> onEditRate(event.rate)
             is RatesEvent.PinRate -> onPinRate(event.rate)
             is RatesEvent.SwipeAction -> onRateSwipeAction(event.rate, event.action)
             is RatesEvent.Swiped -> onRateSwiped(event.rate, event.toLeft)
-            RatesEvent.EmptyClicked -> navigator.openSearch(isAnime)
             RatesEvent.Retry -> initData()
             RatesEvent.SignIn -> navigator.openSignIn()
             RatesEvent.SignUp -> navigator.openSignUp()

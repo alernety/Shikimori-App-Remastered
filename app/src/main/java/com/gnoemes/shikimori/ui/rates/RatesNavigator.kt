@@ -6,8 +6,6 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.main.BottomScreens
-import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.ui.common.contentNavigation
 import ru.terrakok.cicerone.Router
@@ -21,10 +19,6 @@ internal class RatesNavigator(
         val (event, screen) = contentNavigation(type, id) ?: return
         router.navigateTo(screen)
         logEvent(event)
-    }
-
-    fun openSearch(anime: Boolean) {
-        router.navigateTo(KeyScreen(BottomScreens.SEARCH, SearchNavigationData(null, if (anime) Type.ANIME else Type.MANGA)))
     }
 
     fun openSeries(data: SeriesNavigationData) {
