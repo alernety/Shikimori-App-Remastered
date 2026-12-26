@@ -3,7 +3,9 @@ package com.gnoemes.shikimori.ui.person
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
@@ -25,6 +27,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.reactivex.Single
 import org.joda.time.DateTime
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,8 +101,10 @@ class PersonScreenTest {
             ShikimoriAppTheme {
                 PersonScreen(
                         state = viewModel.state.value,
+                        onBack = {},
                         onContentClicked = viewModel::onContentClicked,
-                        onLinkClicked = viewModel::onContentClicked
+                        onLinkClicked = viewModel::onContentClicked,
+                        onOpenInBrowser = { null }
                 )
             }
         }
@@ -129,13 +134,45 @@ class PersonScreenTest {
             ShikimoriAppTheme {
                 PersonScreen(
                         state = viewModel.state.value,
+                        onBack = {},
                         onContentClicked = viewModel::onContentClicked,
-                        onLinkClicked = viewModel::onContentClicked
+                        onLinkClicked = viewModel::onContentClicked,
+                        onOpenInBrowser = { null }
                 )
             }
         }
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(context.getString(R.string.common_error_message_without_pull)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `person screen toolbar offers browser action`() {
+        val interactor = mockk<PersonInteractor> { every { getDetails(1L) } returns Single.just(personDetails()) }
+        val viewModel = viewModel(interactor)
+        viewModel.start(1L)
+        var browserOpened = false
+
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                PersonScreen(
+                        state = viewModel.state.value,
+                        onBack = {},
+                        onContentClicked = viewModel::onContentClicked,
+                        onLinkClicked = viewModel::onContentClicked,
+                        onOpenInBrowser = {
+                            browserOpened = true
+                            null
+                        }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(context.getString(R.string.common_person)).assertIsDisplayed()
+        composeRule.onNodeWithTag("overflow_menu").performClick()
+        composeRule.onNodeWithText(context.getString(R.string.common_open_in_browser)).performClick()
+
+        assertTrue(browserOpened)
     }
 }

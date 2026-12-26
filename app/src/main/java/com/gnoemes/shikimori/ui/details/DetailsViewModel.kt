@@ -98,6 +98,7 @@ class DetailsViewModel @Inject constructor(
         started = true
         this.id = id
         this.detailsType = detailsType
+        _state.update { it.copy(isAnime = detailsType == Type.ANIME) }
         userInteractor.getMyUserId()
                 .onErrorReturnItem(Constants.NO_ID)
                 .doOnSuccess { userId = it }
@@ -218,11 +219,15 @@ class DetailsViewModel @Inject constructor(
 
     fun onEditRate() {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.RATE_DIALOG)
-        _events.trySend(DetailsEvent.ShowRateDialog(title(), currentUserRate))
+        _state.update { it.copy(dialog = DetailsDialog.Rate(title(), detailsType == Type.ANIME, currentUserRate)) }
     }
 
     fun onRateStatus() {
-        _events.trySend(DetailsEvent.ShowStatusDialog(id, title(), currentUserRate?.status))
+        _state.update { it.copy(dialog = DetailsDialog.Status(title(), detailsType == Type.ANIME, currentUserRate?.status)) }
+    }
+
+    fun onDismissDialog() {
+        _state.update { it.copy(dialog = null) }
     }
 
     fun onChangeRateStatus(newStatus: RateStatus) {
@@ -384,7 +389,7 @@ class DetailsViewModel @Inject constructor(
             Type.ANIME -> currentAnime?.rateStatusesStats?.let { animeConverter.convertStatuses(it) }
             else -> currentManga?.rateStatusesStats?.let { mangaConverter.convertStatuses(it) }
         }.orEmpty()
-        _events.trySend(DetailsEvent.ShowStatistic(title(), scores, statuses))
+        _state.update { it.copy(dialog = DetailsDialog.Statistic(title(), scores, statuses)) }
     }
 
     private fun onLinks() {
@@ -396,7 +401,7 @@ class DetailsViewModel @Inject constructor(
         }.map { items -> items.map { it.copy(name = it.name?.replace("_", " ")?.firstUpperCase() ?: "") } }
         links.flatMapCompletable { items ->
             if (items.isNotEmpty()) {
-                Completable.fromAction { _events.trySend(DetailsEvent.ShowLinks(items)) }
+                Completable.fromAction { _state.update { it.copy(dialog = DetailsDialog.Links(items)) } }
             } else {
                 Completable.fromAction { _events.trySend(DetailsEvent.SystemMessage(resourceProvider.emptyMessage)) }
             }

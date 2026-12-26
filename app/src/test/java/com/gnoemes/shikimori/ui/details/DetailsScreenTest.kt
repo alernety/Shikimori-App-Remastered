@@ -3,8 +3,10 @@ package com.gnoemes.shikimori.ui.details
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
@@ -23,6 +25,7 @@ import com.gnoemes.shikimori.entity.common.domain.Image
 import com.gnoemes.shikimori.entity.common.domain.Roles
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.roles.domain.Character
 import com.gnoemes.shikimori.presentation.presenter.anime.converter.AnimeDetailsViewModelConverterImpl
 import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverterImpl
@@ -34,6 +37,7 @@ import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import io.mockk.every
 import io.mockk.mockk
 import io.reactivex.Single
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -128,6 +132,7 @@ class DetailsScreenTest {
             ShikimoriAppTheme {
                 DetailsScreen(
                         state = viewModel.state.value,
+                        onBack = {},
                         onEditRate = {},
                         onRateStatus = {},
                         onAction = {},
@@ -136,13 +141,18 @@ class DetailsScreenTest {
                         onGenreClicked = {},
                         onInfoClicked = { _, _ -> },
                         onLinkClicked = { _, _ -> },
-                        onSearch = {}
+                        onSearch = {},
+                        onOpenInBrowser = {},
+                        onDismissDialog = {},
+                        onUpdateRate = {},
+                        onDeleteRate = {},
+                        onStatusChanged = {}
                 )
             }
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Название Аниме").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Название Аниме")[0].assertIsDisplayed()
         composeRule.onNodeWithText("8.5").assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.common_episodes)).assertIsDisplayed()
         composeRule.onNodeWithText("12").assertIsDisplayed()
@@ -168,6 +178,7 @@ class DetailsScreenTest {
             ShikimoriAppTheme {
                 DetailsScreen(
                         state = viewModel.state.value,
+                        onBack = {},
                         onEditRate = {},
                         onRateStatus = {},
                         onAction = {},
@@ -176,13 +187,18 @@ class DetailsScreenTest {
                         onGenreClicked = {},
                         onInfoClicked = { _, _ -> },
                         onLinkClicked = { _, _ -> },
-                        onSearch = {}
+                        onSearch = {},
+                        onOpenInBrowser = {},
+                        onDismissDialog = {},
+                        onUpdateRate = {},
+                        onDeleteRate = {},
+                        onStatusChanged = {}
                 )
             }
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Название Аниме").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Название Аниме")[0].assertIsDisplayed()
         composeRule.onNodeWithContentDescription(context.getString(R.string.rate_add)).assertDoesNotExist()
     }
 
@@ -199,6 +215,7 @@ class DetailsScreenTest {
             ShikimoriAppTheme {
                 DetailsScreen(
                         state = viewModel.state.value,
+                        onBack = {},
                         onEditRate = {},
                         onRateStatus = {},
                         onAction = {},
@@ -207,12 +224,62 @@ class DetailsScreenTest {
                         onGenreClicked = {},
                         onInfoClicked = { _, _ -> },
                         onLinkClicked = { _, _ -> },
-                        onSearch = {}
+                        onSearch = {},
+                        onOpenInBrowser = {},
+                        onDismissDialog = {},
+                        onUpdateRate = {},
+                        onDeleteRate = {},
+                        onStatusChanged = {}
                 )
             }
         }
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(context.getString(R.string.common_error_message_without_pull)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `details screen hosts watch fab and status dialog`() {
+        val animeInteractor = mockk<AnimeInteractor> {
+            every { getDetails(1L) } returns Single.just(animeDetails())
+            every { getRoles(1L) } returns Single.just(Roles(listOf(character()), emptyList()))
+            every { getScreenshots(1L) } returns Single.just(emptyList())
+        }
+        val relatedInteractor = mockk<RelatedInteractor> { every { getAnime(1L) } returns Single.just(emptyList()) }
+        val viewModel = viewModel(animeInteractor, relatedInteractor, loggedUser())
+        viewModel.start(1L, Type.ANIME)
+        var statusChanged: RateStatus? = null
+
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                DetailsScreen(
+                        state = viewModel.state.value.copy(dialog = DetailsDialog.Status("Anime Name", true, RateStatus.PLANNED)),
+                        onBack = {},
+                        onEditRate = {},
+                        onRateStatus = {},
+                        onOpenInBrowser = {},
+                        onAction = {},
+                        onContentClicked = {},
+                        onStudioClicked = {},
+                        onGenreClicked = {},
+                        onInfoClicked = { _, _ -> },
+                        onLinkClicked = { _, _ -> },
+                        onSearch = {},
+                        onDismissDialog = {},
+                        onUpdateRate = {},
+                        onDeleteRate = {},
+                        onStatusChanged = { statusChanged = it }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.details_watch_online)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.rate_watching)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.rate_dropped)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.rate_watching)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(RateStatus.WATCHING, statusChanged)
     }
 }

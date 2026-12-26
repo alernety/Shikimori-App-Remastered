@@ -19,11 +19,25 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +52,8 @@ import com.gnoemes.shikimori.entity.common.presentation.ContentItem
 import com.gnoemes.shikimori.entity.common.presentation.DetailsAction
 import com.gnoemes.shikimori.entity.common.presentation.DetailsContentType
 import com.gnoemes.shikimori.entity.common.presentation.FrameItem
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.domain.UserRate
 import com.gnoemes.shikimori.ui.components.ContentSection
 import com.gnoemes.shikimori.ui.components.DescriptionText
 import com.gnoemes.shikimori.ui.components.DetailsError
@@ -52,35 +68,134 @@ private val detailsSectionOrder = listOf(
         DetailsContentType.VIDEO
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailsScreen(
         state: DetailsUiState,
+        onBack: () -> Unit,
         onEditRate: () -> Unit,
         onRateStatus: () -> Unit,
+        onOpenInBrowser: () -> Unit,
         onAction: (DetailsAction) -> Unit,
         onContentClicked: (ContentItem) -> Unit,
         onStudioClicked: (Long) -> Unit,
         onGenreClicked: (Genre) -> Unit,
         onInfoClicked: (Type, Long) -> Unit,
         onLinkClicked: (Type, Long) -> Unit,
-        onSearch: (String?) -> Unit
+        onSearch: (String?) -> Unit,
+        onDismissDialog: () -> Unit,
+        onUpdateRate: (UserRate) -> Unit,
+        onDeleteRate: (Long) -> Unit,
+        onStatusChanged: (RateStatus) -> Unit
 ) {
-    when {
-        state.loading -> DetailsLoading()
-        state.error == DetailsError.Network -> DetailsNetworkError()
-        state.error != null -> Unit
-        else -> DetailsContent(
-                state = state,
-                onEditRate = onEditRate,
-                onRateStatus = onRateStatus,
-                onAction = onAction,
-                onContentClicked = onContentClicked,
-                onStudioClicked = onStudioClicked,
-                onGenreClicked = onGenreClicked,
-                onInfoClicked = onInfoClicked,
-                onLinkClicked = onLinkClicked,
-                onSearch = onSearch
-        )
+    var overflowExpanded by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                    title = {
+                        Text(
+                                text = state.head?.name
+                                        ?: stringResource(if (state.isAnime) R.string.common_anime else R.string.common_manga),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_back),
+                                    contentDescription = null
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { overflowExpanded = true }) {
+                            Icon(
+                                    painter = painterResource(R.drawable.ic_three_dots),
+                                    contentDescription = null
+                            )
+                        }
+                        DropdownMenu(
+                                expanded = overflowExpanded,
+                                onDismissRequest = { overflowExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.rate_status)) },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        onRateStatus()
+                                    }
+                            )
+                            DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.common_open_in_browser)) },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        onOpenInBrowser()
+                                    }
+                            )
+                            DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.common_share)) },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        onAction(DetailsAction.Share)
+                                    }
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                            actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+            )
+            Box(
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+            ) {
+                when {
+                    state.loading -> DetailsLoading()
+                    state.error == DetailsError.Network -> DetailsNetworkError()
+                    state.error != null -> Unit
+                    else -> DetailsContent(
+                            state = state,
+                            onEditRate = onEditRate,
+                            onRateStatus = onRateStatus,
+                            onAction = onAction,
+                            onContentClicked = onContentClicked,
+                            onStudioClicked = onStudioClicked,
+                            onGenreClicked = onGenreClicked,
+                            onInfoClicked = onInfoClicked,
+                            onLinkClicked = onLinkClicked,
+                            onSearch = onSearch
+                    )
+                }
+            }
+        }
+        if (state.isAnime) {
+            FloatingActionButton(
+                    onClick = { onAction(DetailsAction.WatchOnline()) },
+                    modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp)
+            ) {
+                Icon(
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = stringResource(R.string.details_watch_online)
+                )
+            }
+        }
+        state.dialog?.let { dialog ->
+            DetailsDialogHost(
+                    dialog = dialog,
+                    onDismiss = onDismissDialog,
+                    onAction = onAction,
+                    onUpdateRate = onUpdateRate,
+                    onDeleteRate = onDeleteRate,
+                    onStatusChanged = onStatusChanged
+            )
+        }
     }
 }
 
