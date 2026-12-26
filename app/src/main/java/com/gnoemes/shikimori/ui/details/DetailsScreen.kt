@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -223,6 +225,16 @@ private fun DetailsContent(
                     modifier = Modifier
                             .fillMaxWidth()
                             .height(517.dp)
+            )
+            Box(
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .height(420.dp)
+                            .background(
+                                    Brush.verticalGradient(
+                                            listOf(Color.Transparent, MaterialTheme.colorScheme.surface)
+                                    )
+                            )
             )
         }
         Column(
