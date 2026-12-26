@@ -32,9 +32,8 @@ import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import io.mockk.every
 import io.mockk.mockk
 import io.reactivex.Single
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -137,7 +136,7 @@ class DetailsViewModelTest {
     }
 
     @Test
-    fun `edit rate emits dialog event with title and current rate`() {
+    fun `edit rate sets dialog state with title and current rate`() {
         val rate = UserRate(id = 10L, status = RateStatus.WATCHING)
         val vm = viewModel(
                 mockk<AnimeInteractor> {
@@ -152,11 +151,11 @@ class DetailsViewModelTest {
 
         vm.onEditRate()
 
-        assertEquals(DetailsEvent.ShowRateDialog("Название Аниме", rate), runBlocking { vm.events.first() })
+        assertEquals(DetailsDialog.Rate("Название Аниме", true, rate), vm.state.value.dialog)
     }
 
     @Test
-    fun `rate status emits dialog event with id title and current status`() {
+    fun `rate status sets dialog state with title and current status`() {
         val rate = UserRate(id = 10L, status = RateStatus.WATCHING)
         val vm = viewModel(
                 mockk<AnimeInteractor> {
@@ -171,11 +170,11 @@ class DetailsViewModelTest {
 
         vm.onRateStatus()
 
-        assertEquals(DetailsEvent.ShowStatusDialog(1L, "Название Аниме", RateStatus.WATCHING), runBlocking { vm.events.first() })
+        assertEquals(DetailsDialog.Status("Название Аниме", true, RateStatus.WATCHING), vm.state.value.dialog)
     }
 
     @Test
-    fun `links action emits dialog event with formatted link names`() {
+    fun `links action sets dialog state with formatted link names`() {
         val vm = viewModel(
                 mockk<AnimeInteractor> {
                     every { getDetails(1L) } returns Single.just(animeDetails())
@@ -191,8 +190,39 @@ class DetailsViewModelTest {
         vm.onAction(DetailsAction.Links)
 
         assertEquals(
-                DetailsEvent.ShowLinks(listOf(Link(id = 3L, name = "Official site", url = "https://example.com"))),
-                runBlocking { vm.events.first() }
+                DetailsDialog.Links(listOf(Link(id = 3L, name = "Official site", url = "https://example.com"))),
+                vm.state.value.dialog
         )
+    }
+
+    @Test
+    fun `roles related and screenshots load concurrently after head`() {
+        var rolesRequested = false
+        var relatedRequested = false
+        var screenshotsRequested = false
+        val vm = viewModel(
+                mockk<AnimeInteractor> {
+                    every { getDetails(1L) } returns Single.just(animeDetails())
+                    every { getRoles(1L) } answers {
+                        rolesRequested = true
+                        Single.never()
+                    }
+                    every { getScreenshots(1L) } answers {
+                        screenshotsRequested = true
+                        Single.never()
+                    }
+                },
+                mockk<RelatedInteractor> {
+                    every { getAnime(1L) } answers {
+                        relatedRequested = true
+                        Single.never()
+                    }
+                },
+                loggedUser()
+        )
+        vm.start(1L, Type.ANIME)
+        assertTrue(rolesRequested)
+        assertTrue(relatedRequested)
+        assertTrue(screenshotsRequested)
     }
 }

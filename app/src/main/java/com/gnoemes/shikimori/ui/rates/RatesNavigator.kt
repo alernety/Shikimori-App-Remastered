@@ -6,10 +6,10 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
+import com.gnoemes.shikimori.ui.common.contentNavigation
 import ru.terrakok.cicerone.Router
 
 internal class RatesNavigator(
@@ -18,17 +18,9 @@ internal class RatesNavigator(
 ) {
 
     fun openContent(type: Type, id: Long) {
-        when (type) {
-            Type.ANIME -> openAnime(id)
-            Type.MANGA -> openManga(id)
-            Type.RANOBE -> openRanobe(id)
-            Type.CHARACTER -> openCharacter(id)
-            Type.USER -> openUser(id)
-            Type.PERSON -> openPerson(id)
-            Type.TOPIC -> openTopic(id)
-            Type.CLUB -> openClub(id)
-            else -> Unit
-        }
+        val (event, screen) = contentNavigation(type, id) ?: return
+        router.navigateTo(screen)
+        logEvent(event)
     }
 
     fun openSearch(anime: Boolean) {
@@ -46,46 +38,6 @@ internal class RatesNavigator(
 
     fun logEvent(event: AnalyticEvent) {
         analyticInteractor.logEvent(event)
-    }
-
-    private fun openAnime(id: Long) {
-        router.navigateTo(KeyScreen(Screens.ANIME_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_ANIME)
-    }
-
-    private fun openManga(id: Long) {
-        router.navigateTo(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.MANGA)))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_MANGA)
-    }
-
-    private fun openRanobe(id: Long) {
-        router.navigateTo(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.RANOBE)))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_RANOBE)
-    }
-
-    private fun openCharacter(id: Long) {
-        router.navigateTo(KeyScreen(Screens.CHARACTER_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_CHARACTER)
-    }
-
-    private fun openUser(id: Long) {
-        router.navigateTo(KeyScreen(Screens.USER_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_USER)
-    }
-
-    private fun openPerson(id: Long) {
-        router.navigateTo(KeyScreen(Screens.PERSON_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_PERSON)
-    }
-
-    private fun openTopic(id: Long) {
-        router.navigateTo(KeyScreen(Screens.TOPIC_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
-    }
-
-    private fun openClub(id: Long) {
-        router.navigateTo(KeyScreen(Screens.CLUB_DETAILS, id))
-        logEvent(AnalyticEvent.NAVIGATION_DETAILS_CLUB)
     }
 
     private fun openAuth(authType: AuthType) {

@@ -54,7 +54,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
-import com.gnoemes.shikimori.ui.common.ShikimoriImage
+import com.gnoemes.shikimori.ui.components.ShikimoriImage
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.unknownIfZero
 
@@ -142,7 +142,7 @@ private fun TopicUserRow(userData: TopicUserViewModel, onContentClicked: (Type, 
                 url = userData.user.avatar,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
-                shape = CircleShape
+                circle = true
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -188,7 +188,7 @@ private fun LinkedRow(topic: TopicViewModel, onContentClicked: (Type, Long) -> U
                             .size(width = if (circle) 100.dp else 70.dp, height = if (circle) 100.dp else 100.dp)
                             .clip(if (circle) CircleShape else RoundedCornerShape(4.dp))
                             .clickable { onContentClicked(linked.linkedType, linked.linkedId) },
-                    shape = if (circle) CircleShape else RoundedCornerShape(4.dp)
+                    circle = circle
             )
             Spacer(Modifier.width(8.dp))
         }
@@ -224,8 +224,7 @@ private fun NewsLinkedRow(
                     modifier = Modifier
                             .size(width = 105.dp, height = 140.dp)
                             .clip(RoundedCornerShape(4.dp))
-                            .clickable { onContentClicked(linked.linkedType, linked.linkedId) },
-                    shape = RoundedCornerShape(4.dp)
+                            .clickable { onContentClicked(linked.linkedType, linked.linkedId) }
             )
             Spacer(Modifier.width(8.dp))
         }

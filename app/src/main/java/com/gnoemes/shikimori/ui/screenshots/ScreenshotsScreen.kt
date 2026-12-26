@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
-import com.gnoemes.shikimori.ui.common.ShikimoriImage
+import com.gnoemes.shikimori.ui.components.ShikimoriImage
 import kotlin.math.abs
 
 private const val DISMISS_DELTA_LIMIT_PX = 100f
@@ -185,6 +185,7 @@ private fun ScreenshotPage(
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit,
+            cornerRadius = 0.dp,
         )
     }
 }
