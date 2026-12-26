@@ -59,6 +59,7 @@ private fun ForumRow(forum: Forum, onClick: () -> Unit) {
     Text(
             text = forum.name,
             fontSize = 18.sp,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
