@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.series.translations.converter
+package com.gnoemes.shikimori.ui.series.converter
 
 import com.gnoemes.shikimori.entity.series.domain.Track
 import com.gnoemes.shikimori.entity.series.domain.Translation

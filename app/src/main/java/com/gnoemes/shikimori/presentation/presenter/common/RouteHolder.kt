@@ -17,7 +17,6 @@ import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
-import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
@@ -29,7 +28,6 @@ import com.gnoemes.shikimori.ui.main.MainFeedFragment
 import com.gnoemes.shikimori.ui.rates.RateFragment
 import com.gnoemes.shikimori.ui.search.SearchFragment
 import com.gnoemes.shikimori.ui.series.SeriesFragment
-import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.ui.auth.AuthActivity
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.ui.character.CharacterFragment
@@ -62,7 +60,6 @@ object RouteHolder {
             Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
             Screens.USER_DETAILS -> UserProfileFragment.newInstance(data as Long)
             Screens.TOPICS -> TopicListFragment.newInstance(data as ForumType)
-            Screens.EPISODES -> EpisodesFragment.newInstance(data as EpisodesNavigationData)
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)
