@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.presenter.series.translations.converter
+package com.gnoemes.shikimori.ui.series.converter
 
 import android.content.Context
 import com.gnoemes.shikimori.R
@@ -20,8 +20,6 @@ class TranslationsViewModelConverterImpl @Inject constructor(
         translations: List<Translation>,
         setting: TranslationSetting?
     ): List<TranslationViewModel> {
-
-
         return translations
             .mapIndexed { index, translation ->
                 if (translation.author.isEmpty()) translation.copy(
@@ -31,7 +29,6 @@ class TranslationsViewModelConverterImpl @Inject constructor(
             .groupBy { it.author.trim() }
             .mapNotNull { convertTranslation(it, setting) }
     }
-
 
     private fun convertTranslation(
         it: Map.Entry<String, List<Translation>>,
@@ -54,7 +51,6 @@ class TranslationsViewModelConverterImpl @Inject constructor(
             it.value.find { it.quality == TranslationQuality.BD || it.quality == TranslationQuality.DVD } != null
         val isSameAuthor = author == setting?.lastAuthor
         val canBeDownloaded = it.value.find { Utils.isHostingSupports(it.hosting) } != null
-
 
         if (isSameAuthor) {
             builder.append("  ")
@@ -101,7 +97,6 @@ class TranslationsViewModelConverterImpl @Inject constructor(
     )
 
     private fun convertVideo(t: Translation): TranslationVideo {
-
         val simpleAuthor =
             URLEncoder.encode(t.author.replace(Regex("\\(.+\\)"), "").trim(), "utf-8")
 
@@ -117,5 +112,4 @@ class TranslationsViewModelConverterImpl @Inject constructor(
             t.webPlayerUrl
         )
     }
-
 }

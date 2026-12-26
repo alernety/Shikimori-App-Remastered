@@ -25,7 +25,7 @@ import com.gnoemes.shikimori.entity.series.presentation.TranslationViewModel
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.common.provider.ShareResourceProvider
 import com.gnoemes.shikimori.ui.common.toListFailure
-import com.gnoemes.shikimori.presentation.presenter.series.translations.converter.TranslationsViewModelConverter
+import com.gnoemes.shikimori.ui.series.converter.TranslationsViewModelConverter
 import com.gnoemes.shikimori.utils.Utils
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import dagger.hilt.android.lifecycle.HiltViewModel

@@ -219,7 +219,7 @@ private fun SeriesTopBar(state: SeriesUiState, viewModel: SeriesViewModel) {
 }
 
 @Composable
-private fun SeriesNetworkError(modifier: Modifier, onRefresh: () -> Unit) {
+internal fun SeriesNetworkError(modifier: Modifier, onRefresh: () -> Unit) {
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.common_error_message), textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
@@ -228,7 +228,7 @@ private fun SeriesNetworkError(modifier: Modifier, onRefresh: () -> Unit) {
 }
 
 @Composable
-private fun SeriesEmptyState(modifier: Modifier, titleRes: Int, descriptionRes: Int) {
+internal fun SeriesEmptyState(modifier: Modifier, titleRes: Int, descriptionRes: Int) {
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))

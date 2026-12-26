@@ -26,12 +26,9 @@ import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesDownloadItem
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
-import com.gnoemes.shikimori.presentation.presenter.series.download.SeriesDownloadDialog
-import com.gnoemes.shikimori.presentation.presenter.series.download.SeriesDownloadHostingDialog
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.common.fragment.DescriptionDialogFragment
 import com.gnoemes.shikimori.presentation.view.common.fragment.ListDialogFragment
-import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.clipboardManager
 import com.gnoemes.shikimori.utils.putSetting

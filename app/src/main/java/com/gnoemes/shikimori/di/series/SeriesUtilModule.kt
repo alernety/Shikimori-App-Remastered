@@ -2,10 +2,10 @@ package com.gnoemes.shikimori.di.series
 
 import com.gnoemes.shikimori.data.repository.series.shikimori.converter.*
 import com.gnoemes.shikimori.data.repository.series.shikimori.parser.*
-import com.gnoemes.shikimori.presentation.presenter.series.episodes.converter.EpisodeViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.series.episodes.converter.EpisodeViewModelConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.series.translations.converter.TranslationsViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.series.translations.converter.TranslationsViewModelConverterImpl
+import com.gnoemes.shikimori.ui.series.converter.EpisodeViewModelConverter
+import com.gnoemes.shikimori.ui.series.converter.EpisodeViewModelConverterImpl
+import com.gnoemes.shikimori.ui.series.converter.TranslationsViewModelConverter
+import com.gnoemes.shikimori.ui.series.converter.TranslationsViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
