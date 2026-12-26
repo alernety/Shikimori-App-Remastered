@@ -59,7 +59,6 @@ internal fun ThemeScreen(holder: SettingsStateHolder, state: SettingsUiState) {
         ThemeTile(
             modifier = Modifier.weight(1f),
             previewRes = R.drawable.ic_theme_default,
-            previewTint = colorResource(R.color.default_colorOnSurface),
             isDay = state.theme == Theme.DEFAULT,
             isNight = state.nightTheme == Theme.DEFAULT,
             onClick = { holder.selectTheme(Theme.DEFAULT) },
@@ -67,7 +66,6 @@ internal fun ThemeScreen(holder: SettingsStateHolder, state: SettingsUiState) {
         ThemeTile(
             modifier = Modifier.weight(1f),
             previewRes = R.drawable.ic_theme_dark,
-            previewTint = colorResource(R.color.dark_colorOnSurface),
             isDay = state.theme == Theme.DARK,
             isNight = state.nightTheme == Theme.DARK,
             onClick = { holder.selectTheme(Theme.DARK) },
@@ -76,7 +74,6 @@ internal fun ThemeScreen(holder: SettingsStateHolder, state: SettingsUiState) {
         ThemeTile(
             modifier = Modifier.weight(1f),
             previewRes = R.drawable.ic_theme_amoled,
-            previewTint = colorResource(R.color.amoled_colorOnSurface),
             isDay = state.theme == Theme.AMOLED,
             isNight = state.nightTheme == Theme.AMOLED,
             onClick = { holder.selectTheme(Theme.AMOLED) },
@@ -152,7 +149,6 @@ internal fun ThemeScreen(holder: SettingsStateHolder, state: SettingsUiState) {
 private fun ThemeTile(
     modifier: Modifier = Modifier,
     previewRes: Int,
-    previewTint: Color,
     isDay: Boolean,
     isNight: Boolean,
     onClick: () -> Unit,
@@ -191,14 +187,14 @@ private fun ThemeTile(
                     isNight -> Icon(
                         painterResource(R.drawable.ic_moon),
                         stringResource(R.string.description_theme_status),
-                        tint = previewTint,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp),
                     )
 
                     isDay -> Icon(
                         painterResource(R.drawable.ic_sun),
                         stringResource(R.string.description_theme_status),
-                        tint = previewTint,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp),
                     )
                 }
