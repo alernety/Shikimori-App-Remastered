@@ -7,13 +7,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -38,6 +44,7 @@ private val tabs = listOf(
 
 private data class Tab(val screenKey: String, val selectedIconRes: Int, val iconRes: Int, val labelRes: Int)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
         state: MainState,
@@ -78,23 +85,35 @@ fun MainScreen(
         }
         BackHandler(enabled = true) { onBackPress() }
         NavigationBar {
+            val rowScope = this
             tabs.forEach { tab ->
                 val selected = state.selectedTab == tab.screenKey
-                NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            if (selected) onEvent(MainEvent.TabRootAction(tab.screenKey))
-                            else onEvent(MainEvent.SelectTab(tab.screenKey))
-                        },
-                        icon = {
-                            Icon(
-                                    painter = painterResource(if (selected) tab.selectedIconRes else tab.iconRes),
-                                    contentDescription = stringResource(tab.labelRes)
-                            )
-                        },
-                        label = { Text(stringResource(tab.labelRes)) },
-                        modifier = Modifier.testTag("nav-${tab.screenKey}")
-                )
+                // TooltipBox's anchor fills max width, so unweighted slots in the
+                // NavigationBar row would starve the later tabs; weight each slot.
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    TooltipBox(
+                            state = rememberTooltipState(),
+                            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                            tooltip = { PlainTooltip { Text(stringResource(tab.labelRes)) } }
+                    ) {
+                        rowScope.NavigationBarItem(
+                                selected = selected,
+                                alwaysShowLabel = selected,
+                                onClick = {
+                                    if (selected) onEvent(MainEvent.TabRootAction(tab.screenKey))
+                                    else onEvent(MainEvent.SelectTab(tab.screenKey))
+                                },
+                                icon = {
+                                    Icon(
+                                            painter = painterResource(if (selected) tab.selectedIconRes else tab.iconRes),
+                                            contentDescription = stringResource(tab.labelRes)
+                                    )
+                                },
+                                label = { Text(stringResource(tab.labelRes)) },
+                                modifier = Modifier.testTag("nav-${tab.screenKey}")
+                        )
+                    }
+                }
             }
         }
     }
