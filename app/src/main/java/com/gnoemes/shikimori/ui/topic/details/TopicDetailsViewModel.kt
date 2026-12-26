@@ -5,14 +5,12 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.ui.common.navigateToContent
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.details.converter.CommentViewModelConverter
@@ -153,19 +151,9 @@ class TopicDetailsViewModel(
     }
 
     private fun processErrors(throwable: Throwable) {
-        when ((throwable as? BaseException)?.tag) {
-            NetworkException.TAG -> {
-                _state.update { it.copy(networkError = true) }
-                showMessage(throwable.localizedMessage)
-            }
-            ServiceCodeException.TAG -> {
-                _state.update { it.copy(networkError = true) }
-                showMessage("HTTP error ${(throwable as ServiceCodeException).serviceCode}")
-            }
-            else -> {
-                Log.e("Error", "Error processing request", throwable)
-                showMessage("Something went wrong")
-            }
-        }
+        val failure = throwable.toListFailure()
+        if (!failure.showNetworkView) Log.e("Error", "Error processing request", throwable)
+        _state.update { it.copy(networkError = failure.showNetworkView) }
+        showMessage(failure.message)
     }
 }

@@ -5,9 +5,6 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.search.filter.FilterInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
-import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.common.domain.FilterItem
 import com.gnoemes.shikimori.entity.common.domain.SearchConstants
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -16,6 +13,7 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
+import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import io.reactivex.Single
 import io.reactivex.disposables.CompositeDisposable
@@ -353,13 +351,15 @@ class SearchStateHolder @Inject constructor(
             source.mapValues { it.value.toMutableList() }
 
     internal fun processErrors(throwable: Throwable) {
-        when ((throwable as? BaseException)?.tag) {
-            NetworkException.TAG -> setState { copy(networkError = true, allLoading = false, refreshing = false, errorMessage = throwable.localizedMessage) }
-            ServiceCodeException.TAG -> setState { copy(networkError = true, allLoading = false, refreshing = false, errorMessage = "HTTP error ${(throwable as ServiceCodeException).serviceCode}") }
-            else -> {
-                Log.e("Error", "Error processing request", throwable)
-                setState { copy(allLoading = false, refreshing = false, errorMessage = "Something went wrong") }
-            }
+        val failure = throwable.toListFailure()
+        if (!failure.showNetworkView) Log.e("Error", "Error processing request", throwable)
+        setState {
+            copy(
+                    networkError = failure.showNetworkView,
+                    allLoading = false,
+                    refreshing = false,
+                    errorMessage = failure.message,
+            )
         }
     }
 

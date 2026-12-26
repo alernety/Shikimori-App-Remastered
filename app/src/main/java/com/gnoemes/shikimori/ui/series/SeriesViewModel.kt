@@ -10,9 +10,6 @@ import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.series.domain.Episode
@@ -27,6 +24,7 @@ import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.series.presentation.TranslationViewModel
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.common.provider.ShareResourceProvider
+import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.series.translations.converter.TranslationsViewModelConverter
 import com.gnoemes.shikimori.utils.Utils
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
@@ -412,21 +410,16 @@ class SeriesViewModel @Inject constructor(
     }
 
     internal fun processErrors(throwable: Throwable) {
-        when ((throwable as? BaseException)?.tag) {
-            NetworkException.TAG -> {
-                _state.update { it.copy(networkError = true, contentVisible = false) }
-                emitEvent(SeriesEvent.SystemMessage(throwable.localizedMessage.orEmpty()))
-            }
-            ServiceCodeException.TAG -> {
-                _state.update { it.copy(networkError = true, contentVisible = false) }
-                emitEvent(SeriesEvent.SystemMessage("HTTP error ${(throwable as ServiceCodeException).serviceCode}"))
-            }
-            else -> {
-                Log.e("Error", "Error processing request", throwable)
-                _state.update { it.copy(loading = false, contentVisible = true) }
-                emitEvent(SeriesEvent.SystemMessage("Something went wrong"))
-            }
+        val failure = throwable.toListFailure()
+        if (!failure.showNetworkView) Log.e("Error", "Error processing request", throwable)
+        _state.update {
+            it.copy(
+                    networkError = failure.showNetworkView,
+                    contentVisible = !failure.showNetworkView,
+                    loading = it.loading && failure.showNetworkView,
+            )
         }
+        emitEvent(SeriesEvent.SystemMessage(failure.message))
     }
 
     internal fun <T> Single<T>.withLoading(): Single<T> =

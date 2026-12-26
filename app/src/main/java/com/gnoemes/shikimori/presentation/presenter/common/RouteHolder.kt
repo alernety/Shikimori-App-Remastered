@@ -26,7 +26,6 @@ import com.gnoemes.shikimori.ui.clubs.UserClubsFragment
 import com.gnoemes.shikimori.ui.favorites.FavoritesFragment
 import com.gnoemes.shikimori.ui.friends.FriendsFragment
 import com.gnoemes.shikimori.ui.main.MainFeedFragment
-import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.ui.rates.RateFragment
 import com.gnoemes.shikimori.ui.search.SearchFragment
 import com.gnoemes.shikimori.ui.series.SeriesFragment
@@ -37,6 +36,7 @@ import com.gnoemes.shikimori.ui.character.CharacterFragment
 import com.gnoemes.shikimori.ui.details.DetailsFragment
 import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.player.PlayerActivity
+import com.gnoemes.shikimori.ui.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.ui.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.ui.settings.SettingsActivity
 import com.gnoemes.shikimori.ui.similar.SimilarFragment

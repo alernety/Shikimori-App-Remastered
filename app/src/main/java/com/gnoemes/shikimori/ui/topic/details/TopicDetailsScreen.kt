@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -56,7 +55,7 @@ import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
-import com.gnoemes.shikimori.ui.common.ShikimoriImage
+import com.gnoemes.shikimori.ui.components.ShikimoriImage
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.unknownIfZero
 
@@ -111,7 +110,7 @@ private fun TopicHeader(userData: TopicUserViewModel, onContentClicked: (Type, L
                 url = userData.user.avatar,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
-                shape = CircleShape
+                circle = true
         )
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f, fill = false)) {
@@ -161,8 +160,7 @@ private fun LinkedSection(
                     contentDescription = stringResource(R.string.description_linked_image),
                     modifier = Modifier
                             .size(width = 105.dp, height = 140.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                    shape = RoundedCornerShape(4.dp)
+                            .clip(RoundedCornerShape(4.dp))
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
