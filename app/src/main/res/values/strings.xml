@@ -509,10 +509,6 @@
     <string name="chronology_alternative_version">Альтернативная версия</string>
     <string name="chronology_parent_story">Изначальная история</string>
     <string name="chronology_adaptation">Адаптация</string>
-    <string name="chronology_type">Вид хронологии</string>
-    <string name="chronology_type_main">Основная история</string>
-    <string name="chronology_type_linked">Ответвления от истории</string>
-    <string name="chronology_type_all">Франшиза</string>
 
     <string name="backup_save">Сохранение</string>
     <string name="backup_saved">Сохранено</string>

@@ -475,10 +475,6 @@
     <string name="chronology_alternative_version">Alternative version</string>
     <string name="chronology_parent_story">Parent story</string>
     <string name="chronology_adaptation">Adaptation</string>
-    <string name="chronology_type">Chronology type</string>
-    <string name="chronology_type_main">Main story</string>
-    <string name="chronology_type_linked">Story branches</string>
-    <string name="chronology_type_all">Franchise</string>
 
     <string name="backup_save">Saving</string>
     <string name="backup_saved">Saved</string>

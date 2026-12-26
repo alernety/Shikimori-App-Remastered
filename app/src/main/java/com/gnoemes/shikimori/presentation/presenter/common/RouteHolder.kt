@@ -21,7 +21,7 @@ import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
-import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
+import com.gnoemes.shikimori.ui.chronology.ChronologyFragment
 import com.gnoemes.shikimori.ui.clubs.UserClubsFragment
 import com.gnoemes.shikimori.ui.favorites.FavoritesFragment
 import com.gnoemes.shikimori.ui.friends.FriendsFragment
