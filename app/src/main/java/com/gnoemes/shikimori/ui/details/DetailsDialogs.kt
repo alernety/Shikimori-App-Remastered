@@ -5,20 +5,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,13 +44,21 @@ fun DetailsDialogHost(
         onStatusChanged: (RateStatus) -> Unit
 ) {
     when (dialog) {
-        is DetailsDialog.Rate -> RateEditDialog(dialog, onDismiss, onUpdateRate, onDeleteRate)
+        is DetailsDialog.Rate -> RateEditDialog(
+                title = dialog.title,
+                isAnime = dialog.isAnime,
+                rate = dialog.rate,
+                onDismiss = onDismiss,
+                onUpdateRate = onUpdateRate,
+                onDeleteRate = onDeleteRate
+        )
         is DetailsDialog.Status -> RateStatusPickerDialog(dialog, onDismiss, onStatusChanged)
         is DetailsDialog.Links -> LinksDialog(dialog, onDismiss, onAction)
         is DetailsDialog.Statistic -> StatisticDialog(dialog, onDismiss)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RateStatusPickerDialog(
         dialog: DetailsDialog.Status,
@@ -55,30 +68,39 @@ private fun RateStatusPickerDialog(
     val statuses = stringArrayResource(
             if (dialog.isAnime) R.array.anime_rate_stasuses else R.array.manga_rate_stasuses
     )
-    AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(dialog.title) },
-            text = {
-                Column {
-                    RateStatus.values().forEachIndexed { index, status ->
-                        TextButton(
-                                onClick = {
-                                    onStatusChanged(status)
-                                    onDismiss()
-                                }
-                        ) {
-                            Text(statuses.getOrNull(index) ?: status.status)
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.common_cancel))
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            RateStatus.values().forEachIndexed { index, status ->
+                TextButton(
+                        onClick = {
+                            onStatusChanged(status)
+                            onDismiss()
+                        },
+                        modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp)
+                ) {
+                    Icon(
+                            painter = painterResource(rateStatusIcon(status)),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(24.dp))
+                    Text(
+                            text = statuses.getOrNull(index) ?: status.status,
+                            color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
-    )
+            DialogDivider()
+            TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        }
+    }
 }
 
 @Composable
