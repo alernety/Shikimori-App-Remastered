@@ -739,4 +739,39 @@
         <item quantity="other">%d clubs</item>
     </plurals>
 
+    <!-- Added for English locale coverage: keys present only in the Russian default -->
+    <string name="common_close">Close</string>
+    <string name="rates_categories">Categories</string>
+    <string name="rates_edit">Edit</string>
+    <string name="rates_order_toggle">Order</string>
+    <string name="rates_pin">Pin</string>
+    <string name="rates_unpin">Unpin</string>
+    <string name="download_choose_hosting">This translation is available on several sources. Pick one — the quality list opens in the next step.</string>
+    <string name="download_choose_hosting_unsupported">Some sources of this translation are not supported by the app, so they are missing from the list.</string>
+    <string name="download_notification_cancel">Cancel</string>
+    <string name="download_notification_cancelled">Download cancelled</string>
+    <string name="download_notification_channel">Episode downloads</string>
+    <string name="download_notification_done">Download complete</string>
+    <string name="download_notification_failed">Download failed</string>
+    <string name="download_notification_progress">Downloading…</string>
+    <string name="download_notification_queued">Downloading… (%d more in queue)</string>
+    <string name="download_will_be_merged">Video and audio for this source are downloaded separately and will be merged automatically. Wait for both downloads to finish.</string>
+    <string name="series_hosting_challenge">The hosting asks you to pass a captcha. Open the video in the browser and try again.</string>
+    <string name="series_link_copied">Link copied</string>
+    <string name="update_action_changes">Changes</string>
+    <string name="update_action_download">Download</string>
+    <string name="update_action_install">Install</string>
+    <string name="update_available_text">Tap "Changes" to see what\'s new</string>
+    <string name="update_available_title">Version %s available</string>
+    <string name="update_changelog_empty">No changelog provided</string>
+    <string name="update_changelog_title">What\'s new in %s</string>
+    <string name="update_download_failed">Failed to download the update</string>
+    <string name="update_downloaded_text">Version %s is ready to install</string>
+    <string name="update_downloaded_title">Update downloaded</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_install_failed">Failed to open the installer</string>
+    <string name="update_notification_channel">App updates</string>
+    <string name="update_older_build">The downloaded build is older than the installed one, installation cancelled</string>
+    <string name="update_signature_mismatch">The file is signed with a different key, installation cancelled.</string>
+
 </resources>
