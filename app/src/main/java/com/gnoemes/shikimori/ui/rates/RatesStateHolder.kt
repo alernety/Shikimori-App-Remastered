@@ -13,8 +13,6 @@ import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ContentException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.Rate
@@ -24,6 +22,7 @@ import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.common.provider.SortResourceProvider
 import com.gnoemes.shikimori.ui.rates.converter.RateCountConverter
 import com.gnoemes.shikimori.ui.rates.converter.RateViewModelConverter
@@ -179,13 +178,15 @@ class RatesStateHolder @Inject constructor(
     }
 
     internal fun processErrors(throwable: Throwable) {
-        when ((throwable as? BaseException)?.tag) {
-            NetworkException.TAG -> setState { copy(networkError = true, contentVisible = false, errorMessage = throwable.localizedMessage) }
-            ServiceCodeException.TAG -> setState { copy(networkError = true, contentVisible = false, errorMessage = "HTTP error ${(throwable as ServiceCodeException).serviceCode}") }
-            else -> {
-                Log.e("Error", "Error processing request", throwable)
-                setState { copy(refreshing = false, contentVisible = true, errorMessage = "Something went wrong") }
-            }
+        val failure = throwable.toListFailure()
+        if (!failure.showNetworkView) Log.e("Error", "Error processing request", throwable)
+        setState {
+            copy(
+                    networkError = failure.showNetworkView,
+                    contentVisible = !failure.showNetworkView,
+                    refreshing = refreshing && failure.showNetworkView,
+                    errorMessage = failure.message,
+            )
         }
     }
 

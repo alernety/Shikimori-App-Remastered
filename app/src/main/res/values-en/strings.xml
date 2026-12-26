@@ -26,7 +26,6 @@
     <string name="description_theme_preview">Theme preview</string>
     <string name="description_theme_status">Theme status</string>
     <string name="description_expand">Expand</string>
-    <string name="description_rate_status_icon">Rate status icon</string>
     <string name="description_empty_state">Empty state</string>
     <string name="description_network_error">Network error</string>
 
@@ -517,16 +516,6 @@
         <item>@string/common_manga</item>
     </string-array>
 
-    <string-array name="anime_rate_stasuses_empty">
-        <item>@string/rate_add</item>
-        <item>@string/rate_watching</item>
-        <item>@string/rate_planned</item>
-        <item>@string/rate_rewatch</item>
-        <item>@string/rate_completed</item>
-        <item>@string/rate_on_hold</item>
-        <item>@string/rate_dropped</item>
-    </string-array>
-
     <string-array name="anime_rate_stasuses">
         <item>@string/rate_watching</item>
         <item>@string/rate_planned</item>
@@ -556,16 +545,6 @@
     </string-array>
 
     <string-array name="manga_rate_stasuses">
-        <item>@string/rate_reading</item>
-        <item>@string/rate_planned</item>
-        <item>@string/rate_rereading</item>
-        <item>@string/rate_readed</item>
-        <item>@string/rate_on_hold</item>
-        <item>@string/rate_dropped</item>
-    </string-array>
-
-    <string-array name="manga_rate_stasuses_empty">
-        <item>@string/rate_add</item>
         <item>@string/rate_reading</item>
         <item>@string/rate_planned</item>
         <item>@string/rate_rereading</item>

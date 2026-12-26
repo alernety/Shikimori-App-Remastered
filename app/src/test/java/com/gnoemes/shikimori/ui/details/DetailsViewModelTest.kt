@@ -35,6 +35,7 @@ import io.reactivex.Single
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -194,5 +195,36 @@ class DetailsViewModelTest {
                 DetailsEvent.ShowLinks(listOf(Link(id = 3L, name = "Official site", url = "https://example.com"))),
                 runBlocking { vm.events.first() }
         )
+    }
+
+    @Test
+    fun `roles related and screenshots load concurrently after head`() {
+        var rolesRequested = false
+        var relatedRequested = false
+        var screenshotsRequested = false
+        val vm = viewModel(
+                mockk<AnimeInteractor> {
+                    every { getDetails(1L) } returns Single.just(animeDetails())
+                    every { getRoles(1L) } answers {
+                        rolesRequested = true
+                        Single.never()
+                    }
+                    every { getScreenshots(1L) } answers {
+                        screenshotsRequested = true
+                        Single.never()
+                    }
+                },
+                mockk<RelatedInteractor> {
+                    every { getAnime(1L) } answers {
+                        relatedRequested = true
+                        Single.never()
+                    }
+                },
+                loggedUser()
+        )
+        vm.start(1L, Type.ANIME)
+        assertTrue(rolesRequested)
+        assertTrue(relatedRequested)
+        assertTrue(screenshotsRequested)
     }
 }

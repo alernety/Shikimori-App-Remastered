@@ -41,7 +41,8 @@ import com.gnoemes.shikimori.presentation.presenter.anime.converter.AnimeDetails
 import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
-import com.gnoemes.shikimori.ui.components.DetailsNavigation
+import com.gnoemes.shikimori.ui.common.contentNavigation
+import com.gnoemes.shikimori.ui.common.webNavigation
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow
 import com.gnoemes.shikimori.ui.components.toDetailsError
@@ -109,15 +110,30 @@ class DetailsViewModel @Inject constructor(
 
     private fun loadContent(): Single<Unit> = headFlow()
             .doOnSuccess { head -> _state.update { it.copy(head = head) } }
-            .flatMap { loadRoles() }
-            .flatMap { loadInfo().flatMap { loadActions() } }
-            .flatMap { loadExtras() }
-            .flatMap { loadRelated() }
+            .doOnSuccess {
+                loadInfo()
+                loadActions()
+                loadVideo()
+                loadDescription()
+            }
+            .flatMap {
+                val sources = if (detailsType == Type.ANIME) {
+                    listOf(loadRoles(), loadRelated(), loadScreenshots())
+                } else {
+                    listOf(loadRoles(), loadRelated())
+                }
+                Single.merge(sources).toList().map { }
+            }
 
     private fun reloadContent(): Completable = headFlow()
             .doOnSuccess { head -> _state.update { it.copy(head = head) } }
-            .flatMap { loadInfo().flatMap { loadActions() } }
-            .flatMap { loadExtras() }
+            .doOnSuccess {
+                loadInfo()
+                loadActions()
+                loadVideo()
+                loadDescription()
+            }
+            .flatMap { if (detailsType == Type.ANIME) loadScreenshots() else Single.just(Unit) }
             .toCompletable()
 
     private fun headFlow(): Single<DetailsHeadItem> = when (detailsType) {
@@ -139,19 +155,19 @@ class DetailsViewModel @Inject constructor(
     }.map { roles ->
         creators = roles.persons
         characters = roles.characters
+        loadInfo()
         setSection(DetailsContentType.CHARACTERS, roles.characters.toList<Any>())
     }
 
-    private fun loadInfo(): Single<Unit> {
+    private fun loadInfo() {
         val info = when (detailsType) {
             Type.ANIME -> currentAnime?.let { animeConverter.convertInfo(it, creators) }
             else -> currentManga?.let { mangaConverter.convertInfo(it, creators) }
         }
         _state.update { it.copy(info = info) }
-        return Single.just(Unit)
     }
 
-    private fun loadActions(): Single<Unit> {
+    private fun loadActions() {
         val status = currentAnime?.status ?: currentManga?.status
         val actions = status?.let {
             when (detailsType) {
@@ -160,29 +176,19 @@ class DetailsViewModel @Inject constructor(
             }
         }.orEmpty()
         _state.update { it.copy(actions = actions) }
-        return Single.just(Unit)
     }
 
-    private fun loadExtras(): Single<Unit> = when (detailsType) {
-        Type.ANIME -> loadVideo()
-                .flatMap { loadDescription() }
-                .flatMap { loadScreenshots() }
-        else -> loadDescription()
-    }
-
-    private fun loadVideo(): Single<Unit> {
+    private fun loadVideo() {
         currentAnime?.let { anime -> setSection(DetailsContentType.VIDEO, anime.videos.orEmpty().toList<Any>()) }
-        return Single.just(Unit)
     }
 
-    private fun loadDescription(): Single<Unit> {
+    private fun loadDescription() {
         val description = currentAnime?.description ?: currentManga?.description
         val item = when (detailsType) {
             Type.ANIME -> animeConverter.convertDescriptionItem(description)
             else -> mangaConverter.convertDescriptionItem(description)
         }
         _state.update { it.copy(description = item.description) }
-        return Single.just(Unit)
     }
 
     private fun loadScreenshots(): Single<Unit> = animeInteractor.getScreenshots(id)
@@ -312,11 +318,11 @@ class DetailsViewModel @Inject constructor(
         else -> "${BuildConfig.ShikimoriBaseUrl}/mangas/$id"
     }
 
-    fun onContentClicked(item: ContentItem): KeyScreen? = navigate(DetailsNavigation.contentNavigation(item))
+    fun onContentClicked(item: ContentItem): KeyScreen? = navigate(contentNavigation(item))
 
-    fun onInfoClicked(type: Type, id: Long): KeyScreen? = navigate(DetailsNavigation.contentNavigation(type, id))
+    fun onInfoClicked(type: Type, id: Long): KeyScreen? = navigate(contentNavigation(type, id))
 
-    fun onLinkClicked(type: Type, id: Long): KeyScreen? = navigate(DetailsNavigation.contentNavigation(type, id))
+    fun onLinkClicked(type: Type, id: Long): KeyScreen? = navigate(contentNavigation(type, id))
 
     private fun onChronology(): KeyScreen? {
         val data = ChronologyNavigationData(id, detailsType, currentAnime?.franchise ?: currentManga?.franchise)
