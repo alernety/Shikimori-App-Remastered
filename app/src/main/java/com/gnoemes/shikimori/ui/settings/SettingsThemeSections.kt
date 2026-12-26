@@ -176,7 +176,7 @@ private fun ThemeTile(
             Icon(
                 painterResource(previewRes),
                 stringResource(R.string.description_theme_preview),
-                tint = previewTint,
+                tint = Color.Unspecified,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

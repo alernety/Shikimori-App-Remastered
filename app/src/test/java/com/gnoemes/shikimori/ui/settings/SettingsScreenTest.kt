@@ -29,7 +29,7 @@ class SettingsScreenTest {
 
         composeRule.setContent {
             ShikimoriAppTheme {
-                SettingsScreen(holder)
+                SettingsScreen(holder, onBack = {})
             }
         }
         composeRule.waitForIdle()
@@ -49,7 +49,7 @@ class SettingsScreenTest {
 
         composeRule.setContent {
             ShikimoriAppTheme {
-                SettingsScreen(holder)
+                SettingsScreen(holder, onBack = {})
             }
         }
         composeRule.waitForIdle()
