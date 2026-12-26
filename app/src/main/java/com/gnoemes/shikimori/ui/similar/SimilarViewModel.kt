@@ -8,9 +8,6 @@ import com.gnoemes.shikimori.domain.similar.SimilarInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Screens
@@ -18,6 +15,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverter
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -149,21 +147,15 @@ class SimilarViewModel @Inject constructor(
     }
 
     private fun processErrors(throwable: Throwable) {
-        when ((throwable as? BaseException)?.tag) {
-            NetworkException.TAG -> {
-                _state.update { it.copy(networkError = true) }
-                emitEvent(SimilarEvent.SystemMessage(throwable.localizedMessage.orEmpty()))
-            }
-            ServiceCodeException.TAG -> {
-                _state.update { it.copy(networkError = true) }
-                emitEvent(SimilarEvent.SystemMessage("HTTP error ${(throwable as ServiceCodeException).serviceCode}"))
-            }
-            else -> {
-                Log.e("Error", "Error processing request", throwable)
-                _state.update { it.copy(loading = false) }
-                emitEvent(SimilarEvent.SystemMessage("Something went wrong"))
-            }
+        val failure = throwable.toListFailure()
+        if (!failure.showNetworkView) Log.e("Error", "Error processing request", throwable)
+        _state.update {
+            it.copy(
+                    networkError = failure.showNetworkView,
+                    loading = it.loading && failure.showNetworkView,
+            )
         }
+        emitEvent(SimilarEvent.SystemMessage(failure.message))
     }
 
     private fun <T> Single<T>.withLoading(): Single<T> =

@@ -1,8 +1,10 @@
 package com.gnoemes.shikimori.ui.details
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -95,28 +97,53 @@ private fun DetailsContent(
         onLinkClicked: (Type, Long) -> Unit,
         onSearch: (String?) -> Unit
 ) {
-    Column(
-            modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+    Box(
+            modifier = Modifier.fillMaxSize()
     ) {
-        state.head?.let { DetailsHead(it, onEditRate, onRateStatus) }
-        state.info?.let { DetailsInfo(it, onStudioClicked, onGenreClicked, onInfoClicked) }
-        DetailsActions(state.actions, onAction)
-        DescriptionText(state.description, onLinkClicked)
-        detailsSectionOrder.forEach { type ->
-            state.sections.firstOrNull { it.type == type }?.let { section ->
-                if (section.type == DetailsContentType.CHARACTERS) {
-                    CharactersSection(section.items, onContentClicked, onSearch)
-                } else {
-                    ContentSection(section.type, section.items, onContentClicked)
+        state.head?.let { head ->
+            ShikimoriImage(
+                    url = head.image.original,
+                    contentDescription = null,
+                    blurred = true,
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .height(517.dp)
+            )
+        }
+        Column(
+                modifier = Modifier.fillMaxSize()
+        ) {
+            Spacer(Modifier.height(420.dp))
+            Box(
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .background(MaterialTheme.colorScheme.surface)
+            )
+        }
+        Column(
+                modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+        ) {
+            state.head?.let { DetailsHead(it, onEditRate, onRateStatus) }
+            state.info?.let { DetailsInfo(it, onStudioClicked, onGenreClicked, onInfoClicked) }
+            DetailsActions(state.actions, onAction)
+            DescriptionText(state.description, onLinkClicked)
+            detailsSectionOrder.forEach { type ->
+                state.sections.firstOrNull { it.type == type }?.let { section ->
+                    if (section.type == DetailsContentType.CHARACTERS) {
+                        CharactersSection(section.items, onContentClicked, onSearch)
+                    } else {
+                        ContentSection(section.type, section.items, onContentClicked)
+                    }
+                }
+                state.frameSections.firstOrNull { it.type == type }?.let {
+                    FrameSection(it, onAction)
                 }
             }
-            state.frameSections.firstOrNull { it.type == type }?.let {
-                FrameSection(it, onAction)
-            }
+            Spacer(Modifier.height(20.dp))
         }
-        Spacer(Modifier.height(20.dp))
     }
 }
 

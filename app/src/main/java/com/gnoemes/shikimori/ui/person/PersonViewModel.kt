@@ -12,7 +12,8 @@ import com.gnoemes.shikimori.entity.common.presentation.DetailsContentItem
 import com.gnoemes.shikimori.entity.common.presentation.DetailsContentType
 import com.gnoemes.shikimori.entity.roles.domain.PersonDetails
 import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
-import com.gnoemes.shikimori.ui.components.DetailsNavigation
+import com.gnoemes.shikimori.ui.common.contentNavigation
+import com.gnoemes.shikimori.ui.common.webNavigation
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow
 import com.gnoemes.shikimori.ui.components.toDetailsError
@@ -103,14 +104,14 @@ class PersonViewModel @Inject constructor(
     }
 
     fun onContentClicked(item: ContentItem): KeyScreen? =
-            navigate(DetailsNavigation.contentNavigation(item))
+            navigate(contentNavigation(item))
 
     fun onContentClicked(type: Type, id: Long): KeyScreen? =
-            navigate(DetailsNavigation.contentNavigation(type, id))
+            navigate(contentNavigation(type, id))
 
     fun onOpenInBrowser(): KeyScreen? {
         val url = _state.value.url ?: return null
-        return navigate(DetailsNavigation.webNavigation(url))
+        return navigate(webNavigation(url))
     }
 
     private fun navigate(navigation: Pair<AnalyticEvent, KeyScreen>?): KeyScreen? {
