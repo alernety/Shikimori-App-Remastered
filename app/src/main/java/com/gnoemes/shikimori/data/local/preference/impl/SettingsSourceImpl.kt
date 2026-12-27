@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.di.app.annotations.SettingsQualifier
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
@@ -83,6 +84,12 @@ class SettingsSourceImpl @Inject constructor(
             RateSwipeAction.values().find { it.name == action } ?: RateSwipeAction.CHANGE
         } ?: RateSwipeAction.CHANGE
         set(value) = prefs.putString(SettingsExtras.RATE_SWIPE_TO_RIGHT_ACTION, value.name)
+
+    override var listsType: Type
+        get() = prefs.getString(SettingsExtras.LISTS_TYPE, Type.ANIME.name)?.let { type ->
+            Type.values().find { it.name == type } ?: Type.ANIME
+        } ?: Type.ANIME
+        set(value) = prefs.putString(SettingsExtras.LISTS_TYPE, value.name)
 
     override var chronologyType: ChronologyType
         get() = prefs.getInt(SettingsExtras.CHRONOLOGY_TYPE, ChronologyType.MAIN.ordinal).let { type ->

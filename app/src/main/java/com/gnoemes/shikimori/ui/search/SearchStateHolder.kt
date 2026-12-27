@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.ui.search
 
 import android.util.Log
+import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.search.filter.FilterInteractor
@@ -28,7 +29,8 @@ class SearchStateHolder @Inject constructor(
         private val searchInteractor: SearchInteractor,
         private val filterInteractor: FilterInteractor,
         private val converter: SearchViewModelConverter,
-        private val analyticInteractor: AnalyticInteractor
+        private val analyticInteractor: AnalyticInteractor,
+        private val settingsSource: SettingsSource
 ) : ViewController<SearchItem> {
 
     var type: Type = Type.ANIME
@@ -49,9 +51,11 @@ class SearchStateHolder @Inject constructor(
     fun init(router: Router, data: SearchNavigationData?) {
         this.router = router
         navigator = SearchNavigator(router, analyticInteractor)
-        data?.let {
-            payload = it.payload
-            type = it.type
+        if (data != null) {
+            payload = data.payload
+            type = data.type
+        } else if (settingsSource.listsType == Type.MANGA) {
+            type = Type.MANGA
         }
         val initialType = type
         setState {

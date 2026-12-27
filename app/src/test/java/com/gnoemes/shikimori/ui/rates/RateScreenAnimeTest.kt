@@ -155,6 +155,24 @@ class RateScreenAnimeTest {
     }
 
     @Test
+    fun savesListsTypeOnTypeSwitch() {
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
+        composeRule.waitForIdle()
+        holder.onEvent(RatesEvent.TypeSwitched)
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.type == Type.MANGA }
+        verify { settingsSource.listsType = Type.MANGA }
+    }
+
+    @Test
+    fun defaultsToPersistedListsTypeWithoutNavigationData() {
+        every { settingsSource.listsType } returns Type.MANGA
+        holder.init(router, null)
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.any { it.name == "Cowboy Bebop" } }
+        verify { ratesInteractor.getMangaRates(TEST_USER_ID, 1, 50, RateStatus.WATCHING, any()) }
+    }
+
+    @Test
     fun filtersRatesByQuery() {
         holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
