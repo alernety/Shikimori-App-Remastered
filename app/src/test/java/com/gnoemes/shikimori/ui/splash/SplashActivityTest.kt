@@ -39,4 +39,13 @@ class SplashActivityTest {
 
         composeRule.onNodeWithTag(SPLASH_LOGO_TAG).assertExists()
     }
+
+    @Test
+    fun `splash screen reports content ready once composed`() {
+        var ready = false
+        composeRule.setContent { ShikimoriAppTheme { SplashScreen(onContentReady = { ready = true }) } }
+        composeRule.waitForIdle()
+
+        assertTrue(ready)
+    }
 }

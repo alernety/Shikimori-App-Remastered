@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.R
@@ -20,12 +21,18 @@ import kotlinx.coroutines.launch
 
 class SplashActivity : ComponentActivity() {
 
+    private val contentReady = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         applySplashTheme()
-        installSplashScreen()
+        // Hold the system splash until the themed window has a frame drawn, so the
+        // empty task surface never shows through between the two beats.
+        installSplashScreen().setKeepOnScreenCondition { !contentReady.value }
         super.onCreate(savedInstanceState)
 
-        setContent { ShikimoriAppTheme { SplashScreen() } }
+        setContent {
+            ShikimoriAppTheme { SplashScreen(onContentReady = { contentReady.value = true }) }
+        }
 
         // On API 31+ the system splash ends at the first frame; without this hold the
         // themed splash would never be visible before MainActivity takes over.

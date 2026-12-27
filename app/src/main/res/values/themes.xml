@@ -23,10 +23,10 @@
         <item name="colorPrimary">@color/seed_light_primary</item>
         <!-- System splash (API 31+) is drawn by the OS from this manifest theme before
              SplashActivity.onCreate() runs, so it can never follow the user's theme.
-             Transparent keeps it white-free for every theme; the adaptive Material You
-             icon floats over the wallpaper. The themed variants below cover API < 31,
-             where the compat splash resolves the theme applied at runtime. -->
-        <item name="windowSplashScreenBackground">@android:color/transparent</item>
+             An opaque background hides the empty (black) task surface while the OS
+             splash hands over to the first app frame. The themed variants below cover
+             API < 31, where the compat splash resolves the theme applied at runtime. -->
+        <item name="windowSplashScreenBackground">@color/seed_light_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="android:windowBackground">@color/seed_light_background</item>
         <item name="postSplashScreenTheme">@style/ShikimoriAppTheme.Base</item>
