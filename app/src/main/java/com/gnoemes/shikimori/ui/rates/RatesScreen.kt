@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
@@ -35,8 +36,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,7 +68,8 @@ fun RatesScreen(
     onSearchClicked: () -> Unit,
     onEmptySearchClicked: () -> Unit,
     onUpdateRate: (UserRate) -> Unit,
-    onDeleteRate: (Long) -> Unit
+    onDeleteRate: (Long) -> Unit,
+    listState: LazyListState = rememberLazyListState()
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -172,7 +178,6 @@ fun RatesScreen(
                 )
             }
 
-            val listState = rememberLazyListState()
             val shouldLoadMore by remember {
                 derivedStateOf {
                     val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
@@ -186,6 +191,28 @@ fun RatesScreen(
             }
             LaunchedEffect(state.scrollToTopTick) {
                 listState.scrollToItem(0)
+            }
+
+            var anchorRates by remember { mutableStateOf(state.rates) }
+            var anchorTick by remember { mutableStateOf(state.scrollToTopTick) }
+            var anchorIndex by remember { mutableIntStateOf(listState.firstVisibleItemIndex) }
+            var anchorOffset by remember { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
+            LaunchedEffect(state.rates) {
+                if (state.scrollToTopTick == anchorTick && state.rates.isNotEmpty()) {
+                    listState.requestScrollToItem(anchorIndex.coerceIn(0, state.rates.size - 1), anchorOffset)
+                }
+                anchorRates = state.rates
+                anchorTick = state.scrollToTopTick
+            }
+            LaunchedEffect(Unit) {
+                snapshotFlow {
+                    Triple(state.rates, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+                }.collect { (rates, index, offset) ->
+                    if (rates == anchorRates) {
+                        anchorIndex = index
+                        anchorOffset = offset
+                    }
+                }
             }
 
             Box(
