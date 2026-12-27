@@ -2,7 +2,10 @@ package com.gnoemes.shikimori.ui.search
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -139,6 +142,16 @@ class SearchScreenTest {
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.allLoading }
         showScreen()
         composeRule.onNodeWithTag("search_loading").assertIsDisplayed()
+    }
+
+    @Test
+    fun showsSingleIndicatorWhileInitialLoadRuns() {
+        every { searchInteractor.loadAnimeListWithFilters(any(), any()) } returns Single.never()
+        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.allLoading }
+        holder.setState { copy(refreshing = true) }
+        showScreen()
+        composeRule.onAllNodes(progressIndicator()).assertCountEquals(1)
     }
 
     @Test
@@ -320,6 +333,9 @@ class SearchScreenTest {
             type = MangaType.MANGA, score = null, status = Status.RELEASED,
             volumes = 0, chapters = 0, dateAired = null, dateReleased = null
     )
+
+    private fun progressIndicator() =
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     private fun showScreen() {
         composeRule.setContent {

@@ -187,7 +187,9 @@ private fun SearchContent(
         state.emptyVisible -> MessageContent(stringResource(R.string.search_nothing))
         else -> Box(modifier = Modifier.fillMaxSize()) {
             PullToRefreshBox(
-                    isRefreshing = state.refreshing,
+                    // One spinner per load: the top indicator only when rows are on
+                    // screen, the centered overlay takes the first load (below).
+                    isRefreshing = state.refreshing && state.items.isNotEmpty(),
                     onRefresh = { onEvent(SearchEvent.Refresh) },
                     modifier = Modifier.fillMaxSize()
             ) {
