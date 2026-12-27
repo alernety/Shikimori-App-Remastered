@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.splash
 
+import android.os.Looper
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.gnoemes.shikimori.ui.main.MainActivity
@@ -13,6 +14,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -24,6 +26,7 @@ class SplashActivityTest {
     @Test
     fun `launch hands off to the main activity and finishes`() {
         val activity = Robolectric.buildActivity(SplashActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idleFor(1_000, TimeUnit.MILLISECONDS)
         val next = shadowOf(activity).nextStartedActivity
 
         assertEquals(MainActivity::class.java.name, next.component?.className)

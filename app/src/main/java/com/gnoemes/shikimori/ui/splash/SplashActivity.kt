@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Palette
@@ -14,6 +15,8 @@ import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.applyDynamicPalette
 import com.gnoemes.shikimori.utils.ascentStyle
 import com.gnoemes.shikimori.utils.resolveAppearance
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class SplashActivity : ComponentActivity() {
 
@@ -24,8 +27,17 @@ class SplashActivity : ComponentActivity() {
 
         setContent { ShikimoriAppTheme { SplashScreen() } }
 
-        startActivity(Intent(this, MainActivity::class.java))
-        finish()
+        // On API 31+ the system splash ends at the first frame; without this hold the
+        // themed splash would never be visible before MainActivity takes over.
+        lifecycleScope.launch {
+            delay(SPLASH_HOLD_MS)
+            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+            finish()
+        }
+    }
+
+    private companion object {
+        const val SPLASH_HOLD_MS = 600L
     }
 
     private fun applySplashTheme() {
