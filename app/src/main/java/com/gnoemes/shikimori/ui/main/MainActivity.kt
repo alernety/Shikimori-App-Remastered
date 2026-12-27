@@ -94,15 +94,17 @@ class MainActivity : BaseThemedActivity() {
     }
 
     private fun syncValues() {
-        val db = FirebaseFirestore.getInstance()
+        scope.launch(Dispatchers.IO) {
+            val db = FirebaseFirestore.getInstance()
 
-        db.collection("app")
-                .get()
-                .addOnSuccessListener {
-                    val donationLink = it.documents.firstOrNull()?.data?.get("donationLink") as? String
+            db.collection("app")
+                    .get()
+                    .addOnSuccessListener {
+                        val donationLink = it.documents.firstOrNull()?.data?.get("donationLink") as? String
 
-                    getDefaultSharedPreferences().putString(SettingsExtras.DONATION_LINK, donationLink)
-                }.addOnFailureListener { FirebaseCrashlytics.getInstance().recordException(it) }
+                        getDefaultSharedPreferences().putString(SettingsExtras.DONATION_LINK, donationLink)
+                    }.addOnFailureListener { FirebaseCrashlytics.getInstance().recordException(it) }
+        }
     }
 
     private fun showChangelogIfRequested() {

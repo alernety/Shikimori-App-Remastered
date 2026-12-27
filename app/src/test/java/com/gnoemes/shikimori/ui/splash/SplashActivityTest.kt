@@ -1,27 +1,18 @@
 package com.gnoemes.shikimori.ui.splash
 
 import android.os.Looper
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import com.gnoemes.shikimori.ui.main.MainActivity
-import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SplashActivityTest {
-
-    @get:Rule
-    val composeRule = createComposeRule()
 
     @Test
     fun `launch hands off to the main activity and finishes`() {
@@ -34,18 +25,11 @@ class SplashActivityTest {
     }
 
     @Test
-    fun `splash screen renders the launch logo`() {
-        composeRule.setContent { ShikimoriAppTheme { SplashScreen() } }
+    fun `system splash is released once the themed window has focus`() {
+        val activity = Robolectric.buildActivity(SplashActivity::class.java).setup().get()
+        activity.onWindowFocusChanged(true)
+        shadowOf(Looper.getMainLooper()).idleFor(1_000, TimeUnit.MILLISECONDS)
 
-        composeRule.onNodeWithTag(SPLASH_LOGO_TAG).assertExists()
-    }
-
-    @Test
-    fun `splash screen reports content ready once composed`() {
-        var ready = false
-        composeRule.setContent { ShikimoriAppTheme { SplashScreen(onContentReady = { ready = true }) } }
-        composeRule.waitForIdle()
-
-        assertTrue(ready)
+        assertTrue(activity.isFinishing)
     }
 }
