@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.ui.chronology
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -242,12 +244,14 @@ private fun StatusButton(status: RateStatus?, onClick: () -> Unit, modifier: Mod
                 null
         )
     }
-    IconButton(
-            onClick = onClick,
+    Box(
             modifier = modifier
                     .size(32.dp)
-                    .background(colorResource(visual.background), CircleShape)
-                    .testTag("status_button")
+                    .clip(CircleShape)
+                    .background(colorResource(visual.background))
+                    .clickable(onClick = onClick)
+                    .testTag("status_button"),
+            contentAlignment = Alignment.Center
     ) {
         Icon(
                 painterResource(visual.icon),
