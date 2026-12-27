@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
@@ -38,6 +39,7 @@ import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -148,11 +150,51 @@ class ChronologyScreenTest {
         assertEquals(0, composeRule.onAllNodesWithTag("status_button").fetchSemanticsNodes().size)
     }
 
+    @Test
+    fun topBarShowsChronologyTitle() {
+        showScreenWithRecording()
+        composeRule.onNodeWithText("Хронология").assertIsDisplayed()
+    }
+
+    @Test
+    fun backButtonExitsScreen() {
+        var backClicked = false
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                ChronologyScreen(state = ChronologyUiState(), onEvent = {}, onBack = { backClicked = true })
+            }
+        }
+        composeRule.onNodeWithTag("chronology_back").performClick()
+        assertTrue(backClicked)
+    }
+
+    @Test
+    fun overflowMenuOffersWebAndShare() {
+        val events = mutableListOf<ChronologyEvent>()
+        composeRule.setContent {
+            ShikimoriAppTheme {
+                ChronologyScreen(state = ChronologyUiState(), onEvent = { events.add(it) }, onBack = {})
+            }
+        }
+        composeRule.onNodeWithTag("overflow_menu").performClick()
+        composeRule.onNodeWithText("Веб-версия").performClick()
+        assertEquals(listOf(ChronologyEvent.WebClicked), events)
+        composeRule.onNodeWithTag("overflow_menu").performClick()
+        composeRule.onNodeWithText("Поделиться").performClick()
+        assertEquals(listOf(ChronologyEvent.WebClicked, ChronologyEvent.ShareClicked), events)
+    }
+
+    private fun showScreenWithRecording() {
+        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
+        showScreen()
+    }
+
     private fun showScreen() {
         composeRule.setContent {
             ShikimoriAppTheme {
                 val state by holder.state.collectAsState()
-                ChronologyScreen(state = state, onEvent = { holder.onEvent(it) })
+                ChronologyScreen(state = state, onEvent = { holder.onEvent(it) }, onBack = {})
             }
         }
     }
