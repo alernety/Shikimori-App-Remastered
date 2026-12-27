@@ -99,10 +99,12 @@ class RatesStateHolder @Inject constructor(
     fun init(router: Router, data: RateNavigationData?) {
         this.router = router
         navigator = RatesNavigator(router, analyticInteractor)
-        data?.let {
-            userId = it.userId
-            type = it.type
-            priorityStatus = it.status
+        if (data != null) {
+            userId = data.userId
+            type = data.type
+            priorityStatus = data.status
+        } else {
+            type = settingsSource.listsType
         }
         sort = sortSource.getSort(type)
         isDescendingSort = sortSource.getOrder(type)
@@ -211,6 +213,7 @@ class RatesStateHolder @Inject constructor(
             rateStatus = null
             val newType = if (type == Type.ANIME) Type.MANGA else Type.ANIME
             type = newType
+            settingsSource.listsType = newType
             localRemovedItems.clear()
             updateSorts()
             setState { copy(type = newType) }

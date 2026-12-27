@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.search.filter.FilterInteractor
@@ -57,6 +58,7 @@ class SearchScreenTest {
     private val searchInteractor = mockk<SearchInteractor>()
     private val filterInteractor = mockk<FilterInteractor>()
     private val analyticInteractor = mockk<AnalyticInteractor>(relaxed = true)
+    private val settingsSource = mockk<SettingsSource>(relaxed = true)
     private val router = mockk<Router>(relaxed = true)
 
     private val emptyImage = Image(null, null, null, null)
@@ -109,7 +111,8 @@ class SearchScreenTest {
         every { filterInteractor.getRanobeFilters() } returns Single.just(listOf(kindCategory, genreCategory, seasonCategory))
         every { filterInteractor.getAnimeSortFilters() } returns Single.just(sorts)
         every { filterInteractor.getMangaSortFilters() } returns Single.just(sorts)
-        holder = SearchStateHolder(searchInteractor, filterInteractor, FakeSearchViewModelConverter(), analyticInteractor)
+        every { settingsSource.listsType } returns Type.ANIME
+        holder = SearchStateHolder(searchInteractor, filterInteractor, FakeSearchViewModelConverter(), analyticInteractor, settingsSource)
     }
 
     @After
@@ -154,6 +157,22 @@ class SearchScreenTest {
         showScreen()
         composeRule.onNodeWithText("Введите имя для поиска").assertIsDisplayed()
         verify(exactly = 0) { searchInteractor.loadCharacterListWithFilters(any()) }
+    }
+
+    @Test
+    fun defaultsToMangaWhenListsModeIsManga() {
+        every { settingsSource.listsType } returns Type.MANGA
+        holder.init(router, null)
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.type == Type.MANGA }
+        verify { searchInteractor.loadMangaListWithFilters(any(), 1) }
+        verify(exactly = 0) { searchInteractor.loadAnimeListWithFilters(any(), any()) }
+    }
+
+    @Test
+    fun defaultsToAnimeWithoutNavigationData() {
+        holder.init(router, null)
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.type == Type.ANIME }
+        verify { searchInteractor.loadAnimeListWithFilters(any(), 1) }
     }
 
     @Test

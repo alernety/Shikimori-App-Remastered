@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
@@ -43,19 +42,19 @@ class RateFragment : Fragment(), TabRootFragment {
             setContent {
                 ShikimoriAppTheme {
                     val state by stateHolder.state.collectAsState()
+                    val openSearchInCurrentListsMode = {
+                        (requireActivity() as MainActivity).mainStateHolder.onEvent(
+                            MainEvent.SelectTab(
+                                BottomScreens.SEARCH,
+                                SearchNavigationData(null, stateHolder.state.value.type)
+                            )
+                        )
+                    }
                     RatesScreen(
                         state = state,
                         onEvent = { stateHolder.onEvent(it) },
-                        onSearchClicked = {
-                            (requireActivity() as MainActivity).mainStateHolder
-                                .onEvent(MainEvent.SelectTab(BottomScreens.SEARCH))
-                        },
-                        onEmptySearchClicked = {
-                            val type = if (stateHolder.state.value.type == Type.ANIME) Type.ANIME else Type.MANGA
-                            (requireActivity() as MainActivity).mainStateHolder.onEvent(
-                                MainEvent.SelectTab(BottomScreens.SEARCH, SearchNavigationData(null, type))
-                            )
-                        },
+                        onSearchClicked = openSearchInCurrentListsMode,
+                        onEmptySearchClicked = openSearchInCurrentListsMode,
                         onUpdateRate = stateHolder::onUpdateRate,
                         onDeleteRate = stateHolder::onDeleteRate
                     )

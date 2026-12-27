@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.data.local.preference
 
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
@@ -32,6 +33,8 @@ interface SettingsSource {
     var rateSwipeToLeftAction : RateSwipeAction
 
     var rateSwipeToRightAction : RateSwipeAction
+
+    var listsType : Type
 
     var chronologyType : ChronologyType
 
