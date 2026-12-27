@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.ui.rates
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.rates.domain.UserRate
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
 import com.gnoemes.shikimori.entity.rates.presentation.RateViewModel
@@ -33,7 +34,9 @@ data class RatesUiState(
     val editRateRequest: EditRateRequest? = null,
     val sortDialogOpen: Boolean = false,
     val drawerOpen: Boolean = false,
-    val scrollToTopTick: Int = 0
+    val scrollToTopTick: Int = 0,
+    val leftSwipeAction: RateSwipeAction = RateSwipeAction.INCREMENT,
+    val rightSwipeAction: RateSwipeAction = RateSwipeAction.CHANGE
 )
 
 data class StatusDialogRequest(
