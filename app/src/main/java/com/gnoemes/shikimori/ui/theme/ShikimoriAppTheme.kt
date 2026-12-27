@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.ui.theme
 
 import android.content.Context
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -30,7 +31,13 @@ fun ShikimoriAppTheme(content: @Composable () -> Unit) {
     val appearance = remember(context) { context.resolveAppearance() }
     val colorScheme = remember(context, appearance) { context.colorSchemeFor(appearance) }
     CompositionLocalProvider(LocalShikimoriColorScheme provides colorScheme) {
-        MaterialTheme(colorScheme = colorScheme, content = content)
+        MaterialTheme(colorScheme = colorScheme) {
+            // MaterialTheme leaves LocalContentColor unspecified; without this,
+            // uncolored Text/Icon outside a Surface draws black on dark themes.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
+                content()
+            }
+        }
     }
 }
 
