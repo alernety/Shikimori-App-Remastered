@@ -217,6 +217,8 @@ fun RatesScreen(
                                     onWatchOnline = { onEvent(RatesEvent.WatchOnline(rate)) },
                                     onEdit = { onEvent(RatesEvent.EditRate(rate)) },
                                     onPin = { onEvent(RatesEvent.PinRate(rate)) },
+                                    leftSwipeAction = state.leftSwipeAction,
+                                    rightSwipeAction = state.rightSwipeAction,
                                     onSwiped = { toLeft -> onEvent(RatesEvent.Swiped(rate, toLeft)) }
                                 )
                             }

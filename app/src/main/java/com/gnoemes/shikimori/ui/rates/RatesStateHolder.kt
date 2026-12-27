@@ -88,7 +88,12 @@ class RatesStateHolder @Inject constructor(
     internal lateinit var navigator: RatesNavigator
     private val disposables = CompositeDisposable()
 
-    private val _state = MutableStateFlow(RatesUiState())
+    private val _state = MutableStateFlow(
+        RatesUiState(
+            leftSwipeAction = settingsSource.rateSwipeToLeftAction,
+            rightSwipeAction = settingsSource.rateSwipeToRightAction
+        )
+    )
     val state: StateFlow<RatesUiState> = _state
 
     fun init(router: Router, data: RateNavigationData?) {
