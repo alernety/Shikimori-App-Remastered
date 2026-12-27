@@ -12,13 +12,17 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.main.BottomScreens
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import io.reactivex.Completable
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -75,6 +79,20 @@ class MainScreenTest {
 
         assertEquals(1, calendar.rootActionCount)
         assertEquals(0, rates.rootActionCount)
+    }
+
+    @Test
+    fun `pending rate data reaches the rates tab once and is cleared by the next selection`() {
+        val data = RateNavigationData(7, Type.ANIME, RateStatus.WATCHING)
+
+        stateHolder.onEvent(MainEvent.SelectTab(BottomScreens.RATES, rateData = data))
+
+        assertEquals(data, stateHolder.consumePendingRateData())
+        assertNull(stateHolder.consumePendingRateData())
+
+        stateHolder.onEvent(MainEvent.SelectTab(BottomScreens.CALENDAR))
+
+        assertNull(stateHolder.consumePendingRateData())
     }
 
     @Test

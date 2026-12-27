@@ -13,7 +13,6 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.main.LocalCiceroneHolder
-import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.RouteHolder
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.base.fragment.TabRootFragment
@@ -50,7 +49,7 @@ class TabHostFragment : Fragment(), RouterProvider, TabHost {
 
         stateHolder.registerTabHost(screenKey, this)
         if (childFragmentManager.findFragmentById(R.id.tab_fragment_container) == null) {
-            getCicerone().router.replaceScreen(KeyScreen(screenKey, pendingSearchData()))
+            getCicerone().router.replaceScreen(KeyScreen(screenKey, pendingNavigationData()))
         }
     }
 
@@ -62,7 +61,7 @@ class TabHostFragment : Fragment(), RouterProvider, TabHost {
     override fun onResume() {
         super.onResume()
         getCicerone().navigatorHolder.setNavigator(localNavigator)
-        pendingSearchData()?.let { data ->
+        pendingNavigationData()?.let { data ->
             getCicerone().router.replaceScreen(KeyScreen(screenKey, data))
         }
     }
@@ -111,6 +110,9 @@ class TabHostFragment : Fragment(), RouterProvider, TabHost {
 
     private fun getCicerone(): Cicerone<Router> = ciceroneHolder.getCicerone(screenKey)
 
-    private fun pendingSearchData(): SearchNavigationData? =
-            if (screenKey == BottomScreens.SEARCH) stateHolder.consumePendingSearchData() else null
+    private fun pendingNavigationData(): Any? = when (screenKey) {
+        BottomScreens.SEARCH -> stateHolder.consumePendingSearchData()
+        BottomScreens.RATES -> stateHolder.consumePendingRateData()
+        else -> null
+    }
 }

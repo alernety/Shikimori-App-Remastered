@@ -13,8 +13,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
+import com.gnoemes.shikimori.entity.common.domain.KeyScreen
+import com.gnoemes.shikimori.entity.main.BottomScreens
+import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.main.MainActivity
+import com.gnoemes.shikimori.ui.main.MainEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,7 +54,7 @@ class UserProfileFragment : Fragment(), BaseFragmentView {
         super.onViewCreated(view, savedInstanceState)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.events.collect { localRouter().navigateTo(it) }
+            viewModel.events.collect(::navigateToScreen)
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.messages.collect {
@@ -73,6 +78,17 @@ class UserProfileFragment : Fragment(), BaseFragmentView {
     }
 
     private fun localRouter() = (parentFragment as RouterProvider).localRouter
+
+    private fun navigateToScreen(screen: KeyScreen) {
+        val rateData = screen.transitionData as? RateNavigationData
+        if (screen.screenKey == BottomScreens.RATES && rateData != null) {
+            (requireActivity() as MainActivity).mainStateHolder.onEvent(
+                    MainEvent.SelectTab(BottomScreens.RATES, rateData = rateData)
+            )
+        } else {
+            localRouter().navigateTo(screen)
+        }
+    }
 
     override fun hideSoftInput() = Unit
 
