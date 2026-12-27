@@ -198,7 +198,9 @@ fun RatesScreen(
                         networkError = state.networkError
                     )
                     else -> PullToRefreshBox(
-                        isRefreshing = state.refreshing,
+                        // One spinner per load: the top indicator only when rows are on
+                        // screen, the centered overlay takes the first load (below).
+                        isRefreshing = state.refreshing && state.rates.isNotEmpty(),
                         onRefresh = { onEvent(RatesEvent.Refresh) },
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -233,7 +235,7 @@ fun RatesScreen(
                         }
                     }
                 }
-                if (state.allLoading) {
+                if (state.allLoading && state.rates.isEmpty()) {
                     CircularProgressIndicator(
                         modifier = Modifier
                             .align(Alignment.Center)
