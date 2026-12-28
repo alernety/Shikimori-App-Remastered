@@ -1,9 +1,12 @@
 package com.gnoemes.shikimori.ui.user
 
 import android.content.Context
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.gnoemes.shikimori.R
@@ -26,6 +29,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.reactivex.Single
 import org.joda.time.DateTime
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -176,5 +180,39 @@ class UserProfileScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(context.getString(R.string.common_error_message_without_pull)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping avatar opens profile edit page on website`() {
+        every { interactor.getDetails(7) } returns Single.just(userDetails.copy(isMe = true))
+        every { interactor.getFavorites(7) } returns Single.just(
+            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        )
+        every { interactor.getFriends(7) } returns Single.just(emptyList())
+        every { interactor.getClubs(7) } returns Single.just(emptyList())
+
+        val viewModel = UserProfileViewModel(
+            savedStateHandle = SavedStateHandle(mapOf(AppExtras.ARGUMENT_USER_ID to 7L)),
+            interactor = interactor,
+            resourceProvider = resourceProvider,
+            analyticInteractor = analyticInteractor,
+            context = context,
+        )
+
+        val urls = mutableListOf<String>()
+        composeRule.setContent {
+            LaunchedEffect(Unit) {
+                viewModel.openUrls.collect { urls.add(it) }
+            }
+            ShikimoriAppTheme {
+                UserProfileScreen(viewModel = viewModel, onBack = {})
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("profile_avatar").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("https://shikimori.io/users/edit"), urls)
     }
 }

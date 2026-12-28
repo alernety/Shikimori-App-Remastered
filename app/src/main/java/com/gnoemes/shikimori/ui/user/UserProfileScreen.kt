@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -102,7 +103,12 @@ fun UserProfileScreen(viewModel: UserProfileViewModel, onBack: () -> Unit) {
                     val info = state.info
                     if (head != null && info != null) {
                         LazyColumn(Modifier.fillMaxSize()) {
-                            item { ProfileHeader(head) }
+                            item {
+                                ProfileHeader(
+                                    head = head,
+                                    onAvatarClicked = if (info.isMe) viewModel::onEditProfileClicked else null,
+                                )
+                            }
                             item { InfoCard(info, onAction = viewModel::onAction) }
                             state.animeRate?.let { rate ->
                                 item {
@@ -147,7 +153,7 @@ fun UserProfileScreen(viewModel: UserProfileViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ProfileHeader(head: UserHeadViewModel) {
+private fun ProfileHeader(head: UserHeadViewModel, onAvatarClicked: (() -> Unit)?) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -158,7 +164,9 @@ private fun ProfileHeader(head: UserHeadViewModel) {
             url = head.image.x160,
             modifier = Modifier
                 .size(72.dp)
-                .clip(CircleShape),
+                .clip(CircleShape)
+                .then(if (onAvatarClicked != null) Modifier.clickable(onClick = onAvatarClicked) else Modifier)
+                .testTag("profile_avatar"),
             placeholder = painterResource(R.drawable.ic_avatar_placeholder),
         )
         Column(Modifier.padding(start = 16.dp)) {
