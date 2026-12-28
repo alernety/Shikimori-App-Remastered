@@ -183,6 +183,10 @@ class UserProfileViewModel @Inject constructor(
         _events.tryEmit(KeyScreen(Screens.SETTINGS))
     }
 
+    fun onEditProfileClicked() {
+        _openUrls.tryEmit("users/edit".appendHostIfNeed())
+    }
+
     fun onAction(action: UserProfileAction) {
         when (action) {
             is UserProfileAction.History -> onHistoryClicked()
