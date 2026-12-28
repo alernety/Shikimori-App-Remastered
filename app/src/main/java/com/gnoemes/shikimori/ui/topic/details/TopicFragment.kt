@@ -9,6 +9,9 @@ import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
@@ -24,6 +27,8 @@ import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 
@@ -72,7 +77,13 @@ class TopicFragment : Fragment() {
         val root = inflater.inflate(R.layout.fragment_base, container, false)
         val toolbar = root.findViewById<Toolbar>(R.id.toolbar)
         toolbar.addBackButton { router.exit() }
-        toolbar.title = null
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state
+                        .map { it.topic?.contentData?.title }
+                        .collect { toolbar.title = it }
+            }
+        }
         root.findViewById<FrameLayout>(R.id.fragment_content).addView(
                 ComposeView(requireContext()).apply {
                     layoutParams = FrameLayout.LayoutParams(
