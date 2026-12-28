@@ -98,11 +98,12 @@ private fun Context.seedColorScheme(theme: Theme): ColorScheme {
 
 private fun Context.amoledSurfaces(scheme: ColorScheme): ColorScheme {
     val surface = Color(ContextCompat.getColor(this, R.color.amoled_colorSurface))
+    val onSurface = Color(ContextCompat.getColor(this, R.color.amoled_colorOnSurface))
     return scheme.copy(
         background = Color(ContextCompat.getColor(this, R.color.amoled_colorBackground)),
-        onBackground = Color(ContextCompat.getColor(this, R.color.amoled_colorOnBackground)),
+        onBackground = onSurface,
         surface = surface,
-        onSurface = Color(ContextCompat.getColor(this, R.color.amoled_colorOnSurface)),
+        onSurface = onSurface,
         surfaceDim = surface,
         surfaceBright = surface,
         surfaceContainerLowest = surface,
