@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.ui.similar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -161,11 +163,13 @@ private fun StatusButton(status: RateStatus?, onClick: () -> Unit) {
                 null
         )
     }
-    IconButton(
-            onClick = onClick,
+    Box(
             modifier = Modifier
                     .size(32.dp)
-                    .background(colorResource(visual.background), CircleShape)
+                    .clip(CircleShape)
+                    .background(colorResource(visual.background))
+                    .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
     ) {
         Icon(
                 painterResource(visual.icon),
