@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
@@ -34,7 +35,9 @@ import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
+import io.reactivex.subjects.SingleSubject
 import org.joda.time.DateTime
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -111,6 +114,60 @@ class TopicDetailsScreenTest {
     }
 
     @Test
+    fun `toggles comment order between newest and oldest`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val interactor = mockk<TopicInteractor>()
+        every { interactor.getDetails(1) } returns Single.just(topic(1))
+        val commentInteractor = mockk<CommentInteractor>()
+        every { commentInteractor.getList(1, CommentableType.TOPIC, 1, any(), 1) } returns
+                Single.just(listOf(comment(1)))
+        every { commentInteractor.getList(1, CommentableType.TOPIC, 1, any(), 0) } returns
+                Single.just(listOf(comment(2)))
+        val viewModel = TopicDetailsViewModel(
+                interactor, commentInteractor, converter(context), provider(context),
+                commentConverter(context), 1
+        )
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                    LocalContext provides ContextThemeWrapper(LocalContext.current, R.style.ShikimoriAppTheme_Default)
+            ) {
+                ShikimoriAppTheme { TopicDetailsScreen(viewModel, dateTimeConverter(context)) }
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(context.getString(R.string.comment_order_new)).assertExists()
+        composeRule.onNodeWithText("Commenter 1").assertExists()
+
+        composeRule.onNodeWithText(context.getString(R.string.comment_order_new)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(context.getString(R.string.comment_order_old)).assertExists()
+        composeRule.onNodeWithText("Commenter 2").assertExists()
+    }
+
+    @Test
+    fun `recalculates more button when topic arrives after comments`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val topicSubject = SingleSubject.create<Topic>()
+        val interactor = mockk<TopicInteractor>()
+        every { interactor.getDetails(1) } returns topicSubject
+        val commentInteractor = mockk<CommentInteractor>()
+        every { commentInteractor.getList(1, CommentableType.TOPIC, 1, any(), any()) } returns
+                Single.just(listOf(comment(1)))
+        val viewModel = TopicDetailsViewModel(
+                interactor, commentInteractor, converter(context), provider(context),
+                commentConverter(context), 1
+        )
+
+        viewModel.loadData()
+        topicSubject.onSuccess(topic(1, commentsCount = 20))
+
+        assertTrue(viewModel.state.value.showCommentsMore)
+    }
+
+    @Test
     fun `shows error message when topic fails to load`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val interactor = mockk<TopicInteractor>()
@@ -146,14 +203,14 @@ class TopicDetailsScreenTest {
 
     private fun dateTimeConverter(context: Context) = mockk<DateTimeConverter>(relaxed = true)
 
-    private fun topic(id: Long) = Topic(
+    private fun topic(id: Long, commentsCount: Long = 2) = Topic(
             id = id,
             title = "Topic title $id",
             description = "Topic body $id",
             descriptionHtml = null,
             footer = null,
             dateCreated = DateTime.now(),
-            commentsCount = 2,
+            commentsCount = commentsCount,
             forum = Forum(1, "News", ForumType.NEWS, ""),
             user = UserBrief(
                     id = id,

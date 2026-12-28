@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.anime.domain.Anime
-import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -235,12 +234,26 @@ private fun statusText(context: Context, status: Status): String = when (status)
 private fun CommentsSection(state: TopicDetailsUiState, viewModel: TopicDetailsViewModel) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth()) {
-        Text(
-                text = context.getString(R.string.common_comments) + " (${state.topic?.commentsCount}):",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
-        )
+        Row(
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                    text = context.getString(R.string.common_comments) + " (${state.topic?.commentsCount}):",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = viewModel::onOrderClicked) {
+                Text(
+                        text = stringResource(
+                                if (state.desc == 1) R.string.comment_order_new else R.string.comment_order_old
+                        )
+                )
+            }
+        }
         when {
             state.commentsLoading -> Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -256,9 +269,7 @@ private fun CommentsSection(state: TopicDetailsUiState, viewModel: TopicDetailsV
                             .padding(12.dp)
             )
             else -> {
-                val displayed = (if (state.previous) state.comments else state.comments.takeLast(Constants.DEFAULT_LIMIT))
-                        .reversed()
-                displayed.forEachIndexed { index, comment ->
+                state.comments.forEachIndexed { index, comment ->
                     if (index != 0) HorizontalDivider()
                     CommentItem(comment, viewModel::onContentClicked)
                 }
@@ -267,11 +278,6 @@ private fun CommentsSection(state: TopicDetailsUiState, viewModel: TopicDetailsV
         if (state.showCommentsMore && state.commentsText != null) {
             TextButton(onClick = viewModel::onMoreClicked) {
                 Text(state.commentsText)
-            }
-        }
-        if (state.showPreviousComments) {
-            TextButton(onClick = viewModel::onPreviousClicked) {
-                Text(stringResource(R.string.comment_previous))
             }
         }
         Spacer(Modifier.height(40.dp))
@@ -285,7 +291,9 @@ private fun CommentItem(comment: CommentViewModel, onContentClicked: (Type, Long
         TopicBody(
                 content = comment.content,
                 onContentClicked = onContentClicked,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
 }

@@ -30,10 +30,9 @@ data class TopicDetailsUiState(
         val comments: List<CommentViewModel> = emptyList(),
         val commentsText: String? = null,
         val showCommentsMore: Boolean = false,
-        val showPreviousComments: Boolean = false,
         val commentsLoading: Boolean = false,
         val commentsEmpty: Boolean = false,
-        val previous: Boolean = false,
+        val desc: Int = 1,
         val allData: Boolean = false,
         val networkError: Boolean = false
 )
@@ -55,13 +54,13 @@ class TopicDetailsViewModel(
 
     private var topic: Topic? = null
     private var page = 1
-    private var lastPage = 1
+    private var commentsPage = 0
     private val compositeDisposable = CompositeDisposable()
 
     fun loadData() {
         topic = null
         page = 1
-        lastPage = 1
+        commentsPage = 0
         _state.update { TopicDetailsUiState(loading = true) }
         loadTopic()
         loadComments(1)
@@ -74,15 +73,12 @@ class TopicDetailsViewModel(
         loadComments(page)
     }
 
-    fun onMoreClicked() {
-        _state.update { it.copy(previous = false) }
-        loadNextPage()
-    }
+    fun onMoreClicked() = loadNextPage()
 
-    fun onPreviousClicked() {
-        if (_state.value.comments.isNotEmpty()) {
-            _state.update { it.copy(previous = true, showPreviousComments = false) }
-        }
+    fun onOrderClicked() {
+        page = 1
+        _state.update { it.copy(desc = if (it.desc == 1) 0 else 1, allData = false) }
+        loadComments(1)
     }
 
     fun onContentClicked(type: Type, contentId: Long) = router.navigateToContent(type, contentId, analytics)
@@ -98,7 +94,10 @@ class TopicDetailsViewModel(
                 .observeOn(AndroidSchedulers.mainThread())
                 .doOnSubscribe { _state.update { it.copy(networkError = false) } }
                 .doAfterTerminate { _state.update { it.copy(loading = false) } }
-                .doOnSuccess { (loaded, _) -> topic = loaded }
+                .doOnSuccess { (loaded, _) ->
+                    topic = loaded
+                    if (commentsPage > 0) countComments(commentsPage, Constants.DEFAULT_LIMIT)
+                }
                 .subscribe(
                         { (_, item) -> _state.update { it.copy(topic = item) } },
                         { throwable -> processErrors(throwable) }
@@ -107,7 +106,7 @@ class TopicDetailsViewModel(
     }
 
     private fun loadComments(page: Int) {
-        commentInteractor.getList(id, CommentableType.TOPIC, page)
+        commentInteractor.getList(id, CommentableType.TOPIC, page, desc = _state.value.desc)
                 .observeOn(Schedulers.computation())
                 .map(commentConverter)
                 .observeOn(AndroidSchedulers.mainThread())
@@ -122,16 +121,16 @@ class TopicDetailsViewModel(
     }
 
     private fun onCommentsLoaded(page: Int, comments: List<CommentViewModel>) {
+        commentsPage = page
         when {
             comments.isEmpty() && page == 1 -> _state.update {
-                it.copy(commentsEmpty = true, showCommentsMore = false, showPreviousComments = false)
+                it.copy(commentsEmpty = true, showCommentsMore = false)
             }
             comments.isEmpty() -> _state.update { it.copy(allData = true) }
             page == 1 -> _state.update { it.copy(comments = comments, commentsEmpty = false) }
             else -> _state.update { it.copy(comments = it.comments + comments) }
         }
         countComments(page, Constants.DEFAULT_LIMIT)
-        lastPage = page
     }
 
     private fun countComments(page: Int, limit: Int) {
@@ -147,7 +146,7 @@ class TopicDetailsViewModel(
             showMore = true
             _state.update { it.copy(commentsText = text) }
         }
-        _state.update { it.copy(showCommentsMore = showMore, showPreviousComments = page > 1) }
+        _state.update { it.copy(showCommentsMore = showMore) }
     }
 
     private fun processErrors(throwable: Throwable) {
