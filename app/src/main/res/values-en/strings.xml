@@ -373,7 +373,8 @@
 
     <string name="comment_more_format_message">Load %d more of</string>
     <string name="comment_more_format_message_last">Load more</string>
-    <string name="comment_previous">Show previous</string>
+    <string name="comment_order_new">Newest first</string>
+    <string name="comment_order_old">Oldest first</string>
     <string name="comment_empty">Comments not found.</string>
     <string name="comment_reply">Reply:</string>
 
