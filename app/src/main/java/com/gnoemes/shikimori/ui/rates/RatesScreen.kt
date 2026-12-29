@@ -195,11 +195,15 @@ fun RatesScreen(
 
             var anchorRates by remember { mutableStateOf(state.rates) }
             var anchorTick by remember { mutableStateOf(state.scrollToTopTick) }
-            var anchorIndex by remember { mutableIntStateOf(listState.firstVisibleItemIndex) }
+            var anchorId by remember { mutableStateOf(state.rates.getOrNull(listState.firstVisibleItemIndex)?.id) }
             var anchorOffset by remember { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
             LaunchedEffect(state.rates) {
                 if (state.scrollToTopTick == anchorTick && state.rates.isNotEmpty()) {
-                    listState.requestScrollToItem(anchorIndex.coerceIn(0, state.rates.size - 1), anchorOffset)
+                    val id = anchorId
+                    if (id != null) {
+                        val index = state.rates.indexOfFirst { it.id == id }
+                        if (index >= 0) listState.requestScrollToItem(index, anchorOffset)
+                    }
                 }
                 anchorRates = state.rates
                 anchorTick = state.scrollToTopTick
@@ -209,7 +213,7 @@ fun RatesScreen(
                     Triple(state.rates, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
                 }.collect { (rates, index, offset) ->
                     if (rates == anchorRates) {
-                        anchorIndex = index
+                        anchorId = rates.getOrNull(index)?.id
                         anchorOffset = offset
                     }
                 }
