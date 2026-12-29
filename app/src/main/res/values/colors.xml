@@ -73,16 +73,16 @@
     <color name="white">#FFFFFF</color>
 
     <color name="rate_default">#daf1ff</color>
-    <color name="rate_default_transparent">#1f3d5afe</color>
+    <color name="rate_default_transparent">#803d5afe</color>
     <color name="rate_default_dark">#3d5afe</color>
     <color name="rate_watched">#eef6dc</color>
-    <color name="rate_watched_transparent">#1f00a700</color>
+    <color name="rate_watched_transparent">#8000a700</color>
     <color name="rate_watched_dark">#00a700</color>
     <color name="rate_on_hold">#ebeef1</color>
-    <color name="rate_on_hold_transparent">#1fa26450</color>
+    <color name="rate_on_hold_transparent">#80a26450</color>
     <color name="rate_on_hold_dark">#b86c55</color>
     <color name="rate_dropped">#fedddf</color>
-    <color name="rate_dropped_transparent">#1fd11414</color>
+    <color name="rate_dropped_transparent">#80d11414</color>
     <color name="rate_dropped_dark">#d11414</color>
 
     <color name="topic_news">#ff8a3c</color>

@@ -233,22 +233,22 @@ private fun ChronologyRow(item: ChronologyViewModel, onClick: () -> Unit, onStat
 private fun StatusButton(status: RateStatus?, onClick: () -> Unit, modifier: Modifier) {
     val visual = when (status) {
         RateStatus.PLANNED -> StatusVisual(
-                R.drawable.ic_planned, R.color.rate_default_transparent, R.color.rate_default_dark, R.string.rate_planned
+                R.drawable.ic_planned, R.color.rate_default_transparent, R.color.selector_circle_button_text_color, R.string.rate_planned
         )
         RateStatus.WATCHING -> StatusVisual(
-                R.drawable.ic_play_rate, R.color.rate_default_transparent, R.color.rate_default_dark, R.string.rate_watching
+                R.drawable.ic_play_rate, R.color.rate_default_transparent, R.color.selector_circle_button_text_color, R.string.rate_watching
         )
         RateStatus.REWATCHING -> StatusVisual(
-                R.drawable.ic_replay, R.color.rate_default_transparent, R.color.rate_default_dark, R.string.rate_rewatch
+                R.drawable.ic_replay, R.color.rate_default_transparent, R.color.selector_circle_button_text_color, R.string.rate_rewatch
         )
         RateStatus.DROPPED -> StatusVisual(
-                R.drawable.ic_close, R.color.rate_dropped_transparent, R.color.rate_dropped_dark, R.string.rate_dropped
+                R.drawable.ic_close, R.color.rate_dropped_transparent, R.color.selector_circle_button_text_color, R.string.rate_dropped
         )
         RateStatus.ON_HOLD -> StatusVisual(
-                R.drawable.ic_pause_rate, R.color.rate_on_hold_transparent, R.color.rate_on_hold_dark, R.string.rate_on_hold
+                R.drawable.ic_pause_rate, R.color.rate_on_hold_transparent, R.color.selector_circle_button_text_color, R.string.rate_on_hold
         )
         RateStatus.COMPLETED -> StatusVisual(
-                R.drawable.ic_check, R.color.rate_watched_transparent, R.color.rate_watched_dark, R.string.rate_completed
+                R.drawable.ic_check, R.color.rate_watched_transparent, R.color.selector_circle_button_text_color, R.string.rate_completed
         )
         null -> StatusVisual(
                 R.drawable.ic_plus,

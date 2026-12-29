@@ -242,7 +242,7 @@ private fun RateChip(status: RateStatus, label: String, selected: Boolean, onCli
                 Icon(
                         painter = painterResource(rateStatusIcon(status)),
                         contentDescription = null,
-                        tint = if (selected) Color(ContextCompat.getColor(context, selectedIconColor(status))) else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (selected) Color(ContextCompat.getColor(context, R.color.selector_circle_button_text_color)) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -365,13 +365,6 @@ internal fun rateStatusIcon(status: RateStatus): Int = when (status) {
     RateStatus.COMPLETED -> R.drawable.ic_check
     RateStatus.ON_HOLD -> R.drawable.ic_pause_rate
     RateStatus.DROPPED -> R.drawable.ic_close
-}
-
-private fun selectedIconColor(status: RateStatus): Int = when (status) {
-    RateStatus.COMPLETED -> R.color.rate_watched_dark
-    RateStatus.ON_HOLD -> R.color.rate_on_hold_dark
-    RateStatus.DROPPED -> R.color.rate_dropped_dark
-    else -> R.color.rate_default_dark
 }
 
 private fun selectedBackgroundColor(status: RateStatus): Int = when (status) {
