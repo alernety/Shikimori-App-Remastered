@@ -5,10 +5,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
@@ -16,10 +21,10 @@ import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
-import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
@@ -70,22 +75,22 @@ class TopicListFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val root = inflater.inflate(R.layout.fragment_base, container, false)
-        root.findViewById<Toolbar>(R.id.toolbar).addBackButton { router.exit() }
-        root.findViewById<FrameLayout>(R.id.fragment_content).addView(
-                ComposeView(requireContext()).apply {
-                    layoutParams = FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                    )
-                    setContent {
-                        ShikimoriAppTheme {
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                ShikimoriAppTheme {
+                    Column(Modifier.fillMaxSize()) {
+                        ShikimoriTopBar(
+                            title = stringResource(R.string.app_name),
+                            onBack = { router.exit() },
+                        )
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
                             TopicListScreen(viewModel, dateTimeConverter)
                         }
                     }
                 }
-        )
-        return root
+            }
+        }
     }
 
     override fun onDestroy() {

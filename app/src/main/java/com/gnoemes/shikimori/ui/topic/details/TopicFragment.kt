@@ -4,31 +4,31 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.gnoemes.shikimori.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.details.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
-import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 
@@ -74,30 +74,23 @@ class TopicFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val root = inflater.inflate(R.layout.fragment_base, container, false)
-        val toolbar = root.findViewById<Toolbar>(R.id.toolbar)
-        toolbar.addBackButton { router.exit() }
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state
-                        .map { it.topic?.contentData?.title }
-                        .collect { toolbar.title = it }
-            }
-        }
-        root.findViewById<FrameLayout>(R.id.fragment_content).addView(
-                ComposeView(requireContext()).apply {
-                    layoutParams = FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                    )
-                    setContent {
-                        ShikimoriAppTheme {
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                ShikimoriAppTheme {
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    Column(Modifier.fillMaxSize()) {
+                        ShikimoriTopBar(
+                            title = state.topic?.contentData?.title.orEmpty(),
+                            onBack = { router.exit() },
+                        )
+                        Box(Modifier.fillMaxWidth().weight(1f)) {
                             TopicDetailsScreen(viewModel, dateTimeConverter)
                         }
                     }
                 }
-        )
-        return root
+            }
+        }
     }
 
     override fun onDestroy() {

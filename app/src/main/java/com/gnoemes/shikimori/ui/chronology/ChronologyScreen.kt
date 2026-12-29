@@ -53,6 +53,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.chronology.ChronologyViewModel
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.ui.components.ShikimoriImage
+import com.gnoemes.shikimori.ui.rates.RateStatusDialogRequestDialog
 
 private data class StatusVisual(val icon: Int, val background: Int, val tint: Int, val label: Int?)
 
@@ -162,6 +163,18 @@ fun ChronologyScreen(state: ChronologyUiState, onEvent: (ChronologyEvent) -> Uni
                     }
                 }
             }
+        }
+        state.statusDialogRequest?.let { request ->
+            RateStatusDialogRequestDialog(
+                    title = request.title,
+                    currentStatus = request.currentStatus,
+                    isAnime = request.isAnime,
+                    onResult = { newStatus ->
+                        onEvent(ChronologyEvent.StatusChanged(request.id, newStatus))
+                        onEvent(ChronologyEvent.StatusDialogClosed)
+                    },
+                    onDismiss = { onEvent(ChronologyEvent.StatusDialogClosed) }
+            )
         }
     }
 }

@@ -308,7 +308,6 @@ private fun TopicBody(
     AndroidView(
             factory = { context ->
                 ShikimoriContentView(context).apply {
-                    expandable = false
                     linkCallback = onContentClicked
                 }
             },

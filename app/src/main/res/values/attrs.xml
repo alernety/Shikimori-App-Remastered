@@ -29,20 +29,6 @@
     <attr name="colorRateOnHold" format="color" />
     <attr name="colorRateDropped" format="color" />
 
-    <declare-styleable name="NetworkErrorView">
-        <attr name="text" format="string" />
-    </declare-styleable>
-
-    <declare-styleable name="ShikimoriContentView">
-        <attr name="shikimori_content" format="string" />
-        <attr name="expandable" format="boolean" />
-        <attr name="content_margin" format="dimension" />
-        <attr name="content_margin_top" format="dimension" />
-        <attr name="content_margin_left" format="dimension" />
-        <attr name="content_margin_right" format="dimension" />
-        <attr name="content_margin_bottom" format="dimension" />
-    </declare-styleable>
-
     <declare-styleable name="ThemeView">
         <attr name="appTheme" format="enum">
             <enum name="light" value="0" />

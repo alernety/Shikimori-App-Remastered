@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.ui.components.ShikimoriImage
+import com.gnoemes.shikimori.ui.rates.RateStatusDialogRequestDialog
 import com.gnoemes.shikimori.ui.series.collectScreenState
 import com.gnoemes.shikimori.entity.similar.presentation.SimilarViewModel as SimilarItem
 
@@ -99,6 +100,15 @@ fun SimilarScreen(viewModel: SimilarViewModel, onBack: () -> Unit) {
                 }
             }
     )
+    state.statusDialogRequest?.let { request ->
+        RateStatusDialogRequestDialog(
+                title = request.title,
+                currentStatus = request.currentStatus,
+                isAnime = request.isAnime,
+                onResult = { newStatus -> viewModel.onChangeRateStatus(request.id, newStatus) },
+                onDismiss = { viewModel.onStatusDialogClosed() }
+        )
+    }
 }
 
 @Composable
