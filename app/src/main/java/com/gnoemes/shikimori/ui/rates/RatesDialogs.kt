@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.rates
 
+import androidx.annotation.ColorRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -75,44 +77,25 @@ internal fun SortDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RateStatusDialogRequestDialog(
-    request: StatusDialogRequest,
+    title: String,
+    currentStatus: RateStatus?,
+    isAnime: Boolean,
     onResult: (RateStatus) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val statuses = stringArrayResource(
-        if (request.isAnime) R.array.anime_rate_stasuses else R.array.manga_rate_stasuses
-    )
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = request.title,
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
-            RateStatus.values().forEachIndexed { index, status ->
-                TextButton(
-                    onClick = {
-                        onResult(status)
-                        onDismiss()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(rateStatusIcon(status)),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(24.dp))
-                    Text(
-                        statuses.getOrNull(index) ?: status.status,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+            RateStatusList(currentStatus, isAnime) { status ->
+                onResult(status)
+                onDismiss()
             }
             DialogDivider()
             TextButton(
@@ -123,4 +106,47 @@ internal fun RateStatusDialogRequestDialog(
             }
         }
     }
+}
+
+@Composable
+internal fun RateStatusList(
+    currentStatus: RateStatus?,
+    isAnime: Boolean,
+    onStatusSelected: (RateStatus) -> Unit
+) {
+    val statuses = stringArrayResource(
+        if (isAnime) R.array.anime_rate_stasuses else R.array.manga_rate_stasuses
+    )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        RateStatus.values().forEachIndexed { index, status ->
+            val selected = status == currentStatus
+            val tint = if (selected) colorResource(statusTintColor(status))
+            else MaterialTheme.colorScheme.onSurfaceVariant
+            TextButton(
+                onClick = { onStatusSelected(status) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            ) {
+                Icon(
+                    painter = painterResource(rateStatusIcon(status)),
+                    contentDescription = null,
+                    tint = tint
+                )
+                Spacer(modifier = Modifier.width(24.dp))
+                Text(
+                    statuses.getOrNull(index) ?: status.status,
+                    color = if (selected) tint else MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@ColorRes
+private fun statusTintColor(status: RateStatus): Int = when (status) {
+    RateStatus.COMPLETED -> R.color.rate_watched_dark
+    RateStatus.ON_HOLD -> R.color.rate_on_hold_dark
+    RateStatus.DROPPED -> R.color.rate_dropped_dark
+    else -> R.color.rate_default_dark
 }

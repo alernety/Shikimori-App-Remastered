@@ -5,29 +5,55 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
-import android.os.Bundle
-import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.databinding.DialogBackupBinding
-import com.gnoemes.shikimori.databinding.DialogBaseBottomSheetBinding
-import com.gnoemes.shikimori.databinding.LayoutBackupSaveBinding
-import com.gnoemes.shikimori.databinding.LayoutBackupDownloadBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetDialogFragment
+import com.gnoemes.shikimori.presentation.view.base.fragment.ComposeBottomSheetDialogFragment
+import com.gnoemes.shikimori.presentation.view.base.fragment.SheetTopBar
+import com.gnoemes.shikimori.ui.details.DialogDivider
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.network.MapDeserializerDoubleAsIntFix
 import com.google.firebase.storage.FirebaseStorage
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import androidx.activity.result.contract.ActivityResultContracts
 import org.joda.time.DateTime
 import org.joda.time.Days
 import java.io.BufferedWriter
@@ -35,15 +61,11 @@ import java.io.File
 import java.io.FileWriter
 import java.io.IOException
 
-class BackupDialog : BaseBottomSheetDialogFragment() {
+class BackupDialog : ComposeBottomSheetDialogFragment() {
 
     var onBackupRestored: (() -> Unit)? = null
 
-    private var _binding: DialogBackupBinding? = null
-    private val binding: DialogBackupBinding? get() = _binding
-
-    private var _baseBinding: DialogBaseBottomSheetBinding? = null
-    private val baseBinding: DialogBaseBottomSheetBinding? get() = _baseBinding
+    private var cloudBackupDate by mutableStateOf<DateTime?>(null)
 
     private val firebase by lazy { FirebaseStorage.getInstance() }
 
@@ -90,46 +112,104 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
         checkCloudBackup(context)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _baseBinding = DialogBaseBottomSheetBinding.bind(view)
-        _binding = DialogBackupBinding.bind((view.findViewById<ViewGroup>(R.id.fragment_content)).getChildAt(0))
-        val b = _binding ?: return
-        val bb = _baseBinding ?: return
-
-        val saveBinding = LayoutBackupSaveBinding.bind(b.saveLayout.root)
-        val downloadBinding = LayoutBackupDownloadBinding.bind(b.downloadLayout.root)
-
-        with(bb.toolbar) {
-            setTitle(R.string.settings_backup_title)
-            inflateMenu(R.menu.menu_close)
-            onMenuClick { dismiss(); true }
-        }
-
-        saveBinding.cloudBtn.onClick {
-            val userId = getUserId(it.context)
-            if (userId == Constants.NO_ID) Toast.makeText(it.context, R.string.common_need_auth, Toast.LENGTH_LONG).show()
-            else uploadToCloud(userId, createBackupPrivate())
-        }
-        saveBinding.deviceBtn.onClick { writeFileToPublic(createBackupPrivate()) }
-        saveBinding.shareBtn.onClick { shareBackup() }
-        downloadBinding.deviceBtn.onClick { findBackupLocal() }
-        downloadBinding.cloudBtn.onClick {
-            val userId = getUserId(it.context)
-            if (userId == Constants.NO_ID) Toast.makeText(it.context, R.string.common_need_auth, Toast.LENGTH_LONG).show()
-            else downloadFromCloud(userId)
+    @Composable
+    override fun SheetContent() {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SheetTopBar(stringResource(R.string.settings_backup_title)) { dismiss() }
+            DialogDivider()
+            BackupCard(R.string.backup_save, bottomExtra = 0.dp) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    BackupAction(R.drawable.ic_cloud_upload, stringResource(R.string.backup_on_cloud)) {
+                        val userId = getUserId(requireContext())
+                        if (userId == Constants.NO_ID) Toast.makeText(requireContext(), R.string.common_need_auth, Toast.LENGTH_LONG).show()
+                        else uploadToCloud(userId, createBackupPrivate())
+                    }
+                    BackupAction(R.drawable.ic_local_storage, stringResource(R.string.backup_on_device)) {
+                        writeFileToPublic(createBackupPrivate())
+                    }
+                    BackupAction(R.drawable.ic_sharing, stringResource(R.string.backup_share)) { shareBackup() }
+                }
+            }
+            BackupCard(R.string.backup_download, bottomExtra = 24.dp) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally)
+                ) {
+                    BackupAction(R.drawable.ic_cloud_download, cloudLabel()) {
+                        val userId = getUserId(requireContext())
+                        if (userId == Constants.NO_ID) Toast.makeText(requireContext(), R.string.common_need_auth, Toast.LENGTH_LONG).show()
+                        else downloadFromCloud(userId)
+                    }
+                    BackupAction(R.drawable.ic_local_storage, stringResource(R.string.backup_from_device)) { findBackupLocal() }
+                }
+            }
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-        _baseBinding = null
+    @Composable
+    private fun BackupCard(titleRes: Int, bottomExtra: Dp, content: @Composable () -> Unit) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(top = 16.dp, bottom = bottomExtra),
+            shape = RoundedCornerShape(8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(16.dp)
+                )
+                DialogDivider()
+                content()
+            }
+        }
     }
 
+    @Composable
+    private fun BackupAction(iconRes: Int, label: String, onClick: () -> Unit) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            IconButton(
+                onClick = onClick,
+                modifier = Modifier
+                    .size(40.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label.uppercase(),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 
-    override fun getDialogLayout(): Int = R.layout.dialog_backup
-
+    @Composable
+    private fun cloudLabel(): String {
+        val date = cloudBackupDate ?: return stringResource(R.string.backup_from_cloud)
+        val days = Math.abs(Days.daysBetween(DateTime.now(), date).days)
+        return if (days == 0) stringResource(R.string.common_today)
+        else pluralStringResource(R.plurals.days_ago, days, days)
+    }
 
     private fun createBackupPrivate(): File {
         val prefs = context!!.getDefaultSharedPreferences().all
@@ -170,8 +250,7 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
                     Toast.makeText(context, R.string.backup_cloud_upload_success, Toast.LENGTH_LONG).show()
                     val dateMills = it.metadata?.creationTimeMillis
                     if (dateMills != null) {
-                        val dateTime = DateTime(dateMills)
-                        setCloudBackupDate(dateTime)
+                        cloudBackupDate = DateTime(dateMills)
                     }
                 }
     }
@@ -196,8 +275,7 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
                 .addOnSuccessListener {
                     val dateMills = it?.creationTimeMillis
                     if (dateMills != null) {
-                        val dateTime = DateTime(dateMills)
-                        setCloudBackupDate(dateTime)
+                        cloudBackupDate = DateTime(dateMills)
                     }
                 }
                 .addOnFailureListener { it.printStackTrace() }
@@ -296,15 +374,6 @@ class BackupDialog : BaseBottomSheetDialogFragment() {
         shareChooser.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
 
         startActivity(shareChooser)
-    }
-
-    private fun setCloudBackupDate(date: DateTime) {
-        val days = Math.abs(Days.daysBetween(DateTime.now(), date).days)
-        val text = if (days == 0) context!!.getString(R.string.common_today) else
-            context!!.resources.getQuantityString(R.plurals.days_ago, days, days)
-        val b = _binding ?: return
-        val downloadBinding = LayoutBackupDownloadBinding.bind(b.downloadLayout.root)
-        downloadBinding.cloudLabel.text = text
     }
 
     private fun getUserId(context: Context): Long {

@@ -42,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -265,13 +266,13 @@ class SimilarScreenTest {
         composeRule.onNodeWithContentDescription(context.getString(R.string.rate_watching)).performClick()
         composeRule.waitForIdle()
 
-        val event = nextEvent(viewModel)
-        assertTrue(event is SimilarEvent.ShowStatusDialog)
-        event as SimilarEvent.ShowStatusDialog
-        assertEquals(5L, event.rateId)
-        assertEquals("Title", event.title)
-        assertEquals(RateStatus.WATCHING, event.status)
-        assertTrue(event.anime)
+        val request = viewModel.state.value.statusDialogRequest
+        assertNotNull(request)
+        request as SimilarUiState.StatusDialogRequest
+        assertEquals(5L, request.id)
+        assertEquals("Title", request.title)
+        assertEquals(RateStatus.WATCHING, request.currentStatus)
+        assertTrue(request.isAnime)
     }
 
     @Test
@@ -284,7 +285,6 @@ class SimilarScreenTest {
         viewModel.onShowStatusDialog(1L)
         viewModel.onChangeRateStatus(Constants.NO_ID, RateStatus.WATCHING)
 
-        nextEvent(viewModel)
         val event = nextEvent(viewModel)
         assertTrue(event is SimilarEvent.SystemMessage)
         assertEquals("need auth", (event as SimilarEvent.SystemMessage).text)

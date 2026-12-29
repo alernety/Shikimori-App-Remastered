@@ -290,7 +290,9 @@ fun RatesScreen(
 
             state.statusDialogRequest?.let { request ->
                 RateStatusDialogRequestDialog(
-                    request = request,
+                    title = request.title,
+                    currentStatus = request.currentStatus,
+                    isAnime = request.isAnime,
                     onResult = { newStatus -> onEvent(RatesEvent.StatusDialogResult(request.id, newStatus)) },
                     onDismiss = { onEvent(RatesEvent.StatusDialogClosed) }
                 )

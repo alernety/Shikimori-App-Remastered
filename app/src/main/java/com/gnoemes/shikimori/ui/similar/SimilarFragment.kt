@@ -13,17 +13,14 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
-import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
-import com.gnoemes.shikimori.presentation.view.rates.status.RateStatusDialog
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
-import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class SimilarFragment : Fragment(), RateStatusDialog.RateStatusCallback {
+class SimilarFragment : Fragment() {
 
     private val viewModel: SimilarViewModel by viewModels()
 
@@ -74,17 +71,6 @@ class SimilarFragment : Fragment(), RateStatusDialog.RateStatusCallback {
             is SimilarEvent.SystemMessage -> event.text?.let {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
             }
-            is SimilarEvent.ShowStatusDialog -> {
-                hideSoftInput()
-                RateStatusDialog.newInstance(event.rateId, event.title, event.status, event.anime)
-                        .show(childFragmentManager, "StatusDialog")
-            }
         }
-    }
-
-    override fun onStatusChanged(id: Long, newStatus: RateStatus) = viewModel.onChangeRateStatus(id, newStatus)
-
-    private fun hideSoftInput() {
-        activity?.inputMethodManager()?.hideSoftInputFromWindow(activity?.currentFocus?.windowToken, 0)
     }
 }

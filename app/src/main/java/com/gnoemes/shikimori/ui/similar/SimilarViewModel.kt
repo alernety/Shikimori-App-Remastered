@@ -95,18 +95,28 @@ class SimilarViewModel @Inject constructor(
     }
 
     fun onShowStatusDialog(id: Long) {
-        val item = _state.value.items.find { it.id == id }
-        if (item != null) {
-            selectedItem = item
-            emitEvent(SimilarEvent.ShowStatusDialog(item.rateId, item.title, item.status, item.type == Type.ANIME))
+        val item = _state.value.items.find { it.id == id } ?: return
+        selectedItem = item
+        _state.update {
+            it.copy(
+                    statusDialogRequest = SimilarUiState.StatusDialogRequest(
+                            item.rateId, item.title, item.status, item.type == Type.ANIME
+                    )
+            )
         }
     }
 
     fun onChangeRateStatus(id: Long, newStatus: RateStatus) {
-        if (selectedItem != null) when (id) {
+        _state.update { it.copy(statusDialogRequest = null) }
+        if (selectedItem == null) return
+        when (id) {
             Constants.NO_ID -> createRate(selectedItem!!, newStatus)
             else -> changeRate(id, newStatus)
         }
+    }
+
+    fun onStatusDialogClosed() {
+        _state.update { it.copy(statusDialogRequest = null) }
     }
 
     private fun changeRate(id: Long, newStatus: RateStatus) {
