@@ -104,13 +104,7 @@ internal fun DetailsHead(head: DetailsHeadItem, onEditRate: () -> Unit, onRateSt
                                 RateStatus.COMPLETED -> R.color.rate_watched_transparent
                                 else -> R.color.rate_default_transparent
                             },
-                            tint = when (status) {
-                                RateStatus.DROPPED -> R.color.rate_dropped_dark
-                                RateStatus.ON_HOLD -> R.color.rate_on_hold_dark
-                                RateStatus.COMPLETED -> R.color.rate_watched_dark
-                                null -> R.color.selector_circle_button_text_color
-                                else -> R.color.rate_default_dark
-                            },
+                            tint = R.color.selector_circle_button_text_color,
                             contentDescription = if (status == null) stringResource(R.string.rate_add) else null,
                             onClick = onRateStatus
                     )
