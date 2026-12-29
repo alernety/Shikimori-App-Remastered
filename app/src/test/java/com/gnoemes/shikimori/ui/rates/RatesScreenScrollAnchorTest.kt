@@ -48,7 +48,7 @@ class RatesScreenScrollAnchorTest {
             }
         }
         composeRule.waitForIdle()
-        val beforeIndex = listState.firstVisibleItemIndex
+        val anchorId = state.rates[listState.firstVisibleItemIndex].id
         val beforeOffset = listState.firstVisibleItemScrollOffset
         val moved = state.rates[3]
         val reordered = listOf(moved) + state.rates.filter { it.id != moved.id }
@@ -56,7 +56,8 @@ class RatesScreenScrollAnchorTest {
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
-        assertEquals(beforeIndex, listState.firstVisibleItemIndex)
+        val expectedIndex = reordered.indexOfFirst { it.id == anchorId }
+        assertEquals(expectedIndex, listState.firstVisibleItemIndex)
         assertEquals(beforeOffset, listState.firstVisibleItemScrollOffset)
     }
 
