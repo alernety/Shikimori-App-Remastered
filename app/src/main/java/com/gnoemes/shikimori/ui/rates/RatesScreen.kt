@@ -36,12 +36,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -193,32 +189,6 @@ fun RatesScreen(
                 listState.scrollToItem(0)
             }
 
-            var anchorRates by remember { mutableStateOf(state.rates) }
-            var anchorTick by remember { mutableStateOf(state.scrollToTopTick) }
-            var anchorId by remember { mutableStateOf(state.rates.getOrNull(listState.firstVisibleItemIndex)?.id) }
-            var anchorOffset by remember { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
-            LaunchedEffect(state.rates) {
-                if (state.scrollToTopTick == anchorTick && state.rates.isNotEmpty()) {
-                    val id = anchorId
-                    if (id != null) {
-                        val index = state.rates.indexOfFirst { it.id == id }
-                        if (index >= 0) listState.requestScrollToItem(index, anchorOffset)
-                    }
-                }
-                anchorRates = state.rates
-                anchorTick = state.scrollToTopTick
-            }
-            LaunchedEffect(Unit) {
-                snapshotFlow {
-                    Triple(state.rates, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-                }.collect { (rates, index, offset) ->
-                    if (rates == anchorRates) {
-                        anchorId = rates.getOrNull(index)?.id
-                        anchorOffset = offset
-                    }
-                }
-            }
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -246,7 +216,7 @@ fun RatesScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             contentPadding = PaddingValues(16.dp)
                         ) {
-                            items(state.rates, key = { it.id }) { rate ->
+                            items(state.rates) { rate ->
                                 RateRow(
                                     rate = rate,
                                     onRateClick = { onEvent(RatesEvent.ContentClicked(rate)) },

@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.ui.rates
 
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
@@ -21,6 +22,7 @@ import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ContentException
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.RateSort
+import com.gnoemes.shikimori.entity.rates.domain.Rate
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
@@ -40,6 +42,7 @@ import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +80,17 @@ class RateScreenAnimeTest {
             animeRate(2, "Ghost in the Shell"),
             animeRate(3, "Serial Experiments Lain")
     )
+    private val animePageIncremented = listOf(
+            animeRate(1, "Ergo Proxy", episodes = 6),
+            animeRate(2, "Ghost in the Shell"),
+            animeRate(3, "Serial Experiments Lain")
+    )
+    private var serverPage: List<Rate> = animePage
+    private val animePageLong = (1L..12L).map { animeRate(it, "Rate $it") }
+    private val animePageReordered = listOf(animeRate(2, "Rate 2", episodes = 6)) +
+            animePageLong.filter { it.id != 2L }
+    private val animePageRotated = listOf(animeRate(5, "Rate 5")) +
+            animePageLong.filter { it.id != 5L }
     private val mangaPage = listOf(mangaRate(11, "Cowboy Bebop"), mangaRate(12, "Monogatari"))
     private val animeCategories = listOf(
             RateCategory(RateStatus.WATCHING, "Watching", 3),
@@ -103,7 +117,7 @@ class RateScreenAnimeTest {
         every { sortSource.getSort(any()) } returns RateSort.Id
         every { sortSource.getOrder(any()) } returns false
         every { ratesInteractor.getAnimeRates(any(), any(), any(), any(), any()) } answers {
-            Single.just(if (invocation.args[1] == 1) animePage else emptyList())
+            Single.just(if (invocation.args[1] != 1) emptyList() else serverPage)
         }
         every { ratesInteractor.getMangaRates(any(), any(), any(), any(), any()) } answers {
             Single.just(if (invocation.args[1] == 1) mangaPage else emptyList())
@@ -247,6 +261,68 @@ class RateScreenAnimeTest {
     }
 
     @Test
+    fun swipeLeftOnRateRowReloadsListWithUpdatedProgress() {
+        every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.INCREMENT
+        every { ratesInteractor.increment(any<Long>()) } answers {
+            serverPage = animePageIncremented
+            Completable.complete()
+        }
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
+        showScreen()
+        composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
+            swipe(start = Offset(width - 4f, centerY), end = Offset(4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates[0].progress == "6" }
+        verify { ratesInteractor.increment(1L) }
+    }
+
+    @Test
+    fun refreshReorderKeepsScrollPosition() {
+        every { sortSource.getSort(any()) } returns RateSort.DateUpdated
+        serverPage = animePageLong
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 12 }
+        val listState = LazyListState()
+        showScreen(listState)
+        composeRule.waitForIdle()
+        val before = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        serverPage = animePageReordered
+        holder.onEvent(RatesEvent.Refresh)
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.first().id == 2L }
+        composeRule.waitForIdle()
+        val after = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        assertEquals(before, after)
+    }
+
+    @Test
+    fun swipeAfterReorderIncrementsTheRateNowInThatSlot() {
+        val incremented = mutableListOf<Long>()
+        every { sortSource.getSort(any()) } returns RateSort.DateUpdated
+        every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.INCREMENT
+        every { ratesInteractor.increment(any<Long>()) } answers {
+            incremented += firstArg<Long>()
+            serverPage = animePageRotated
+            Completable.complete()
+        }
+        serverPage = animePageLong
+        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 12 }
+        showScreen()
+        composeRule.onAllNodesWithTag("rate_row")[2].performTouchInput {
+            swipe(start = Offset(width - 4f, centerY), end = Offset(4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { incremented.isNotEmpty() }
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.map { it.id } == animePageRotated.map { it.id } }
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag("rate_row")[2].performTouchInput {
+            swipe(start = Offset(width - 4f, centerY), end = Offset(4f, centerY), durationMillis = 500)
+        }
+        composeRule.waitUntil(TEST_TIMEOUT_MS) { incremented.size == 2 }
+        assertEquals(listOf(3L, 2L), incremented)
+    }
+
+    @Test
     fun swipeLeftDoesNothingWhenDisabled() {
         every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.DISABLED
         holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
@@ -260,12 +336,13 @@ class RateScreenAnimeTest {
         assert(holder.state.value.statusDialogRequest == null)
     }
 
-    private fun showScreen() {
+    private fun showScreen(listState: LazyListState = LazyListState()) {
         composeRule.setContent {
             ShikimoriAppTheme {
                 val state by holder.state.collectAsState()
                 RatesScreen(
                     state = state,
+                    listState = listState,
                     onEvent = { holder.onEvent(it) },
                     onSearchClicked = {},
                     onEmptySearchClicked = {},
