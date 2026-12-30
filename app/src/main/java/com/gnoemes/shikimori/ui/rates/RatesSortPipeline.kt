@@ -55,7 +55,6 @@ internal fun RatesStateHolder.setData(list: List<RateViewModel>) {
     val emptySearch = !query.isNullOrBlank() && list.isEmpty()
     val resetScroll = pendingScrollReset
     pendingScrollReset = false
-    // Reset after the swap: before it, the key-anchor remap re-shifts the viewport mid-card.
     setState {
         copy(
             rates = list, emptySearch = emptySearch, contentVisible = !emptySearch,
