@@ -26,9 +26,9 @@ import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesDownloadItem
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.common.fragment.DescriptionDialogFragment
 import com.gnoemes.shikimori.presentation.view.common.fragment.ListDialogFragment
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.clipboardManager
 import com.gnoemes.shikimori.utils.putSetting
@@ -68,7 +68,7 @@ class SeriesFragment : Fragment(),
 
     companion object {
         fun newInstance(data: SeriesNavigationData) = SeriesFragment().withArgs { putParcelable(SERIES_NAVIGATION_DATA, data) }
-        private const val SERIES_NAVIGATION_DATA = "SERIES_NAVIGATION_DATA"
+        internal const val SERIES_NAVIGATION_DATA = "SERIES_NAVIGATION_DATA"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -95,12 +95,14 @@ class SeriesFragment : Fragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.localRouter = (parentFragment as RouterProvider).localRouter
         viewModel.start(navigationData())
         viewModel.onViewAttached()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.events.collect(::handleEvent)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.navigationEvents.collect { navigateNavigationEvent(it) }
         }
     }
 

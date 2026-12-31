@@ -19,17 +19,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.ui.common.ListUiState
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class FriendsFragment : Fragment(), BaseFragmentView {
@@ -61,9 +62,7 @@ class FriendsFragment : Fragment(), BaseFragmentView {
                             },
                         )
                         Box(Modifier.fillMaxWidth().weight(1f)) {
-                            FriendsScreen(viewModel = viewModel, onFriendClick = { id ->
-                                localRouter().navigateTo(KeyScreen(Screens.USER_DETAILS, id))
-                            })
+                            FriendsScreen(viewModel = viewModel, onFriendClick = viewModel::onUserClicked)
                         }
                     }
                 }
@@ -71,11 +70,16 @@ class FriendsFragment : Fragment(), BaseFragmentView {
         }
     }
 
-    override fun onBackPressed() {
-        localRouter().exit()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.navigationEvents.collect { navigateNavigationEvent(it) }
+        }
     }
 
-    private fun localRouter() = (parentFragment as RouterProvider).localRouter
+    override fun onBackPressed() {
+        (requireActivity() as MainActivity).navController?.popBackStack()
+    }
 
     override fun hideSoftInput() = Unit
 

@@ -11,11 +11,8 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.club.domain.Club
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.main.BottomScreens
-import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.user.domain.FavoriteList
@@ -37,6 +34,9 @@ import com.gnoemes.shikimori.entity.user.presentation.UserProfileAction
 import com.gnoemes.shikimori.entity.user.presentation.UserRateViewModel
 import com.gnoemes.shikimori.entity.user.presentation.UserStatisticItem
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -77,8 +77,8 @@ class UserProfileViewModel @Inject constructor(
     private val _state = MutableStateFlow(UserProfileUiState())
     val state: StateFlow<UserProfileUiState> = _state.asStateFlow()
 
-    private val _events = MutableSharedFlow<KeyScreen>(extraBufferCapacity = 1)
-    val events: SharedFlow<KeyScreen> = _events.asSharedFlow()
+    private val _events = MutableSharedFlow<NavigationEvent>(extraBufferCapacity = 1)
+    val events: SharedFlow<NavigationEvent> = _events.asSharedFlow()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
@@ -180,7 +180,7 @@ class UserProfileViewModel @Inject constructor(
     }
 
     fun onSettingsClicked() {
-        _events.tryEmit(KeyScreen(Screens.SETTINGS))
+        _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Settings))
     }
 
     fun onEditProfileClicked() {
@@ -190,7 +190,7 @@ class UserProfileViewModel @Inject constructor(
     fun onAction(action: UserProfileAction) {
         when (action) {
             is UserProfileAction.History -> onHistoryClicked()
-            is UserProfileAction.Bans -> onBansClicked()
+            is UserProfileAction.Bans -> Unit
             is UserProfileAction.About -> onAboutClicked()
             is UserProfileAction.Message -> onMessageClicked()
             is UserProfileAction.MessageBox -> onMessageBoxClicked()
@@ -203,7 +203,7 @@ class UserProfileViewModel @Inject constructor(
 
     private fun onRateClicked(anime: Boolean, status: RateStatus) {
         val data = RateNavigationData(userId, if (anime) Type.ANIME else Type.MANGA, status)
-        _events.tryEmit(KeyScreen(BottomScreens.RATES, data))
+        _events.tryEmit(NavigationEvent.SelectTab(BottomScreens.RATES, rateData = data))
     }
 
     private fun onFriendshipStatusChanged(newStatus: Boolean) {
@@ -221,15 +221,15 @@ class UserProfileViewModel @Inject constructor(
     private fun onMoreClicked(type: UserContentType) {
         when (type) {
             UserContentType.FRIENDS -> {
-                _events.tryEmit(KeyScreen(Screens.USER_FRIENDS, userId))
+                _events.tryEmit(NavigationEvent.UserFriends(userId))
                 analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_USER_FRIENDS)
             }
             UserContentType.CLUBS -> {
-                _events.tryEmit(KeyScreen(Screens.USER_CLUBS, userId))
+                _events.tryEmit(NavigationEvent.UserClubs(userId))
                 analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_USER_CLUBS)
             }
             UserContentType.FAVORITES -> {
-                _events.tryEmit(KeyScreen(Screens.USER_FAVORITES, userId))
+                _events.tryEmit(NavigationEvent.UserFavorites(userId))
                 analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_USER_FAVORITES)
             }
         }
@@ -249,13 +249,8 @@ class UserProfileViewModel @Inject constructor(
         _openUrls.tryEmit(url)
     }
 
-    private fun onBansClicked() {
-        _events.tryEmit(KeyScreen(Screens.USER_BANS, userId))
-        analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_USER_BANS)
-    }
-
     private fun onHistoryClicked() {
-        _events.tryEmit(KeyScreen(Screens.USER_HISTORY, UserHistoryNavigationData(userId, currentUser?.nickname)))
+        _events.tryEmit(NavigationEvent.UserHistory(UserHistoryNavigationData(userId, currentUser?.nickname)))
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_USER_HISTORY)
     }
 
@@ -279,45 +274,14 @@ class UserProfileViewModel @Inject constructor(
     fun onSignUp() = openAuth(AuthType.SIGN_UP)
 
     private fun openAuth(type: AuthType) {
-        _events.tryEmit(KeyScreen(Screens.AUTHORIZATION, type))
+        _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Authorization(type)))
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_AUTHORIZATION)
     }
 
     fun onContentClicked(type: Type, id: Long) {
-        when (type) {
-            Type.ANIME -> {
-                _events.tryEmit(KeyScreen(Screens.ANIME_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_ANIME)
-            }
-            Type.MANGA -> {
-                _events.tryEmit(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.MANGA)))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_MANGA)
-            }
-            Type.RANOBE -> {
-                _events.tryEmit(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.RANOBE)))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_RANOBE)
-            }
-            Type.CHARACTER -> {
-                _events.tryEmit(KeyScreen(Screens.CHARACTER_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_CHARACTER)
-            }
-            Type.USER -> {
-                _events.tryEmit(KeyScreen(Screens.USER_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_USER)
-            }
-            Type.PERSON -> {
-                _events.tryEmit(KeyScreen(Screens.PERSON_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_PERSON)
-            }
-            Type.TOPIC -> {
-                _events.tryEmit(KeyScreen(Screens.TOPIC_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
-            }
-            Type.CLUB -> {
-                _events.tryEmit(KeyScreen(Screens.CLUB_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_CLUB)
-            }
-            else -> Unit
+        contentEvent(type, id)?.let { (analytic, event) ->
+            analyticInteractor.logEvent(analytic)
+            _events.tryEmit(event)
         }
     }
 

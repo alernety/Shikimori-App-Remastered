@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.domain.calendar.CalendarInteractor
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -28,7 +30,7 @@ class CalendarFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val holder = CalendarStateHolder(interactor, converter, (parentFragment as RouterProvider).localRouter)
+        val holder = CalendarStateHolder(interactor, converter)
         stateHolder = holder
         return ComposeView(requireContext()).apply {
             setContent {
@@ -36,6 +38,13 @@ class CalendarFragment : Fragment() {
                     CalendarScreen(holder)
                 }
             }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            stateHolder?.events?.collect { navigateNavigationEvent(it) }
         }
     }
 

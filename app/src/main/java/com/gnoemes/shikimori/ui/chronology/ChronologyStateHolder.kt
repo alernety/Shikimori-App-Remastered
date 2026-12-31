@@ -15,18 +15,19 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.chronology.ChronologyViewModel
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.ui.chronology.converter.ChronologyViewModelConverter
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 
 class ChronologyStateHolder @Inject constructor(
@@ -43,19 +44,24 @@ class ChronologyStateHolder @Inject constructor(
     private var selectedItem: ChronologyViewModel? = null
     private var chronologyType: ChronologyType = ChronologyType.MAIN
 
-    private lateinit var router: Router
-    private lateinit var navigator: ChronologyNavigator
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
     private val disposables = CompositeDisposable()
 
     private val _state = MutableStateFlow(ChronologyUiState())
     val state: StateFlow<ChronologyUiState> = _state
 
-    fun init(router: Router, data: ChronologyNavigationData) {
-        this.router = router
-        navigator = ChronologyNavigator(router, analyticInteractor)
+    fun init(data: ChronologyNavigationData) {
         this.data = data
         chronologyType = settings.chronologyType
         loadMyUser()
+    }
+
+    internal fun openContent(type: Type, id: Long) {
+        contentEvent(type, id)?.let { (analytic, event) ->
+            analyticInteractor.logEvent(analytic)
+            _events.tryEmit(event)
+        }
     }
 
     fun destroy() {
@@ -150,7 +156,7 @@ class ChronologyStateHolder @Inject constructor(
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ onRefresh() }, this::processErrors)
                 .addToDisposables()
-        navigator.logEvent(AnalyticEvent.RATE_DROP_MENU)
+        analyticInteractor.logEvent(AnalyticEvent.RATE_DROP_MENU)
     }
 
     private fun createRate(item: ChronologyViewModel, newStatus: RateStatus) {
@@ -179,12 +185,15 @@ class ChronologyStateHolder @Inject constructor(
 
     fun onEvent(event: ChronologyEvent) {
         when (event) {
-            is ChronologyEvent.ContentClicked -> navigator.openContent(event.item.type, event.item.id)
+            is ChronologyEvent.ContentClicked -> openContent(event.item.type, event.item.id)
             is ChronologyEvent.StatusRequested -> onShowStatusDialog(event.id)
             is ChronologyEvent.StatusChanged -> onChangeRateStatus(event.id, event.newStatus)
             ChronologyEvent.StatusDialogClosed -> setState { copy(statusDialogRequest = null) }
-            ChronologyEvent.WebClicked -> navigator.openWeb(getUrl())
-            ChronologyEvent.ShareClicked -> router.navigateTo(KeyScreen(Screens.SHARE, getUrl()))
+            ChronologyEvent.WebClicked -> getUrl()?.let {
+                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_WEB)
+                _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Web(it)))
+            }
+            ChronologyEvent.ShareClicked -> _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Share(getUrl())))
             ChronologyEvent.Refresh -> onRefresh()
         }
     }

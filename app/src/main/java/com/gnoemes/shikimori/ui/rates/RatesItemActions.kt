@@ -69,15 +69,15 @@ internal fun RatesStateHolder.onPinRate(rate: RateViewModel) {
 internal fun RatesStateHolder.onOpenRandom() {
     val item = items.shuffled().firstOrNull()
     if (item != null) {
-        if (item.anime != null) navigator.openContent(Type.ANIME, item.anime.id)
-        else if (item.manga != null) navigator.openContent(Type.MANGA, item.manga.id)
+        if (item.anime != null) openContent(Type.ANIME, item.anime.id)
+        else if (item.manga != null) openContent(Type.MANGA, item.manga.id)
     } else setState { copy(errorMessage = resourceProvider.emptyMessage) }
 }
 
 internal fun RatesStateHolder.onEditRate(rate: RateViewModel) {
     val userRate = getUserRate(rate.rawRate)
     setState { copy(editRateRequest = EditRateRequest(rate.name, rate.type == Type.ANIME, userRate)) }
-    navigator.logEvent(AnalyticEvent.RATE_DIALOG)
+    logEvent(AnalyticEvent.RATE_DIALOG)
 }
 
 internal fun RatesStateHolder.getUserRate(rate: Rate?) = UserRate(
@@ -132,7 +132,7 @@ internal fun RatesStateHolder.watchOnlineOrOpenList(rate: Rate, settings: Transl
             else anime.name
     val episodesAired = if (anime.status == Status.RELEASED) anime.episodes else anime.episodesAired
     val navigationData = SeriesNavigationData(settings.animeId, anime.image, name, anime.name, rate.id, episodesAired, progress)
-    navigator.openSeries(navigationData)
+    openSeries(navigationData)
 }
 
 internal fun RatesStateHolder.onChangeRateStatus(id: Long, newStatus: RateStatus) {
@@ -145,7 +145,7 @@ internal fun RatesStateHolder.onChangeRateStatus(id: Long, newStatus: RateStatus
 
         val task = Task {
             subscribeAndRefresh(ratesInteractor.changeRateStatus(id, newStatus), id)
-            navigator.logEvent(AnalyticEvent.RATE_DROP_MENU)
+            logEvent(AnalyticEvent.RATE_DROP_MENU)
         }
         taskInteractor.newTask(task)
                 .observeOn(AndroidSchedulers.mainThread())

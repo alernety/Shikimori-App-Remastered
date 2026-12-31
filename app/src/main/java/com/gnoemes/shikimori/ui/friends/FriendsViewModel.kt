@@ -8,10 +8,12 @@ import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.ui.common.ListUiState
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +28,13 @@ class FriendsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val userId: Long = savedStateHandle[AppExtras.ARGUMENT_USER_ID] ?: 0L
+
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
+
+    fun onUserClicked(id: Long) {
+        _navigationEvents.tryEmit(NavigationEvent.UserDetails(id))
+    }
 
     private val _state = MutableStateFlow<ListUiState<FriendItem>>(ListUiState.Loading)
     val state: StateFlow<ListUiState<FriendItem>> = _state.asStateFlow()
