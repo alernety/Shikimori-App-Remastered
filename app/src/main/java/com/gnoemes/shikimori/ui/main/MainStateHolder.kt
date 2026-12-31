@@ -54,7 +54,7 @@ class MainStateHolder @Inject constructor(
     val state: StateFlow<MainState> = _state.asStateFlow()
 
     private val tabHosts = mutableMapOf<String, TabHost>()
-    private val _rootActions = MutableSharedFlow<String>()
+    private val _rootActions = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val rootActions: SharedFlow<String> = _rootActions.asSharedFlow()
     private val syncDisposable = CompositeDisposable()
     private val handler = Handler(Looper.getMainLooper())
