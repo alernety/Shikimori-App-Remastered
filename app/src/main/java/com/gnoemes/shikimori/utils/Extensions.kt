@@ -195,7 +195,7 @@ fun <T> Single<T>.appendLoadingLogic(viewState: BaseView): Single<T> =
                 .doOnSuccess { viewState.showContent(true) }
                 //content was hidden on subscribe, so a failure that nobody recognises used to leave
                 //the screen blank for good. Errors that do have a view of their own - network and
-                //http codes - hide it again in BaseNetworkPresenter.processErrors.
+                //http codes - hide it again in the presenter's error handling.
                 .doOnError { viewState.showContent(true) }
 
 fun <T> Single<T>.appendLightLoadingLogic(viewState: BaseView): Single<T> =

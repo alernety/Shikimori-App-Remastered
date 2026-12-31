@@ -28,7 +28,7 @@ class App : Application() {
 
 /**
  * RxJava sends an error here when its subscriber is already gone. That happens routinely in
- * this app: `BaseNavigationPresenter.onDestroy` clears its `CompositeDisposable` while parses are
+ * this app: a screen's presenter clears its `CompositeDisposable` while parses are
  * still in flight, so leaving a screen mid-parse orphans the error. With no handler installed
  * RxJava rethrows it on the scheduler thread and the **process dies** - which is why a
  * third-party site changing its html could take the whole app down.
@@ -39,7 +39,7 @@ class App : Application() {
  * changed, which is precisely the case this exists to survive.
  *
  * This only affects errors that could **not** be delivered. An error arriving while its screen
- * is alive still goes to `BaseNetworkPresenter.processErrors` and is shown to the user as
+ * is alive still goes to the screen's own error handling and is shown to the user as
  * before - this changes nothing there.
  *
  * Runs on arbitrary threads, so it must only log: no ui, no navigation.

@@ -32,7 +32,6 @@ ext.versions = [
         gson              : '2.11.0',
         urlConnection     : '5.3.0',
 
-        cicerone          : '5.1.1',
         // storIO removed - migrated to Room
         jodaDateTime      : '2.12.7',
         moxy              : '2.2.2',
