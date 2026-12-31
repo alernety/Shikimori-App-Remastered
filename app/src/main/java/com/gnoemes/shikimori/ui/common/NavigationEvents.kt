@@ -131,7 +131,8 @@ fun activityIntent(context: Context?, request: ActivityRequest): Intent? = when 
 fun NavController.navigateEvent(
         event: NavigationEvent,
         context: Context,
-        onSelectTab: (screenKey: String, searchData: SearchNavigationData?, rateData: RateNavigationData?) -> Unit
+        onSelectTab: (screenKey: String, searchData: SearchNavigationData?, rateData: RateNavigationData?) -> Unit,
+        onBack: () -> Unit
 ) {
     when (event) {
         is NavigationEvent.AnimeDetails -> navigate("${Screens.ANIME_DETAILS}/${event.id}")
@@ -150,14 +151,16 @@ fun NavController.navigateEvent(
         is NavigationEvent.Chronology -> withArgument(Screens.CHRONOLOGY, event.data)
         is NavigationEvent.Topics -> navigate("${Screens.TOPICS}?type=${event.type.name}")
         is NavigationEvent.SelectTab -> onSelectTab(event.screenKey, event.searchData, event.rateData)
-        is NavigationEvent.OpenActivity -> activityIntent(context, event.request)?.let { context.startActivity(it) }
-        NavigationEvent.PopBack -> popBackStack()
+        is NavigationEvent.OpenActivity -> activityIntent(context, event.request)?.let { intent ->
+            if (intent.resolveActivity(context.packageManager) != null) context.startActivity(intent)
+        }
+        NavigationEvent.PopBack -> onBack()
     }
 }
 
 private fun NavController.withArgument(route: String, data: Parcelable) {
     navigate(route)
-    currentBackStackEntry?.arguments?.putParcelable(ARG_DATA, data)
+    currentBackStackEntry?.savedStateHandle?.set(ARG_DATA, data)
 }
 
 fun NavController.navigateTab(
@@ -171,16 +174,21 @@ fun NavController.navigateTab(
         launchSingleTop = true
         if (!hasPayload) restoreState = true
     }
-    currentBackStackEntry?.arguments?.apply {
-        searchData?.let { putParcelable(ARG_SEARCH_DATA, it) }
-        rateData?.let { putParcelable(ARG_RATE_DATA, it) }
+    currentBackStackEntry?.savedStateHandle?.apply {
+        searchData?.let { set(ARG_SEARCH_DATA, it) }
+        rateData?.let { set(ARG_RATE_DATA, it) }
     }
 }
 
 fun Fragment.navigateNavigationEvent(event: NavigationEvent) {
     val activity = requireActivity() as? MainActivity ?: return
     val controller = activity.navController ?: return
-    controller.navigateEvent(event, requireContext()) { screenKey, searchData, rateData ->
-        activity.mainStateHolder.selectTab(screenKey, searchData, rateData)
-    }
+    controller.navigateEvent(
+            event = event,
+            context = requireContext(),
+            onSelectTab = { screenKey, searchData, rateData ->
+                activity.mainStateHolder.selectTab(screenKey, searchData, rateData)
+            },
+            onBack = { activity.mainStateHolder.onBackPressed() }
+    )
 }
