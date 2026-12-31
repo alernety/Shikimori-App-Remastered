@@ -238,8 +238,6 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:" + versions.androidXTestJunit
     androidTestImplementation "androidx.test.espresso:espresso-core:" + versions.espressoCore
 
-    // Replaced by source in com.infideap.drawerbehavior.AdvanceDrawerLayout
-    // implementation files("../libs/drawer-behavior-0.0.5.aar")
 }
 
 task generateChangelog {
