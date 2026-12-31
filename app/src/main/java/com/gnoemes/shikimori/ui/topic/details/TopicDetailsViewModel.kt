@@ -87,7 +87,7 @@ class TopicDetailsViewModel(
     fun onContentClicked(type: Type, contentId: Long) {
         contentEvent(type, contentId)?.let { (analytic, event) ->
             analytics?.logEvent(analytic)
-            _events.tryEmit(event)
+            _events.trySend(event)
         }
     }
 

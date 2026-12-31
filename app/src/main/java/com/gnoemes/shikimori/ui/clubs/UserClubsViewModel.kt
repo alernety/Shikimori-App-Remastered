@@ -33,7 +33,7 @@ class UserClubsViewModel @Inject constructor(
     val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     fun onClubClicked(id: Long) {
-        _navigationEvents.tryEmit(NavigationEvent.ClubDetails(id))
+        _navigationEvents.trySend(NavigationEvent.ClubDetails(id))
     }
 
     private val _state = MutableStateFlow<ListUiState<ClubItem>>(ListUiState.Loading)

@@ -70,7 +70,7 @@ class TopicListViewModel(
     fun onContentClicked(type: Type, id: Long) {
         contentEvent(type, id)?.let { (analytic, event) ->
             analytics?.logEvent(analytic)
-            _events.tryEmit(event)
+            _events.trySend(event)
         }
     }
 

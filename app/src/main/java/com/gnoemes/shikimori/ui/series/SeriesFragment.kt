@@ -35,6 +35,7 @@ import com.gnoemes.shikimori.utils.putSetting
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @AndroidEntryPoint
 class SeriesFragment : Fragment(),
@@ -102,7 +103,7 @@ class SeriesFragment : Fragment(),
             viewModel.events.collect(::handleEvent)
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.navigationEvents.collect { navigateNavigationEvent(it) }
+            viewModel.navigationEvents.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 

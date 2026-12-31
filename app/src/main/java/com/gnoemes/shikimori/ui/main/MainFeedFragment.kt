@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -66,13 +67,13 @@ class MainFeedFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
-            newsViewModel.events.collect { navigateNavigationEvent(it) }
+            newsViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            myClubsViewModel.events.collect { navigateNavigationEvent(it) }
+            myClubsViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            forumViewModel.events.collect { navigateNavigationEvent(it) }
+            forumViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 

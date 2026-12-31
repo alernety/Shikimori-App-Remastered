@@ -34,7 +34,7 @@ class FavoritesViewModel @Inject constructor(
     val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     fun onContentClicked(type: Type, id: Long) {
-        contentEvent(type, id)?.let { (_, event) -> _navigationEvents.tryEmit(event) }
+        contentEvent(type, id)?.let { (_, event) -> _navigationEvents.trySend(event) }
     }
 
     private val _state = MutableStateFlow<ListUiState<FavoriteCategory>>(ListUiState.Loading)

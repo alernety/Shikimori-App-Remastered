@@ -18,6 +18,7 @@ import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @AndroidEntryPoint
 class PersonFragment : Fragment() {
@@ -50,7 +51,7 @@ class PersonFragment : Fragment() {
 
         arguments?.getLong(AppExtras.ARGUMENT_PERSON_ID)?.let { viewModel.start(it) }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.events.collect { navigateNavigationEvent(it) }
+            viewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 }

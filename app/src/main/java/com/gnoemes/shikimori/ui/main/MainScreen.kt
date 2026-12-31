@@ -31,6 +31,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -65,7 +66,7 @@ private class TabHostAdapter(
 
     override val hasInnerBackStack: Boolean
         get() {
-            val entries = navController.currentBackStack
+            val entries: List<NavBackStackEntry> = navController.currentBackStack.value
             val index = entries.indexOfFirst { it.destination.route == screenKey }
             return index != -1 && index < entries.size - 1
         }
@@ -113,7 +114,7 @@ fun MainScreen(
         state: MainState,
         onEvent: (MainEvent) -> Unit,
         onBackPress: () -> Unit,
-        navController: NavController? = null,
+        navController: NavHostController? = null,
         mainStateHolder: MainStateHolder? = null,
         content: (@Composable (String) -> Unit)? = null
 ) {

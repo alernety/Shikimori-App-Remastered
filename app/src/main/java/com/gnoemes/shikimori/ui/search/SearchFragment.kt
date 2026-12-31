@@ -20,6 +20,7 @@ import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -57,7 +58,7 @@ class SearchFragment : Fragment(), TabRootFragment {
             stateHolder.init(data)
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            stateHolder.events.collect { navigateNavigationEvent(it) }
+            stateHolder.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             (requireActivity() as MainActivity).mainStateHolder.rootActions

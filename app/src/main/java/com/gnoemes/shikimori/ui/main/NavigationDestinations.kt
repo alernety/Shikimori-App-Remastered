@@ -7,6 +7,7 @@ import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
+import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -17,12 +18,14 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
+import com.gnoemes.shikimori.ui.character.CharacterFragment
 import com.gnoemes.shikimori.ui.chronology.ChronologyFragment
 import com.gnoemes.shikimori.ui.clubs.UserClubsFragment
 import com.gnoemes.shikimori.ui.common.ARG_DATA
 import com.gnoemes.shikimori.ui.details.DetailsFragment
 import com.gnoemes.shikimori.ui.favorites.FavoritesFragment
 import com.gnoemes.shikimori.ui.friends.FriendsFragment
+import com.gnoemes.shikimori.ui.person.PersonFragment
 import com.gnoemes.shikimori.ui.series.SeriesFragment
 import com.gnoemes.shikimori.ui.similar.SimilarFragment
 import com.gnoemes.shikimori.ui.topic.details.TopicFragment
@@ -44,7 +47,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 DetailsFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_ANIME_ID to entry.arguments?.getLong("animeId") ?: 0L)
+                arguments = bundleOf(AppExtras.ARGUMENT_ANIME_ID to (entry.arguments?.getLong("animeId") ?: 0L))
         )
     }
     composable(
@@ -60,7 +63,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 CharacterFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_CHARACTER_ID to entry.arguments?.getLong("characterId") ?: 0L)
+                arguments = bundleOf(AppExtras.ARGUMENT_CHARACTER_ID to (entry.arguments?.getLong("characterId") ?: 0L))
         )
     }
     composable(
@@ -69,7 +72,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 PersonFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_PERSON_ID to entry.arguments?.getLong("personId") ?: 0L)
+                arguments = bundleOf(AppExtras.ARGUMENT_PERSON_ID to (entry.arguments?.getLong("personId") ?: 0L))
         )
     }
     composable(
@@ -78,7 +81,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 UserProfileFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to entry.arguments?.getLong("userId") ?: Constants.NO_ID)
+                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to (entry.arguments?.getLong("userId") ?: Constants.NO_ID))
         )
     }
     composable(
@@ -87,7 +90,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 TopicFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_TOPIC_ID to entry.arguments?.getLong("topicId") ?: Constants.NO_ID)
+                arguments = bundleOf(AppExtras.ARGUMENT_TOPIC_ID to (entry.arguments?.getLong("topicId") ?: Constants.NO_ID))
         )
     }
     composable(
@@ -100,7 +103,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 FriendsFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to entry.arguments?.getLong("userId") ?: Constants.NO_ID)
+                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to (entry.arguments?.getLong("userId") ?: Constants.NO_ID))
         )
     }
     composable(
@@ -109,7 +112,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 UserClubsFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to entry.arguments?.getLong("userId") ?: Constants.NO_ID)
+                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to (entry.arguments?.getLong("userId") ?: Constants.NO_ID))
         )
     }
     composable(
@@ -118,7 +121,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
     ) { entry ->
         AndroidFragment(
                 FavoritesFragment::class.java,
-                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to entry.arguments?.getLong("userId") ?: Constants.NO_ID)
+                arguments = bundleOf(AppExtras.ARGUMENT_USER_ID to (entry.arguments?.getLong("userId") ?: Constants.NO_ID))
         )
     }
     composable(

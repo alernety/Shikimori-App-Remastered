@@ -10,7 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
@@ -41,7 +41,7 @@ class MainActivity : BaseThemedActivity() {
     @Inject
     lateinit var mainStateHolder: MainStateHolder
 
-    var navController: NavController? = null
+    var navController: NavHostController? = null
         private set
 
     @Inject

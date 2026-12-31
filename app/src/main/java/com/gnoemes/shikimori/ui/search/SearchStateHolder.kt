@@ -77,7 +77,7 @@ class SearchStateHolder @Inject constructor(
     internal fun openContent(type: Type, id: Long) {
         contentEvent(type, id)?.let { (analytic, event) ->
             analyticInteractor.logEvent(analytic)
-            _events.tryEmit(event)
+            _events.trySend(event)
         }
     }
 
@@ -94,7 +94,7 @@ class SearchStateHolder @Inject constructor(
             SearchEvent.LoadMore -> loadNextPage()
             SearchEvent.Refresh -> onRefresh()
             is SearchEvent.ContentClicked -> openContent(event.item.type, event.item.id)
-            SearchEvent.BackClicked -> _events.tryEmit(NavigationEvent.PopBack)
+            SearchEvent.BackClicked -> _events.trySend(NavigationEvent.PopBack)
             SearchEvent.FilterClicked -> onFilterClicked()
             SearchEvent.FilterDialogClosed -> closeFilterDialog()
             is SearchEvent.FilterChipClicked -> onFilterChipClicked(event.key, event.item)

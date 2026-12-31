@@ -68,7 +68,7 @@ class SimilarViewModel @Inject constructor(
     }
 
     fun onBack() {
-        _navigationEvents.tryEmit(NavigationEvent.PopBack)
+        _navigationEvents.trySend(NavigationEvent.PopBack)
     }
 
     fun onRefresh() {
@@ -78,7 +78,7 @@ class SimilarViewModel @Inject constructor(
     fun onContentClicked(type: Type, id: Long) {
         contentEvent(type, id)?.let { (analytic, event) ->
             logEvent(analytic)
-            _navigationEvents.tryEmit(event)
+            _navigationEvents.trySend(event)
         }
     }
 

@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.domain.rates.RateChangesInteractor
 import com.gnoemes.shikimori.domain.rates.RatesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
+import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ContentException
@@ -125,18 +126,18 @@ class RatesStateHolder @Inject constructor(
     internal fun openContent(type: Type, id: Long) {
         contentEvent(type, id)?.let { (analytic, event) ->
             analyticInteractor.logEvent(analytic)
-            _events.tryEmit(event)
+            _events.trySend(event)
         }
     }
 
     internal fun openSeries(data: SeriesNavigationData) {
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_ANIME_TRANSLATIONS_FROM_RATES)
-        _events.tryEmit(NavigationEvent.Series(data))
+        _events.trySend(NavigationEvent.Series(data))
     }
 
     internal fun openAuth(authType: AuthType) {
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_AUTHORIZATION)
-        _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Authorization(authType)))
+        _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Authorization(authType)))
     }
 
     internal fun logEvent(event: AnalyticEvent) {
