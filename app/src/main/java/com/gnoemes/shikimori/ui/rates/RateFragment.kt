@@ -9,17 +9,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.base.fragment.TabRootFragment
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.main.MainEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -68,7 +71,15 @@ class RateFragment : Fragment(), TabRootFragment {
         if (!initialized) {
             initialized = true
             val data = arguments?.getParcelable<RateNavigationData>(AppExtras.ARGUMENT_RATE_DATA)
-            stateHolder.init((parentFragment as RouterProvider).localRouter, data)
+            stateHolder.init(data)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            stateHolder.events.collect { navigateNavigationEvent(it) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            (requireActivity() as MainActivity).mainStateHolder.rootActions
+                    .filter { it == BottomScreens.RATES }
+                    .collect { stateHolder.onEvent(RatesEvent.OpenRandom) }
         }
     }
 

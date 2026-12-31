@@ -10,9 +10,11 @@ import com.gnoemes.shikimori.entity.club.domain.Club
 import com.gnoemes.shikimori.entity.club.domain.ClubCommentPolicy
 import com.gnoemes.shikimori.entity.club.domain.ClubPolicy
 import com.gnoemes.shikimori.ui.common.ListUiState
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +28,13 @@ class UserClubsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val userId: Long = savedStateHandle[AppExtras.ARGUMENT_USER_ID] ?: 0L
+
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
+
+    fun onClubClicked(id: Long) {
+        _navigationEvents.tryEmit(NavigationEvent.ClubDetails(id))
+    }
 
     private val _state = MutableStateFlow<ListUiState<ClubItem>>(ListUiState.Loading)
     val state: StateFlow<ListUiState<ClubItem>> = _state.asStateFlow()

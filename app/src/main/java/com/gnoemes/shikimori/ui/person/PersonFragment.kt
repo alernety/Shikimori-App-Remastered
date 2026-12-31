@@ -10,20 +10,19 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
-import ru.terrakok.cicerone.Router
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class PersonFragment : Fragment() {
 
     private val viewModel: PersonViewModel by viewModels()
-
-    private val router: Router?
-        get() = (parentFragment as? RouterProvider)?.localRouter
 
     companion object {
         fun newInstance(id: Long) = PersonFragment().withArgs { putLong(AppExtras.ARGUMENT_PERSON_ID, id) }
@@ -37,10 +36,10 @@ class PersonFragment : Fragment() {
                         val state by viewModel.state.collectAsStateWithLifecycle()
                         PersonScreen(
                                 state = state,
-                                onBack = { router?.exit() },
-                                onContentClicked = { item -> viewModel.onContentClicked(item)?.also { router?.navigateTo(it) } },
-                                onLinkClicked = { type, id -> viewModel.onContentClicked(type, id)?.also { router?.navigateTo(it) } },
-                                onOpenInBrowser = { viewModel.onOpenInBrowser()?.also { router?.navigateTo(it) } }
+                                onBack = { (requireActivity() as MainActivity).navController?.popBackStack() },
+                                onContentClicked = viewModel::onContentClicked,
+                                onLinkClicked = viewModel::onContentClicked,
+                                onOpenInBrowser = viewModel::onOpenInBrowser
                         )
                     }
                 }
@@ -50,5 +49,8 @@ class PersonFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         arguments?.getLong(AppExtras.ARGUMENT_PERSON_ID)?.let { viewModel.start(it) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.events.collect { navigateNavigationEvent(it) }
+        }
     }
 }

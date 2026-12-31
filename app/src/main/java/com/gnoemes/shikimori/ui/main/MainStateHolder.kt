@@ -11,8 +11,11 @@ import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
@@ -20,7 +23,9 @@ import javax.inject.Inject
 data class MainState(
         val selectedTab: String = BottomScreens.RATES,
         val showExitHint: Boolean = false,
-        val exitRequested: Boolean = false
+        val exitRequested: Boolean = false,
+        val pendingSearchData: SearchNavigationData? = null,
+        val pendingRateData: RateNavigationData? = null
 )
 
 sealed interface MainEvent {
@@ -49,8 +54,8 @@ class MainStateHolder @Inject constructor(
     val state: StateFlow<MainState> = _state.asStateFlow()
 
     private val tabHosts = mutableMapOf<String, TabHost>()
-    private var pendingSearchData: SearchNavigationData? = null
-    private var pendingRateData: RateNavigationData? = null
+    private val _rootActions = MutableSharedFlow<String>()
+    val rootActions: SharedFlow<String> = _rootActions.asSharedFlow()
     private val syncDisposable = CompositeDisposable()
     private val handler = Handler(Looper.getMainLooper())
     private val resetExitHint = Runnable { _state.update { it.copy(showExitHint = false) } }
@@ -70,15 +75,19 @@ class MainStateHolder @Inject constructor(
     }
 
     fun consumePendingSearchData(): SearchNavigationData? {
-        val data = pendingSearchData
-        pendingSearchData = null
+        val data = state.value.pendingSearchData
+        _state.update { it.copy(pendingSearchData = null) }
         return data
     }
 
     fun consumePendingRateData(): RateNavigationData? {
-        val data = pendingRateData
-        pendingRateData = null
+        val data = state.value.pendingRateData
+        _state.update { it.copy(pendingRateData = null) }
         return data
+    }
+
+    fun emitTabRootAction(screenKey: String) {
+        _rootActions.tryEmit(screenKey)
     }
 
     fun registerTabHost(screenKey: String, host: TabHost) {
@@ -111,8 +120,7 @@ class MainStateHolder @Inject constructor(
     }
 
     private fun selectTab(screenKey: String, searchData: SearchNavigationData?, rateData: RateNavigationData?) {
-        pendingSearchData = searchData
-        pendingRateData = rateData
+        _state.update { it.copy(pendingSearchData = searchData, pendingRateData = rateData) }
         if (screenKey == BottomScreens.MORE) {
             tabHosts[screenKey]?.invokeTabRootActionOrClearBackStack()
         }

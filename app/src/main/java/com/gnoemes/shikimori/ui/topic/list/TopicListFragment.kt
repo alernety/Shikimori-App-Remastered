@@ -15,20 +15,22 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
-import ru.terrakok.cicerone.Router
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -51,9 +53,6 @@ class TopicListFragment : Fragment() {
 
     private lateinit var viewModel: TopicListViewModel
 
-    private val router: Router
-        get() = (parentFragment as RouterProvider).localRouter
-
     private val type: ForumType
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             @Suppress("DEPRECATION")
@@ -65,7 +64,7 @@ class TopicListFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel = TopicListViewModel(interactor, converter, resourceProvider, type, router, analytics) { message ->
+        viewModel = TopicListViewModel(interactor, converter, resourceProvider, type, analytics) { message ->
             message?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show() }
         }
     }
@@ -82,7 +81,7 @@ class TopicListFragment : Fragment() {
                     Column(Modifier.fillMaxSize()) {
                         ShikimoriTopBar(
                             title = stringResource(R.string.app_name),
-                            onBack = { router.exit() },
+                            onBack = { (requireActivity() as MainActivity).navController?.popBackStack() },
                         )
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             TopicListScreen(viewModel, dateTimeConverter)
@@ -90,6 +89,13 @@ class TopicListFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.events.collect { navigateNavigationEvent(it) }
         }
     }
 

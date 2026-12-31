@@ -10,8 +10,7 @@ import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesSyncInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.entity.series.domain.Episode
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationMenu
@@ -38,7 +37,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 
 @HiltViewModel
@@ -61,7 +59,8 @@ class SeriesViewModel @Inject constructor(
     private val _events = Channel<SeriesEvent>(Channel.UNLIMITED)
     val events: Flow<SeriesEvent> = _events.receiveAsFlow()
 
-    var localRouter: Router? = null
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     internal lateinit var navigationData: SeriesNavigationData
     private lateinit var type: TranslationType
@@ -128,7 +127,9 @@ class SeriesViewModel @Inject constructor(
         if (isWatchSession) loadWithEpisode()
     }
 
-    fun onBack() = localRouter?.exit()
+    fun onBack() {
+        _navigationEvents.tryEmit(NavigationEvent.PopBack)
+    }
 
     fun onRefresh() = loadWithEpisode()
 
@@ -387,7 +388,7 @@ class SeriesViewModel @Inject constructor(
     }
 
     private fun onTopicClicked(id: Long) {
-        localRouter?.navigateTo(KeyScreen(Screens.TOPIC_DETAILS, id))
+        _navigationEvents.tryEmit(NavigationEvent.TopicDetails(id))
         logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
     }
 

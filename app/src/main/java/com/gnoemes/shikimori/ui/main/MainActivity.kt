@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.gnoemes.shikimori.R
@@ -39,6 +41,9 @@ class MainActivity : BaseThemedActivity() {
     @Inject
     lateinit var mainStateHolder: MainStateHolder
 
+    var navController: NavController? = null
+        private set
+
     @Inject
     lateinit var updateRepository: UpdateCheckRepository
 
@@ -63,7 +68,15 @@ class MainActivity : BaseThemedActivity() {
             val state by mainStateHolder.state.collectAsState()
 
             ShikimoriAppTheme {
-                MainScreen(state = state, onEvent = mainStateHolder::onEvent, onBackPress = mainStateHolder::onBackPressed)
+                val controller = rememberNavController()
+                navController = controller
+                MainScreen(
+                        state = state,
+                        onEvent = mainStateHolder::onEvent,
+                        onBackPress = mainStateHolder::onBackPressed,
+                        navController = controller,
+                        mainStateHolder = mainStateHolder
+                )
 
                 LaunchedEffect(state.exitRequested) {
                     if (state.exitRequested) finish()

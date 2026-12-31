@@ -9,10 +9,9 @@ import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.ui.common.toListFailure
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 import com.gnoemes.shikimori.entity.similar.presentation.SimilarViewModel as SimilarItem
 
@@ -49,7 +47,8 @@ class SimilarViewModel @Inject constructor(
     private val _events = Channel<SimilarEvent>(Channel.UNLIMITED)
     val events: Flow<SimilarEvent> = _events.receiveAsFlow()
 
-    var localRouter: Router? = null
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     private lateinit var navigationData: CommonNavigationData
     private var userId: Long? = null
@@ -69,7 +68,7 @@ class SimilarViewModel @Inject constructor(
     }
 
     fun onBack() {
-        localRouter?.exit()
+        _navigationEvents.tryEmit(NavigationEvent.PopBack)
     }
 
     fun onRefresh() {
@@ -77,20 +76,9 @@ class SimilarViewModel @Inject constructor(
     }
 
     fun onContentClicked(type: Type, id: Long) {
-        when (type) {
-            Type.ANIME -> {
-                localRouter?.navigateTo(KeyScreen(Screens.ANIME_DETAILS, id))
-                logEvent(AnalyticEvent.NAVIGATION_DETAILS_ANIME)
-            }
-            Type.MANGA -> {
-                localRouter?.navigateTo(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.MANGA)))
-                logEvent(AnalyticEvent.NAVIGATION_DETAILS_MANGA)
-            }
-            Type.RANOBE -> {
-                localRouter?.navigateTo(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.RANOBE)))
-                logEvent(AnalyticEvent.NAVIGATION_DETAILS_RANOBE)
-            }
-            else -> Unit
+        contentEvent(type, id)?.let { (analytic, event) ->
+            logEvent(analytic)
+            _navigationEvents.tryEmit(event)
         }
     }
 

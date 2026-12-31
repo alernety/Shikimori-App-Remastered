@@ -9,11 +9,14 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -24,11 +27,8 @@ class ChronologyFragment : Fragment() {
 
     private var initialized = false
 
-    private val router
-        get() = (parentFragment as? RouterProvider)?.localRouter
-
     companion object {
-        private const val DATA_KEY = "DATA_KEY"
+        internal const val DATA_KEY = "DATA_KEY"
 
         fun newInstance(data: ChronologyNavigationData) = ChronologyFragment().withArgs {
             putParcelable(DATA_KEY, data)
@@ -44,7 +44,7 @@ class ChronologyFragment : Fragment() {
                         ChronologyScreen(
                                 state = state,
                                 onEvent = { stateHolder.onEvent(it) },
-                                onBack = { router?.exit() }
+                                onBack = { (requireActivity() as MainActivity).navController?.popBackStack() }
                         )
                     }
                 }
@@ -55,7 +55,10 @@ class ChronologyFragment : Fragment() {
         if (!initialized) {
             initialized = true
             val data = arguments?.getParcelable<ChronologyNavigationData>(DATA_KEY)!!
-            stateHolder.init(router!!, data)
+            stateHolder.init(data)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            stateHolder.events.collect { navigateNavigationEvent(it) }
         }
     }
 
