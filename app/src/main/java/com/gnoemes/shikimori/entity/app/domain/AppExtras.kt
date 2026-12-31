@@ -1,7 +1,6 @@
 package com.gnoemes.shikimori.entity.app.domain
 
 object AppExtras {
-    const val ARGUMENT_SELECT_TAB = "ARGUMENT_SELECT_TAB"
     const val ARGUMENT_DIALOG = "ARGUMENT_DIALOG"
     const val ARGUMENT_ANIME_ID = "ARGUMENT_ANIME_ID"
     const val ARGUMENT_GENRE = "ARGUMENT_GENRE"

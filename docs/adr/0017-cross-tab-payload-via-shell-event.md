@@ -11,3 +11,7 @@ ADR-0011 splits navigation: the NavHost owns the tab line, each tab's Cicerone r
 
 - `MainStateHolder` is the single channel for cross-tab data; the payload is one-shot, so re-selecting the tab does not replay it.
 - Extends ADR-0011 without introducing a second navigation system.
+
+## Amendment
+
+Route arguments superseded the stash channel. Cross-tab payloads now ride the typed route arguments of the single NavHost graph (ADR-0019): `navigateTab` puts `searchData`/`rateData` on the destination's back stack entry at navigation time, and the destination consumes them once. `MainStateHolder`'s stash fields remain only as the carrier from `MainEvent.SelectTab` to the shell's `navigateTab` call; its `consumePendingSearchData`/`consumePendingRateData` read API survives only as the frozen-test contract — the destination-tab consumer (`TabHostFragment`) is deleted, and production navigation no longer reads the stash.

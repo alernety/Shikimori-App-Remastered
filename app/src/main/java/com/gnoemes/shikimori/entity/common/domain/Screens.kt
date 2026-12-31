@@ -10,26 +10,12 @@ object Screens {
     const val TOPIC_DETAILS = "TOPIC_DETAILS"
     const val CLUB_DETAILS = "CLUB_DETAILS"
 
-    const val AUTHORIZATION = "AUTHORIZATION"
-    const val WELCOME = "WELCOME"
-    const val MAIN = "MAIN"
-    const val WEB = "WEB"
-    const val SETTINGS = "SETTINGS"
-    const val SHARE = "SHARE"
-    const val SCREENSHOTS = "SCREENSHOTS"
-
     const val TOPICS = "TOPICS"
-    const val EPISODES = "EPISODES"
     const val SERIES = "SERIES"
     const val USER_HISTORY = "USER_HISTORY"
-    const val USER_BANS = "USER_BANS"
     const val USER_FRIENDS = "USER_FRIENDS"
     const val USER_CLUBS = "USER_CLUBS"
     const val USER_FAVORITES = "USER_FAVORITES"
     const val SIMILAR = "SIMILAR"
     const val CHRONOLOGY = "CHRONOLOGY"
-
-    const val WEB_PLAYER = "WEB_PLAYER"
-    const val EMBEDDED_PLAYER = "EMBEDDED_PLAYER"
-    const val EXTERNAL_PLAYER = "EXTERNAL_PLAYER"
 }
