@@ -13,7 +13,6 @@ import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
-import com.gnoemes.shikimori.presentation.view.base.fragment.TabRootFragment
 import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
@@ -25,7 +24,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class SearchFragment : Fragment(), TabRootFragment {
+class SearchFragment : Fragment() {
 
     @Inject
     lateinit var stateHolder: SearchStateHolder
@@ -70,9 +69,5 @@ class SearchFragment : Fragment(), TabRootFragment {
     override fun onDestroyView() {
         stateHolder.destroy()
         super.onDestroyView()
-    }
-
-    override fun onTabRootAction() {
-        stateHolder.onEvent(SearchEvent.InputExpanded)
     }
 }

@@ -14,7 +14,6 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
-import com.gnoemes.shikimori.presentation.view.base.fragment.TabRootFragment
 import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.main.MainEvent
@@ -27,7 +26,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class RateFragment : Fragment(), TabRootFragment {
+class RateFragment : Fragment() {
 
     @Inject
     lateinit var stateHolder: RatesStateHolder
@@ -87,9 +86,5 @@ class RateFragment : Fragment(), TabRootFragment {
     override fun onDestroyView() {
         stateHolder.destroy()
         super.onDestroyView()
-    }
-
-    override fun onTabRootAction() {
-        stateHolder.onEvent(RatesEvent.OpenRandom)
     }
 }
