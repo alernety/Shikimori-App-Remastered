@@ -42,7 +42,6 @@ import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsCont
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
 import com.gnoemes.shikimori.ui.common.contentEvent
-import com.gnoemes.shikimori.ui.common.webNavigation
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow
 import com.gnoemes.shikimori.ui.components.toDetailsError
