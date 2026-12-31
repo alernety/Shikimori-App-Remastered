@@ -18,8 +18,8 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Genre
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.ContentItem
@@ -81,6 +81,8 @@ class DetailsViewModel @Inject constructor(
 
     private val _events = Channel<DetailsEvent>(Channel.UNLIMITED)
     val events = _events.receiveAsFlow()
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     private var started = false
     private var id = Constants.NO_ID
@@ -286,35 +288,43 @@ class DetailsViewModel @Inject constructor(
         }
     }
 
-    fun onAction(action: DetailsAction): KeyScreen? = when (action) {
-        is DetailsAction.Link -> KeyScreen(if (action.share) Screens.SHARE else Screens.WEB, action.url)
-        DetailsAction.Chronology -> onChronology()
-        is DetailsAction.WatchOnline -> onWatchOnline()
-        DetailsAction.EditRate -> { onEditRate(); null }
-        DetailsAction.OpenInBrowser -> null
-        DetailsAction.ClearHistory -> null
-        is DetailsAction.Video -> openWebPlayer(action.url)
-        is DetailsAction.GenreClicked -> onGenreClicked(action.genre)
-        is DetailsAction.ChangeRateStatus -> { onChangeRateStatus(action.newStatus); null }
-        is DetailsAction.Screenshots -> onScreenshotsClicked(action.pos)
-        DetailsAction.Discussion -> onOpenDiscussion()
-        is DetailsAction.StudioClicked -> onStudioClicked(action.id)
-        DetailsAction.RateStatusDialog -> { onRateStatus(); null }
-        DetailsAction.Similar -> onSimilarClicked()
-        DetailsAction.Statistic -> { onStatisticClicked(); null }
-        DetailsAction.Share -> onShareClicked()
-        DetailsAction.AddVideo -> null
-        DetailsAction.Links -> { onLinks(); null }
+    fun onAction(action: DetailsAction) {
+        when (action) {
+            is DetailsAction.Link -> emitOpenActivity(
+                    if (action.share) ActivityRequest.Share(action.url) else ActivityRequest.Web(action.url)
+            )
+            DetailsAction.Chronology -> onChronology()
+            is DetailsAction.WatchOnline -> onWatchOnline()
+            DetailsAction.EditRate -> onEditRate()
+            DetailsAction.OpenInBrowser -> Unit
+            DetailsAction.ClearHistory -> Unit
+            is DetailsAction.Video -> openWebPlayer(action.url)
+            is DetailsAction.GenreClicked -> onGenreClicked(action.genre)
+            is DetailsAction.ChangeRateStatus -> onChangeRateStatus(action.newStatus)
+            is DetailsAction.Screenshots -> onScreenshotsClicked(action.pos)
+            DetailsAction.Discussion -> onOpenDiscussion()
+            is DetailsAction.StudioClicked -> onStudioClicked(action.id)
+            DetailsAction.RateStatusDialog -> onRateStatus()
+            DetailsAction.Similar -> onSimilarClicked()
+            DetailsAction.Statistic -> onStatisticClicked()
+            DetailsAction.Share -> onShareClicked()
+            DetailsAction.AddVideo -> Unit
+            DetailsAction.Links -> onLinks()
+        }
     }
 
-    fun onStudioClicked(id: Long): KeyScreen? {
+    fun onStudioClicked(id: Long) {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_STUDIO)
-        return KeyScreen(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(studioId = id), Type.ANIME))
+        _navigationEvents.tryEmit(
+                NavigationEvent.SelectTab(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(studioId = id), Type.ANIME))
+        )
     }
 
-    fun onGenreClicked(genre: Genre): KeyScreen? {
+    fun onGenreClicked(genre: Genre) {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_GENRE)
-        return KeyScreen(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(genre), detailsType))
+        _navigationEvents.tryEmit(
+                NavigationEvent.SelectTab(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(genre), detailsType))
+        )
     }
 
     fun onOpenInBrowser(): String = when (detailsType) {
@@ -323,20 +333,26 @@ class DetailsViewModel @Inject constructor(
         else -> "${BuildConfig.ShikimoriBaseUrl}/mangas/$id"
     }
 
-    fun onContentClicked(item: ContentItem): KeyScreen? = navigate(contentNavigation(item))
-
-    fun onInfoClicked(type: Type, id: Long): KeyScreen? = navigate(contentNavigation(type, id))
-
-    fun onLinkClicked(type: Type, id: Long): KeyScreen? = navigate(contentNavigation(type, id))
-
-    private fun onChronology(): KeyScreen? {
-        val data = ChronologyNavigationData(id, detailsType, currentAnime?.franchise ?: currentManga?.franchise)
-        analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_CHRONOLOGY)
-        return KeyScreen(Screens.CHRONOLOGY, data)
+    fun onContentClicked(item: ContentItem) {
+        navigate(contentNavigation(item))
     }
 
-    private fun onWatchOnline(): KeyScreen? {
-        val anime = currentAnime ?: return null
+    fun onInfoClicked(type: Type, id: Long) {
+        navigate(contentNavigation(type, id))
+    }
+
+    fun onLinkClicked(type: Type, id: Long) {
+        navigate(contentNavigation(type, id))
+    }
+
+    private fun onChronology() {
+        val data = ChronologyNavigationData(id, detailsType, currentAnime?.franchise ?: currentManga?.franchise)
+        analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_CHRONOLOGY)
+        _navigationEvents.tryEmit(NavigationEvent.Chronology(data))
+    }
+
+    private fun onWatchOnline() {
+        val anime = currentAnime ?: return
         val data = SeriesNavigationData(
                 anime.id,
                 anime.image,
@@ -347,37 +363,39 @@ class DetailsViewModel @Inject constructor(
                 null
         )
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_ANIME_TRANSLATIONS)
-        return KeyScreen(Screens.SERIES, data)
+        _navigationEvents.tryEmit(NavigationEvent.Series(data))
     }
 
-    private fun onSimilarClicked(): KeyScreen? {
+    private fun onSimilarClicked() {
         val type = if (detailsType == Type.ANIME) Type.ANIME else Type.MANGA
-        return KeyScreen(Screens.SIMILAR, CommonNavigationData(id, type))
+        _navigationEvents.tryEmit(NavigationEvent.Similar(CommonNavigationData(id, type)))
     }
 
-    private fun onShareClicked(): KeyScreen? {
-        val url = currentAnime?.url ?: currentManga?.url ?: return null
-        return KeyScreen(Screens.SHARE, url)
+    private fun onShareClicked() {
+        val url = currentAnime?.url ?: currentManga?.url ?: return
+        emitOpenActivity(ActivityRequest.Share(url))
     }
 
-    private fun onOpenDiscussion(): KeyScreen? {
+    private fun onOpenDiscussion() {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_DISCUSSION)
         val topicId = currentAnime?.topicId ?: currentManga?.topicId
-        return if (topicId != null) {
+        if (topicId != null) {
             analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
-            KeyScreen(Screens.TOPIC_DETAILS, topicId)
+            _navigationEvents.tryEmit(NavigationEvent.TopicDetails(topicId))
         } else {
             _events.trySend(DetailsEvent.SystemMessage(resourceProvider.topicNotFound))
-            null
         }
     }
 
-    private fun onScreenshotsClicked(pos: Int): KeyScreen? =
-            KeyScreen(Screens.SCREENSHOTS, ScreenshotsNavigationData(pos, screenshots))
+    private fun onScreenshotsClicked(pos: Int) {
+        _navigationEvents.tryEmit(
+                NavigationEvent.OpenActivity(ActivityRequest.Screenshots(ScreenshotsNavigationData(pos, screenshots)))
+        )
+    }
 
-    private fun openWebPlayer(url: String): KeyScreen? {
+    private fun openWebPlayer(url: String) {
         analyticInteractor.logEvent(AnalyticEvent.PLAYER_OPENED_WEB)
-        return KeyScreen(Screens.WEB_PLAYER, url)
+        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.WebUrl(url)))
     }
 
     private fun onStatisticClicked() {
@@ -408,9 +426,13 @@ class DetailsViewModel @Inject constructor(
         }.onErrorComplete().subscribe()
     }
 
-    private fun navigate(navigation: Pair<AnalyticEvent, KeyScreen>?): KeyScreen? {
-        navigation ?: return null
+    private fun navigate(navigation: Pair<AnalyticEvent, NavigationEvent>?) {
+        navigation ?: return
         analyticInteractor.logEvent(navigation.first)
-        return navigation.second
+        _navigationEvents.tryEmit(navigation.second)
+    }
+
+    private fun emitOpenActivity(request: ActivityRequest) {
+        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(request))
     }
 }

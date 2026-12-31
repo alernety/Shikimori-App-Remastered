@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.ui.main
 
+import android.os.Bundle
+import android.os.Parcelable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,6 +19,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,8 +29,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.os.bundleOf
 import androidx.fragment.compose.AndroidFragment
-import androidx.fragment.compose.FragmentState
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -35,14 +38,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
+import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
+import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
+import com.gnoemes.shikimori.ui.calendar.CalendarFragment
+import com.gnoemes.shikimori.ui.common.ARG_RATE_DATA
+import com.gnoemes.shikimori.ui.common.ARG_SEARCH_DATA
+import com.gnoemes.shikimori.ui.common.navigateTab
+import com.gnoemes.shikimori.ui.rates.RateFragment
+import com.gnoemes.shikimori.ui.search.SearchFragment
+import com.gnoemes.shikimori.ui.user.UserProfileFragment
 
 private val tabs = listOf(
         Tab(BottomScreens.RATES, R.drawable.ic_bookmark_filled, R.drawable.ic_bookmark, R.string.common_rates),
@@ -53,6 +66,56 @@ private val tabs = listOf(
 )
 
 private data class Tab(val screenKey: String, val selectedIconRes: Int, val iconRes: Int, val labelRes: Int)
+
+private class TabHostAdapter(
+        private val screenKey: String,
+        private val navController: NavController,
+        private val mainStateHolder: MainStateHolder
+) : TabHost {
+
+    override val hasInnerBackStack: Boolean
+        get() {
+            val entries = navController.currentBackStack
+            val index = entries.indexOfFirst { it.destination.route == screenKey }
+            return index != -1 && index < entries.size - 1
+        }
+
+    override fun popInnerBackStack() {
+        navController.popBackStack()
+    }
+
+    override fun invokeTabRootActionOrClearBackStack() {
+        val hasRootAction = screenKey == BottomScreens.RATES || screenKey == BottomScreens.SEARCH
+        if (hasInnerBackStack || !hasRootAction) navController.popBackStack(screenKey, false, false)
+        else mainStateHolder.emitTabRootAction(screenKey)
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun NavBackStackEntry.tabPayload(screenKey: String): Parcelable? = when (screenKey) {
+    BottomScreens.RATES -> arguments?.getParcelable<RateNavigationData>(ARG_RATE_DATA)?.also { arguments?.remove(ARG_RATE_DATA) }
+    BottomScreens.SEARCH -> arguments?.getParcelable<SearchNavigationData>(ARG_SEARCH_DATA)?.also { arguments?.remove(ARG_SEARCH_DATA) }
+    else -> null
+}
+
+@Composable
+private fun TabDestination(screenKey: String, entry: NavBackStackEntry) {
+    val payload = remember(entry) { entry.tabPayload(screenKey) }
+    val arguments = when (screenKey) {
+        BottomScreens.RATES -> bundleOf(AppExtras.ARGUMENT_RATE_DATA to payload)
+        BottomScreens.SEARCH -> bundleOf(AppExtras.ARGUMENT_SEARCH_DATA to payload)
+        else -> Bundle.EMPTY
+    }
+    val fragmentClass = when (screenKey) {
+        BottomScreens.RATES -> RateFragment::class.java
+        BottomScreens.CALENDAR -> CalendarFragment::class.java
+        BottomScreens.SEARCH -> SearchFragment::class.java
+        BottomScreens.MAIN -> MainFeedFragment::class.java
+        BottomScreens.MORE -> UserProfileFragment::class.java
+        else -> error("Unknown tab: $screenKey")
+    }
+    AndroidFragment(fragmentClass, arguments = arguments)
+}
 
 private fun NavGraphBuilder.idDestination(screenKey: String, argName: String) {
     composable(
@@ -103,38 +166,40 @@ fun MainScreen(
         state: MainState,
         onEvent: (MainEvent) -> Unit,
         onBackPress: () -> Unit,
+        navController: NavController? = null,
+        mainStateHolder: MainStateHolder? = null,
         content: (@Composable (String) -> Unit)? = null
 ) {
-    val navController = rememberNavController()
-    val tabFragmentStates = remember { tabs.associateBy { it.screenKey }.mapValues { FragmentState() } }
-    val tabContent: @Composable (String) -> Unit = content ?: { key ->
-        AndroidFragment<TabHostFragment>(
-                fragmentState = tabFragmentStates.getValue(key),
-                arguments = bundleOf(TabHostFragment.ARG_SCREEN to key)
-        )
+    val controller = navController ?: rememberNavController()
+    val holder = mainStateHolder
+
+    if (holder != null) {
+        val tabHosts = remember(controller) {
+            tabs.associate { it.screenKey to TabHostAdapter(it.screenKey, controller, holder) }
+        }
+        DisposableEffect(controller, holder) {
+            tabHosts.forEach { (key, host) -> holder.registerTabHost(key, host) }
+            onDispose { tabHosts.keys.forEach { holder.unregisterTabHost(it) } }
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).statusBarsPadding()) {
             NavHost(
-                    navController = navController,
+                    navController = controller,
                     startDestination = BottomScreens.RATES,
                     enterTransition = { fadeIn() },
                     exitTransition = { fadeOut() }
             ) {
                 tabs.forEach { tab ->
-                    composable(tab.screenKey) {
-                        tabContent(tab.screenKey)
+                    composable(tab.screenKey) { entry ->
+                        content?.invoke(tab.screenKey) ?: TabDestination(tab.screenKey, entry)
                     }
                 }
                 innerScreens()
             }
-            LaunchedEffect(state.selectedTab) {
-                navController.navigate(state.selectedTab) {
-                    launchSingleTop = true
-                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                    restoreState = true
-                }
+            LaunchedEffect(state.selectedTab, state.pendingSearchData, state.pendingRateData) {
+                controller.navigateTab(state.selectedTab, state.pendingSearchData, state.pendingRateData)
             }
         }
         BackHandler(enabled = true) { onBackPress() }
