@@ -17,19 +17,17 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Image
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.similar.presentation.SimilarViewModel as SimilarItem
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverter
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
 import io.reactivex.Completable
 import io.reactivex.Observable
@@ -50,7 +48,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -228,9 +225,7 @@ class SimilarScreenTest {
 
     @Test
     fun `row click navigates to anime details`() {
-        val router: Router = mockk(relaxed = true)
         val viewModel = viewModel()
-        viewModel.localRouter = router
         viewModel.start(CommonNavigationData(10L, Type.ANIME))
 
         composeRule.setContent {
@@ -243,10 +238,8 @@ class SimilarScreenTest {
         composeRule.onNodeWithText("Title").performClick()
         composeRule.waitForIdle()
 
-        val screen = slot<KeyScreen>()
-        verify(exactly = 1) { router.navigateTo(capture(screen)) }
-        assertEquals(Screens.ANIME_DETAILS, screen.captured.screenKey)
-        assertEquals(1L, screen.captured.transitionData)
+        val event = runBlocking { viewModel.navigationEvents.receive() }
+        assertEquals(NavigationEvent.AnimeDetails(1L), event)
         verify(exactly = 1) { analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_ANIME) }
     }
 

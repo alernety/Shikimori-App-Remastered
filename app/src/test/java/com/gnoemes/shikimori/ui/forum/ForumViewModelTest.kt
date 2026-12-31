@@ -7,19 +7,18 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.forum.converter.ForumConverterImpl
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
 import io.reactivex.Single
 import io.reactivex.SingleEmitter
 import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,8 +26,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import ru.terrakok.cicerone.Router
-import ru.terrakok.cicerone.Screen
 
 @RunWith(RobolectricTestRunner::class)
 class ForumViewModelTest {
@@ -51,7 +48,7 @@ class ForumViewModelTest {
                     )
             )
         }
-        val vm = ForumViewModel(interactor, ForumConverterImpl(context), mockk(relaxed = true), mockk(relaxed = true))
+        val vm = ForumViewModel(interactor, ForumConverterImpl(context), mockk(relaxed = true))
 
         vm.loadData()
 
@@ -76,7 +73,6 @@ class ForumViewModelTest {
                 interactor,
                 ForumConverterImpl(context),
                 mockk(relaxed = true),
-                mockk(relaxed = true),
                 showMessage = { messages.add(it) }
         )
 
@@ -89,16 +85,14 @@ class ForumViewModelTest {
 
     @Test
     fun `onForumClicked navigates to topics and logs the navigation event`() {
-        val router = mockk<Router>(relaxed = true)
         val analytics = mockk<AnalyticInteractor>(relaxed = true)
-        val vm = ForumViewModel(mockk(relaxed = true), ForumConverterImpl(context), router, analytics)
-        val screen = slot<Screen>()
+        val vm = ForumViewModel(mockk(relaxed = true), ForumConverterImpl(context), analytics)
 
         vm.onForumClicked(ForumType.NEWS)
 
-        verify { router.navigateTo(capture(screen)) }
-        assertEquals(Screens.TOPICS, screen.captured.screenKey)
-        assertEquals(ForumType.NEWS, (screen.captured as KeyScreen).transitionData)
+        runBlocking {
+            assertEquals(NavigationEvent.Topics(ForumType.NEWS), vm.events.receive())
+        }
         verify { analytics.logEvent(AnalyticEvent.NAVIGATION_TOPIC_LIST) }
     }
 
@@ -108,7 +102,7 @@ class ForumViewModelTest {
         val interactor = mockk<TopicInteractor> {
             every { getForums() } returns Single.create { emitter = it }
         }
-        val vm = ForumViewModel(interactor, ForumConverterImpl(context), mockk(relaxed = true), mockk(relaxed = true))
+        val vm = ForumViewModel(interactor, ForumConverterImpl(context), mockk(relaxed = true))
 
         vm.loadData()
         vm.onDestroy()

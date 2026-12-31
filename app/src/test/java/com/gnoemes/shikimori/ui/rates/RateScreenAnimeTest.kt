@@ -50,7 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "ru-w480dp-h960dp")
@@ -73,7 +72,6 @@ class RateScreenAnimeTest {
     private val resourceProvider = mockk<CommonResourceProvider>(relaxed = true)
     private val rateResourceProvider = mockk<RateResourceProvider>(relaxed = true)
     private val analyticInteractor = mockk<AnalyticInteractor>(relaxed = true)
-    private val router = mockk<Router>(relaxed = true)
 
     private val animePage = listOf(
             animeRate(1, "Ergo Proxy"),
@@ -142,7 +140,7 @@ class RateScreenAnimeTest {
 
     @Test
     fun rendersAnimeRatesForFirstCategoryStatus() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         showScreen()
         composeRule.onNodeWithText("Ergo Proxy").assertIsDisplayed()
@@ -155,7 +153,7 @@ class RateScreenAnimeTest {
 
     @Test
     fun switchesToMangaType() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         composeRule.waitForIdle()
         holder.onEvent(RatesEvent.TypeSwitched)
@@ -170,7 +168,7 @@ class RateScreenAnimeTest {
 
     @Test
     fun savesListsTypeOnTypeSwitch() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         composeRule.waitForIdle()
         holder.onEvent(RatesEvent.TypeSwitched)
@@ -181,14 +179,14 @@ class RateScreenAnimeTest {
     @Test
     fun defaultsToPersistedListsTypeWithoutNavigationData() {
         every { settingsSource.listsType } returns Type.MANGA
-        holder.init(router, null)
+        holder.init(null)
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.any { it.name == "Cowboy Bebop" } }
         verify { ratesInteractor.getMangaRates(TEST_USER_ID, 1, 50, RateStatus.WATCHING, any()) }
     }
 
     @Test
     fun filtersRatesByQuery() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         holder.onEvent(RatesEvent.QueryChanged("lain"))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 1 }
@@ -199,7 +197,7 @@ class RateScreenAnimeTest {
 
     @Test
     fun loadsRatesOfSelectedStatus() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         holder.onEvent(RatesEvent.StatusSelected(RateStatus.COMPLETED))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.status == RateStatus.COMPLETED }
@@ -209,7 +207,7 @@ class RateScreenAnimeTest {
     @Test
     fun showsEmptyRatesViewWhenCategoriesAreEmpty() {
         every { rateCountConverter.countAnimeRates(any()) } returns emptyList()
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.emptyRates }
         showScreen()
         composeRule.onNodeWithText("Список пуст").assertIsDisplayed()
@@ -218,7 +216,7 @@ class RateScreenAnimeTest {
     @Test
     fun showsNeedAuthViewWhenUserIsMissing() {
         every { userInteractor.getMyUserId() } returns Single.error(ContentException("auth"))
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.needAuth }
         showScreen()
         composeRule.onNodeWithText("Войти").assertIsDisplayed()
@@ -228,7 +226,7 @@ class RateScreenAnimeTest {
     @Test
     fun showsErrorMessageWhenRatesFail() {
         every { ratesInteractor.getAnimeRates(any(), any(), any(), any(), any()) } returns Single.error(RuntimeException("boom"))
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.errorMessage != null }
         showScreen()
         composeRule.onNodeWithText("Something went wrong").assertIsDisplayed()
@@ -237,7 +235,7 @@ class RateScreenAnimeTest {
     @Test
     fun swipeRightOnRateRowOpensStatusDialog() {
         every { settingsSource.rateSwipeToRightAction } returns RateSwipeAction.CHANGE
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         showScreen()
         composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
@@ -250,7 +248,7 @@ class RateScreenAnimeTest {
     fun swipeLeftOnRateRowIncrementsProgress() {
         every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.INCREMENT
         every { ratesInteractor.increment(any<Long>()) } returns Completable.complete()
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         showScreen()
         composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
@@ -267,7 +265,7 @@ class RateScreenAnimeTest {
             serverPage = animePageIncremented
             Completable.complete()
         }
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         showScreen()
         composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
@@ -281,7 +279,7 @@ class RateScreenAnimeTest {
     fun refreshReorderKeepsScrollPosition() {
         every { sortSource.getSort(any()) } returns RateSort.DateUpdated
         serverPage = animePageLong
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 12 }
         val listState = LazyListState()
         showScreen(listState)
@@ -306,7 +304,7 @@ class RateScreenAnimeTest {
             Completable.complete()
         }
         serverPage = animePageLong
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 12 }
         showScreen()
         composeRule.onAllNodesWithTag("rate_row")[2].performTouchInput {
@@ -325,7 +323,7 @@ class RateScreenAnimeTest {
     @Test
     fun swipeLeftDoesNothingWhenDisabled() {
         every { settingsSource.rateSwipeToLeftAction } returns RateSwipeAction.DISABLED
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.ANIME, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 3 }
         showScreen()
         composeRule.onAllNodesWithTag("rate_row")[0].performTouchInput {
