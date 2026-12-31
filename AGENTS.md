@@ -6,5 +6,18 @@ Alternative Android client for Shikimori — an anime & manga community platform
 - Secrets are committed in `gradle.properties` on purpose; CI overrides each only when the matching GitHub secret is set.
 - No formatter/linter configured — match existing code.
 - Coding standards (code, tests, PRs & reviews) → `CODING_STANDARDS.md`; `/code-review` reads it.
-- Pointers: issues → `docs/agents/issue-tracker.md`; labels → `docs/agents/triage-labels.md`; domain terms & decisions → `GLOSSARY.md` + `docs/adr/` (skill workflow: `docs/agents/domain.md`).
 - Standalone repo: `gnoemes` remote is the original project, kept fetch-only as provenance (no push, no PRs).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub issues in the fork `alernety/Shikimori-App-Remastered`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles, at their defaults. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the root. See `docs/agents/domain.md`.
