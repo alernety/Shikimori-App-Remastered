@@ -15,24 +15,20 @@ import com.gnoemes.shikimori.entity.calendar.domain.CalendarItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarAnimeItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarViewModel
 import com.gnoemes.shikimori.entity.common.domain.Image
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
-import io.mockk.verify
 import io.reactivex.Single
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
-import ru.terrakok.cicerone.Screen
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -45,7 +41,6 @@ class CalendarScreenTest {
     fun `calendar renders converted groups and navigates on card click`() {
         val interactor = mockk<CalendarInteractor>()
         val converter = mockk<CalendarViewModelConverter>()
-        val router = mockk<Router>(relaxed = true)
 
         val anime = Anime(
                 1L, "Karakuri Circus", null, Image("https://shikimori.one/i/1.jpg", null, null, null),
@@ -58,7 +53,7 @@ class CalendarScreenTest {
         every { interactor.getCalendarData() } returns Single.just(listOf(calendarItem))
         every { converter.apply(any()) } returns listOf(group)
 
-        val holder = CalendarStateHolder(interactor, converter, router)
+        val holder = CalendarStateHolder(interactor, converter)
         holder.start()
 
         composeRule.setContent {
@@ -73,17 +68,15 @@ class CalendarScreenTest {
         composeRule.onNodeWithText("Karakuri Circus").performClick()
         composeRule.waitForIdle()
 
-        val screen = slot<Screen>()
-        verify { router.navigateTo(capture(screen)) }
-        assertEquals(Screens.ANIME_DETAILS, screen.captured.screenKey)
-        assertEquals(1L, (screen.captured as KeyScreen).transitionData)
+        runBlocking {
+            assertEquals(NavigationEvent.AnimeDetails(1L), holder.events.receive())
+        }
     }
 
     @Test
     fun `spanned description renders its text not builder identity`() {
         val interactor = mockk<CalendarInteractor>()
         val converter = mockk<CalendarViewModelConverter>()
-        val router = mockk<Router>(relaxed = true)
 
         val anime = Anime(
                 2L, "Fullmetal Alchemist", null, Image("https://shikimori.one/i/2.jpg", null, null, null),
@@ -98,7 +91,7 @@ class CalendarScreenTest {
         every { interactor.getCalendarData() } returns Single.just(emptyList<CalendarItem>())
         every { converter.apply(any()) } returns listOf(group)
 
-        val holder = CalendarStateHolder(interactor, converter, router)
+        val holder = CalendarStateHolder(interactor, converter)
         holder.start()
 
         composeRule.setContent {

@@ -21,22 +21,21 @@ import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.chronology.ChronologyViewModel
 import com.gnoemes.shikimori.entity.common.domain.Image
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.RelationType
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.ui.chronology.converter.ChronologyViewModelConverter
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
 import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
 import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,7 +46,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "ru-w480dp-h960dp")
@@ -62,7 +60,6 @@ class ChronologyScreenTest {
     private val userInteractor = mockk<UserInteractor>()
     private val settingsSource = mockk<SettingsSource>(relaxed = true)
     private val analyticInteractor = mockk<AnalyticInteractor>(relaxed = true)
-    private val router = mockk<Router>(relaxed = true)
 
     private val items = listOf(
             chronologyAnime(1, "Cowboy Bebop", rateId = 5, status = RateStatus.WATCHING),
@@ -98,7 +95,7 @@ class ChronologyScreenTest {
 
     @Test
     fun rendersChronologyItemsLoadedByTypeFromSettings() {
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
         composeRule.onNodeWithText("Cowboy Bebop").assertIsDisplayed()
@@ -109,7 +106,7 @@ class ChronologyScreenTest {
     @Test
     fun showsEmptyViewWhenChronologyIsEmpty() {
         every { interactor.getAnimes(any(), any(), any()) } returns Single.just(emptyList())
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.empty }
         showScreen()
         composeRule.onNodeWithText("Ничего не найдено").assertIsDisplayed()
@@ -117,20 +114,18 @@ class ChronologyScreenTest {
 
     @Test
     fun itemClickOpensDetails() {
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
         composeRule.onAllNodesWithTag("chronology_row")[0].performClick()
         composeRule.waitForIdle()
-        val screen = slot<KeyScreen>()
-        verify(exactly = 1) { router.navigateTo(capture(screen)) }
-        assertEquals(Screens.ANIME_DETAILS, screen.captured.screenKey)
-        assertEquals(1L, screen.captured.transitionData)
+        val event = runBlocking { holder.events.receive() }
+        assertEquals(NavigationEvent.AnimeDetails(1L), event)
     }
 
     @Test
     fun statusButtonClickRequestsStatusDialog() {
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
         composeRule.onAllNodesWithTag("status_button")[0].performClick()
@@ -144,7 +139,7 @@ class ChronologyScreenTest {
     @Test
     fun guestDoesNotSeeStatusButton() {
         every { userInteractor.getMyUserId() } returns Single.error(RuntimeException("auth"))
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
         assertEquals(0, composeRule.onAllNodesWithTag("status_button").fetchSemanticsNodes().size)
@@ -185,7 +180,7 @@ class ChronologyScreenTest {
     }
 
     private fun showScreenWithRecording() {
-        holder.init(router, ChronologyNavigationData(1L, Type.ANIME, null))
+        holder.init(ChronologyNavigationData(1L, Type.ANIME, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
     }

@@ -47,7 +47,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
 import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
@@ -62,7 +61,6 @@ class SearchScreenTest {
     private val filterInteractor = mockk<FilterInteractor>()
     private val analyticInteractor = mockk<AnalyticInteractor>(relaxed = true)
     private val settingsSource = mockk<SettingsSource>(relaxed = true)
-    private val router = mockk<Router>(relaxed = true)
 
     private val emptyImage = Image(null, null, null, null)
     private val animePage = listOf(anime(1, "Ergo Proxy"), anime(2, "Ghost in the Shell"))
@@ -127,7 +125,7 @@ class SearchScreenTest {
 
     @Test
     fun rendersAnimeSearchResults() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         showScreen()
         composeRule.onNodeWithText("Ergo Proxy").assertIsDisplayed()
@@ -138,7 +136,7 @@ class SearchScreenTest {
     @Test
     fun showsLoadingIndicatorWhileInitialLoadRuns() {
         every { searchInteractor.loadAnimeListWithFilters(any(), any()) } returns Single.never()
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.allLoading }
         showScreen()
         composeRule.onNodeWithTag("search_loading").assertIsDisplayed()
@@ -147,7 +145,7 @@ class SearchScreenTest {
     @Test
     fun showsSingleIndicatorWhileInitialLoadRuns() {
         every { searchInteractor.loadAnimeListWithFilters(any(), any()) } returns Single.never()
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.allLoading }
         holder.setState { copy(refreshing = true) }
         showScreen()
@@ -157,7 +155,7 @@ class SearchScreenTest {
     @Test
     fun showsEmptyTextWhenNoResults() {
         every { searchInteractor.loadAnimeListWithFilters(any(), any()) } returns Single.just(emptyList())
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.emptyVisible }
         showScreen()
         composeRule.onNodeWithText("Ничего не найдено", substring = true).assertIsDisplayed()
@@ -165,7 +163,7 @@ class SearchScreenTest {
 
     @Test
     fun showsNeedQueryTextForCharacterWithoutFilters() {
-        holder.init(router, SearchNavigationData(null, Type.CHARACTER))
+        holder.init(SearchNavigationData(null, Type.CHARACTER))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.emptyVisible }
         showScreen()
         composeRule.onNodeWithText("Введите имя для поиска").assertIsDisplayed()
@@ -175,7 +173,7 @@ class SearchScreenTest {
     @Test
     fun defaultsToMangaWhenListsModeIsManga() {
         every { settingsSource.listsType } returns Type.MANGA
-        holder.init(router, null)
+        holder.init(null)
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.type == Type.MANGA }
         verify { searchInteractor.loadMangaListWithFilters(any(), 1) }
         verify(exactly = 0) { searchInteractor.loadAnimeListWithFilters(any(), any()) }
@@ -183,14 +181,14 @@ class SearchScreenTest {
 
     @Test
     fun defaultsToAnimeWithoutNavigationData() {
-        holder.init(router, null)
+        holder.init(null)
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.type == Type.ANIME }
         verify { searchInteractor.loadAnimeListWithFilters(any(), 1) }
     }
 
     @Test
     fun switchesToMangaType() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.TypeChanged(1))
@@ -205,7 +203,7 @@ class SearchScreenTest {
 
     @Test
     fun searchesByQuerySubmit() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.InputToggled)
@@ -221,7 +219,7 @@ class SearchScreenTest {
 
     @Test
     fun expandsSearchInputAndLogsOpened() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.InputToggled)
@@ -234,7 +232,7 @@ class SearchScreenTest {
     @Test
     fun showsErrorMessageOnFailure() {
         every { searchInteractor.loadAnimeListWithFilters(any(), any()) } returns Single.error(RuntimeException("boom"))
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.errorMessage != null }
         showScreen()
         composeRule.onNodeWithText("Something went wrong").assertIsDisplayed()
@@ -242,7 +240,7 @@ class SearchScreenTest {
 
     @Test
     fun appliesGenrePayloadFromNavigation() {
-        holder.init(router, SearchNavigationData(SearchPayload(genre = Genre.SHOUNEN), Type.ANIME))
+        holder.init(SearchNavigationData(SearchPayload(genre = Genre.SHOUNEN), Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.backVisible }
         verify {
@@ -254,7 +252,7 @@ class SearchScreenTest {
 
     @Test
     fun loadsSimpleResultsForCharacterWithFilters() {
-        holder.init(router, SearchNavigationData(null, Type.CHARACTER))
+        holder.init(SearchNavigationData(null, Type.CHARACTER))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.emptyVisible }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.InputToggled)
@@ -271,7 +269,7 @@ class SearchScreenTest {
 
     @Test
     fun opensFilterDialogAndLogsAnalytics() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.FilterClicked)
@@ -288,7 +286,7 @@ class SearchScreenTest {
 
     @Test
     fun togglesFilterChipAndAppliesFilters() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.FilterClicked)
@@ -309,7 +307,7 @@ class SearchScreenTest {
 
     @Test
     fun opensGenresNestedDialog() {
-        holder.init(router, SearchNavigationData(null, Type.ANIME))
+        holder.init(SearchNavigationData(null, Type.ANIME))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.items.size == 2 }
         composeRule.waitForIdle()
         holder.onEvent(SearchEvent.FilterClicked)
