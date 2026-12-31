@@ -10,19 +10,20 @@ import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
-import com.gnoemes.shikimori.ui.common.navigateToContent
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.details.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 
 data class TopicDetailsUiState(
         val loading: Boolean = false,
@@ -44,10 +45,12 @@ class TopicDetailsViewModel(
         private val resourceProvider: TopicResourceProvider,
         private val commentConverter: CommentViewModelConverter,
         private val id: Long,
-        private val router: Router = Router(),
         private val analytics: AnalyticInteractor? = null,
         private val showMessage: (String?) -> Unit = {}
 ) {
+
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
 
     private val _state = MutableStateFlow(TopicDetailsUiState())
     val state: StateFlow<TopicDetailsUiState> = _state.asStateFlow()
@@ -81,7 +84,12 @@ class TopicDetailsViewModel(
         loadComments(1)
     }
 
-    fun onContentClicked(type: Type, contentId: Long) = router.navigateToContent(type, contentId, analytics)
+    fun onContentClicked(type: Type, contentId: Long) {
+        contentEvent(type, contentId)?.let { (analytic, event) ->
+            analytics?.logEvent(analytic)
+            _events.trySend(event)
+        }
+    }
 
     fun onDestroy() {
         compositeDisposable.clear()

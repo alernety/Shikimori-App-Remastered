@@ -7,13 +7,12 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.calendar.domain.CalendarItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarViewModel
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import ru.terrakok.cicerone.Router
 
 sealed interface CalendarUiState {
     data object Loading : CalendarUiState
@@ -23,9 +22,11 @@ sealed interface CalendarUiState {
 
 class CalendarStateHolder(
         private val interactor: CalendarInteractor,
-        private val converter: CalendarViewModelConverter,
-        private val router: Router
+        private val converter: CalendarViewModelConverter
 ) {
+
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
 
     private val items = mutableListOf<CalendarItem>()
     private var query: String? = null
@@ -57,7 +58,7 @@ class CalendarStateHolder(
     }
 
     fun onAnimeClicked(id: Long) {
-        router.navigateTo(KeyScreen(Screens.ANIME_DETAILS, id))
+        _events.trySend(NavigationEvent.AnimeDetails(id))
     }
 
     fun dispose() = disposables.dispose()

@@ -2,8 +2,6 @@ package com.gnoemes.shikimori.ui.series
 
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.series.domain.EpisodeChanges
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.Track
@@ -11,6 +9,8 @@ import com.gnoemes.shikimori.entity.series.domain.TranslationSetting
 import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import io.reactivex.Completable
 
 internal fun SeriesViewModel.openVideo(payload: TranslationVideo, playerType: PlayerType) {
@@ -40,12 +40,16 @@ internal fun SeriesViewModel.openPlayer(playerType: PlayerType, payload: Any?) {
 }
 
 internal fun SeriesViewModel.openEmbeddedPlayer(payload: Any?) {
-    localRouter?.navigateTo(KeyScreen(Screens.EMBEDDED_PLAYER, payload))
+    (payload as? EmbeddedPlayerNavigationData)?.let {
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.EmbeddedPlayer(it)))
+    }
     logEvent(AnalyticEvent.PLAYER_OPENED_EMBEDDED)
 }
 
 internal fun SeriesViewModel.openWebPlayer(payload: Any?) {
-    localRouter?.navigateTo(KeyScreen(Screens.WEB_PLAYER, payload))
+    (payload as? TranslationVideo)?.let {
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebPlayer(it)))
+    }
     logEvent(AnalyticEvent.PLAYER_OPENED_WEB)
 }
 
@@ -56,7 +60,9 @@ internal fun SeriesViewModel.openExternalPlayer(payload: Any?) {
                 .subscribe({}, this::processErrors)
                 .let { backgroundDisposable.add(it) }
     }
-    localRouter?.navigateTo(KeyScreen(Screens.EXTERNAL_PLAYER, payload))
+    (payload as? String)?.let {
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.ExternalPlayer(it)))
+    }
     logEvent(AnalyticEvent.PLAYER_OPENED_EXTERNAL)
 }
 

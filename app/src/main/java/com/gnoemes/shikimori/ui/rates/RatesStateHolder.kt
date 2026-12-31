@@ -10,18 +10,24 @@ import com.gnoemes.shikimori.domain.rates.RateChangesInteractor
 import com.gnoemes.shikimori.domain.rates.RatesInteractor
 import com.gnoemes.shikimori.domain.series.SeriesInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
+import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ContentException
+import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.Rate
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
+import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.common.provider.SortResourceProvider
 import com.gnoemes.shikimori.ui.rates.converter.RateCountConverter
@@ -33,10 +39,10 @@ import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -84,8 +90,8 @@ class RatesStateHolder @Inject constructor(
     private var rateCategories: List<RateCategory> = emptyList()
     private var paginator: PageOffsetPaginator<Rate>? = null
 
-    private lateinit var router: Router
-    internal lateinit var navigator: RatesNavigator
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
     private val disposables = CompositeDisposable()
 
     private val _state = MutableStateFlow(
@@ -96,9 +102,7 @@ class RatesStateHolder @Inject constructor(
     )
     val state: StateFlow<RatesUiState> = _state
 
-    fun init(router: Router, data: RateNavigationData?) {
-        this.router = router
-        navigator = RatesNavigator(router, analyticInteractor)
+    fun init(data: RateNavigationData?) {
         if (data != null) {
             userId = data.userId
             type = data.type
@@ -117,6 +121,27 @@ class RatesStateHolder @Inject constructor(
     fun destroy() {
         destroyPaginator()
         disposables.clear()
+    }
+
+    internal fun openContent(type: Type, id: Long) {
+        contentEvent(type, id)?.let { (analytic, event) ->
+            analyticInteractor.logEvent(analytic)
+            _events.trySend(event)
+        }
+    }
+
+    internal fun openSeries(data: SeriesNavigationData) {
+        analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_ANIME_TRANSLATIONS_FROM_RATES)
+        _events.trySend(NavigationEvent.Series(data))
+    }
+
+    internal fun openAuth(authType: AuthType) {
+        analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_AUTHORIZATION)
+        _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Authorization(authType)))
+    }
+
+    internal fun logEvent(event: AnalyticEvent) {
+        analyticInteractor.logEvent(event)
     }
 
     fun onViewReattached() {
@@ -356,15 +381,15 @@ class RatesStateHolder @Inject constructor(
                 else onSortChanged(event.sort, isDescendingSort, true)
             }
             RatesEvent.OrderToggled -> onSortChanged(sort, !isDescendingSort, true)
-            is RatesEvent.ContentClicked -> navigator.openContent(event.rate.type, event.rate.contentId)
+            is RatesEvent.ContentClicked -> openContent(event.rate.type, event.rate.contentId)
             is RatesEvent.WatchOnline -> onWatchOnline(event.rate.id)
             is RatesEvent.EditRate -> onEditRate(event.rate)
             is RatesEvent.PinRate -> onPinRate(event.rate)
             is RatesEvent.SwipeAction -> onRateSwipeAction(event.rate, event.action)
             is RatesEvent.Swiped -> onRateSwiped(event.rate, event.toLeft)
             RatesEvent.Retry -> initData()
-            RatesEvent.SignIn -> navigator.openSignIn()
-            RatesEvent.SignUp -> navigator.openSignUp()
+            RatesEvent.SignIn -> openAuth(AuthType.SIGN_IN)
+            RatesEvent.SignUp -> openAuth(AuthType.SIGN_UP)
             RatesEvent.OpenRandom -> onOpenRandom()
             RatesEvent.Refresh -> onRefresh()
             RatesEvent.LoadMore -> loadNextPage()

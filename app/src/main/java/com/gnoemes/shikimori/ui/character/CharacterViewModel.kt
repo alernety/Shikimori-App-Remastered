@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.roles.CharacterInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.ContentItem
 import com.gnoemes.shikimori.entity.common.presentation.DetailsContentItem
@@ -13,12 +12,14 @@ import com.gnoemes.shikimori.entity.common.presentation.DetailsContentType
 import com.gnoemes.shikimori.entity.roles.domain.CharacterDetails
 import com.gnoemes.shikimori.presentation.presenter.common.converter.BBCodesTextProcessor
 import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
-import com.gnoemes.shikimori.ui.common.contentNavigation
-import com.gnoemes.shikimori.ui.common.webNavigation
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow
 import com.gnoemes.shikimori.ui.components.toDetailsError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,9 @@ class CharacterViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(CharacterUiState())
     val state: StateFlow<CharacterUiState> = _state.asStateFlow()
+
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
 
     private var started = false
 
@@ -78,25 +82,32 @@ class CharacterViewModel @Inject constructor(
     private fun section(type: DetailsContentType, content: DetailsContentItem) =
             DetailsSection(type, content.items.filterIsInstance<ContentItem>())
 
-    fun onContentClicked(item: ContentItem): KeyScreen? =
-            navigate(contentNavigation(item))
-
-    fun onContentClicked(type: Type, id: Long): KeyScreen? =
-            navigate(contentNavigation(type, id))
-
-    fun onOpenInBrowser(): KeyScreen? {
-        val url = _state.value.url ?: return null
-        return navigate(webNavigation(url))
+    fun onContentClicked(item: ContentItem) {
+        navigate(contentEvent(item.entityType, item.entityId))
     }
 
-    fun onOpenSource(): KeyScreen? {
-        val source = _state.value.descriptionSource?.takeIf { it.isNotBlank() } ?: return null
-        return navigate(webNavigation(source))
+    fun onContentClicked(type: Type, id: Long) {
+        navigate(contentEvent(type, id))
     }
 
-    private fun navigate(navigation: Pair<AnalyticEvent, KeyScreen>?): KeyScreen? {
-        navigation ?: return null
+    fun onOpenInBrowser() {
+        val url = _state.value.url ?: return
+        openWeb(url)
+    }
+
+    fun onOpenSource() {
+        val source = _state.value.descriptionSource?.takeIf { it.isNotBlank() } ?: return
+        openWeb(source)
+    }
+
+    private fun openWeb(url: String) {
+        analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_WEB)
+        _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Web(url)))
+    }
+
+    private fun navigate(navigation: Pair<AnalyticEvent, NavigationEvent>?) {
+        navigation ?: return
         analyticInteractor.logEvent(navigation.first)
-        return navigation.second
+        _events.trySend(navigation.second)
     }
 }

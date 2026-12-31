@@ -18,8 +18,9 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,7 +32,7 @@ class UserHistoryFragment : Fragment(), BaseFragmentView {
     private val viewModel: UserHistoryViewModel by viewModels()
 
     companion object {
-        private const val USER_NAME = "USER_NAME"
+        internal const val USER_NAME = "USER_NAME"
 
         fun newInstance(data: UserHistoryNavigationData) = UserHistoryFragment().withArgs {
             putLong(AppExtras.ARGUMENT_USER_ID, data.id)
@@ -68,15 +69,13 @@ class UserHistoryFragment : Fragment(), BaseFragmentView {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.events.collect { event -> localRouter().navigateTo(event) }
+            viewModel.events.collect { navigateNavigationEvent(it) }
         }
     }
 
     override fun onBackPressed() {
-        localRouter().exit()
+        (requireActivity() as MainActivity).navController?.popBackStack()
     }
-
-    private fun localRouter() = (parentFragment as RouterProvider).localRouter
 
     override fun hideSoftInput() = Unit
 

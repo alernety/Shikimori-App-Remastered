@@ -8,10 +8,14 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.user.domain.Favorite
 import com.gnoemes.shikimori.entity.user.domain.FavoriteList
 import com.gnoemes.shikimori.entity.user.domain.FavoriteType
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.ui.common.ListUiState
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +29,13 @@ class FavoritesViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val userId: Long = savedStateHandle[AppExtras.ARGUMENT_USER_ID] ?: 0L
+
+    private val _navigationEvents = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val navigationEvents: Channel<NavigationEvent> = _navigationEvents
+
+    fun onContentClicked(type: Type, id: Long) {
+        contentEvent(type, id)?.let { (_, event) -> _navigationEvents.trySend(event) }
+    }
 
     private val _state = MutableStateFlow<ListUiState<FavoriteCategory>>(ListUiState.Loading)
     val state: StateFlow<ListUiState<FavoriteCategory>> = _state.asStateFlow()

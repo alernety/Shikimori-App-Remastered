@@ -13,11 +13,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @AndroidEntryPoint
 class SimilarFragment : Fragment() {
@@ -26,7 +27,7 @@ class SimilarFragment : Fragment() {
 
     companion object {
         fun newInstance(data: CommonNavigationData) = SimilarFragment().withArgs { putParcelable(DATA_KEY, data) }
-        private const val DATA_KEY = "DATA_KEY"
+        internal const val DATA_KEY = "DATA_KEY"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -49,11 +50,13 @@ class SimilarFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.localRouter = (parentFragment as RouterProvider).localRouter
         viewModel.start(navigationData())
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.events.collect(::handleEvent)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.navigationEvents.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 

@@ -39,7 +39,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import ru.terrakok.cicerone.Router
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "ru-w480dp-h960dp")
@@ -62,7 +61,6 @@ class RateScreenMangaTest {
     private val resourceProvider = mockk<CommonResourceProvider>(relaxed = true)
     private val rateResourceProvider = mockk<RateResourceProvider>(relaxed = true)
     private val analyticInteractor = mockk<AnalyticInteractor>(relaxed = true)
-    private val router = mockk<Router>(relaxed = true)
 
     private val animePage = listOf(animeRate(1, "Ergo Proxy"), animeRate(2, "Ghost in the Shell"))
     private val mangaPage = listOf(mangaRate(11, "Cowboy Bebop"), mangaRate(12, "Monogatari"))
@@ -116,7 +114,7 @@ class RateScreenMangaTest {
 
     @Test
     fun rendersMangaRatesForFirstCategoryStatus() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.MANGA, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.MANGA, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 2 }
         showScreen()
         composeRule.onNodeWithText("Cowboy Bebop").assertIsDisplayed()
@@ -126,7 +124,7 @@ class RateScreenMangaTest {
 
     @Test
     fun switchesToAnimeType() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.MANGA, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.MANGA, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 2 }
         holder.onEvent(RatesEvent.TypeSwitched)
         composeRule.waitUntil(TEST_TIMEOUT_MS) {
@@ -141,7 +139,7 @@ class RateScreenMangaTest {
 
     @Test
     fun filtersRatesByQuery() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.MANGA, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.MANGA, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 2 }
         holder.onEvent(RatesEvent.QueryChanged("Mon"))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 1 }
@@ -152,7 +150,7 @@ class RateScreenMangaTest {
 
     @Test
     fun loadsRatesOfSelectedStatus() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.MANGA, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.MANGA, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 2 }
         holder.onEvent(RatesEvent.StatusSelected(RateStatus.ON_HOLD))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.status == RateStatus.ON_HOLD }
@@ -161,7 +159,7 @@ class RateScreenMangaTest {
 
     @Test
     fun showsEmptySearchPlaceholderWhenQueryMatchesNothing() {
-        holder.init(router, RateNavigationData(TEST_USER_ID, Type.MANGA, null))
+        holder.init(RateNavigationData(TEST_USER_ID, Type.MANGA, null))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.rates.size == 2 }
         holder.onEvent(RatesEvent.QueryChanged("zzz"))
         composeRule.waitUntil(TEST_TIMEOUT_MS) { holder.state.value.emptySearch }

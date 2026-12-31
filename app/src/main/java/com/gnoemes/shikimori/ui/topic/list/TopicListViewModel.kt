@@ -6,18 +6,19 @@ import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
-import com.gnoemes.shikimori.ui.common.navigateToContent
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 
 data class TopicListUiState(
         val loading: Boolean = false,
@@ -33,12 +34,14 @@ class TopicListViewModel(
         private val converter: TopicViewModelConverter,
         provider: TopicResourceProvider,
         val type: ForumType,
-        private val router: Router = Router(),
         private val analytics: AnalyticInteractor? = null,
         private val showMessage: (String?) -> Unit = {}
 ) {
 
     val title: String = provider.getTopicName(type)
+
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
 
     private val _state = MutableStateFlow(TopicListUiState())
     val state: StateFlow<TopicListUiState> = _state.asStateFlow()
@@ -65,7 +68,10 @@ class TopicListViewModel(
     }
 
     fun onContentClicked(type: Type, id: Long) {
-        router.navigateToContent(type, id, analytics)
+        contentEvent(type, id)?.let { (analytic, event) ->
+            analytics?.logEvent(analytic)
+            _events.trySend(event)
+        }
     }
 
     fun onDestroy() {

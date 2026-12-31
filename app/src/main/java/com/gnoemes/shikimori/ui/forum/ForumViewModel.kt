@@ -4,19 +4,18 @@ import android.util.Log
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.ui.forum.converter.ForumConverter
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 
 data class ForumUiState(
         val loading: Boolean = false,
@@ -27,10 +26,12 @@ data class ForumUiState(
 class ForumViewModel(
         private val interactor: TopicInteractor,
         private val converter: ForumConverter,
-        private val router: Router,
         private val analytics: AnalyticInteractor,
         private val showMessage: (String?) -> Unit = {}
 ) {
+
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
 
     private val _state = MutableStateFlow(ForumUiState())
     val state: StateFlow<ForumUiState> = _state.asStateFlow()
@@ -51,8 +52,8 @@ class ForumViewModel(
     }
 
     fun onForumClicked(type: ForumType) {
-        router.navigateTo(KeyScreen(Screens.TOPICS, type))
         analytics.logEvent(AnalyticEvent.NAVIGATION_TOPIC_LIST)
+        _events.trySend(NavigationEvent.Topics(type))
     }
 
     fun onDestroy() {

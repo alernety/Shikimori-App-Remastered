@@ -9,11 +9,10 @@ import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.domain.Manga
-import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.entity.user.domain.UserHistory
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryHeaderViewModel
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryViewModel as HistoryEntry
@@ -51,8 +50,8 @@ class UserHistoryViewModel @Inject constructor(
     private val _state = MutableStateFlow<UserHistoryUiState>(UserHistoryUiState.Loading)
     val state: StateFlow<UserHistoryUiState> = _state.asStateFlow()
 
-    private val _events = MutableSharedFlow<KeyScreen>(extraBufferCapacity = 1)
-    val events: SharedFlow<KeyScreen> = _events.asSharedFlow()
+    private val _events = MutableSharedFlow<NavigationEvent>(extraBufferCapacity = 1)
+    val events: SharedFlow<NavigationEvent> = _events.asSharedFlow()
 
     private var page = 1
     private var finished = false
@@ -194,40 +193,9 @@ class UserHistoryViewModel @Inject constructor(
         Years.yearsBetween(first, second).years == 0
 
     fun onContentClicked(type: Type, id: Long) {
-        when (type) {
-            Type.ANIME -> {
-                _events.tryEmit(KeyScreen(Screens.ANIME_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_ANIME)
-            }
-            Type.MANGA -> {
-                _events.tryEmit(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.MANGA)))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_MANGA)
-            }
-            Type.RANOBE -> {
-                _events.tryEmit(KeyScreen(Screens.MANGA_DETAILS, MangaNavigationData(id, Type.RANOBE)))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_RANOBE)
-            }
-            Type.CHARACTER -> {
-                _events.tryEmit(KeyScreen(Screens.CHARACTER_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_CHARACTER)
-            }
-            Type.USER -> {
-                _events.tryEmit(KeyScreen(Screens.USER_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_USER)
-            }
-            Type.PERSON -> {
-                _events.tryEmit(KeyScreen(Screens.PERSON_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_PERSON)
-            }
-            Type.TOPIC -> {
-                _events.tryEmit(KeyScreen(Screens.TOPIC_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
-            }
-            Type.CLUB -> {
-                _events.tryEmit(KeyScreen(Screens.CLUB_DETAILS, id))
-                analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_CLUB)
-            }
-            else -> Unit
+        contentEvent(type, id)?.let { (analytic, event) ->
+            _events.tryEmit(event)
+            analyticInteractor.logEvent(analytic)
         }
     }
 }

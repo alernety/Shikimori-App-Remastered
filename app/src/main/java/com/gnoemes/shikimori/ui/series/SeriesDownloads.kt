@@ -2,14 +2,14 @@ package com.gnoemes.shikimori.ui.series
 
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
 import com.gnoemes.shikimori.entity.app.domain.exceptions.HostingChallengeException
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
-import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.download.DownloadVideoData
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
 import com.gnoemes.shikimori.entity.series.domain.Video
 import com.gnoemes.shikimori.entity.series.domain.VideoHosting
 import com.gnoemes.shikimori.entity.series.presentation.SeriesDownloadItem
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
+import com.gnoemes.shikimori.ui.common.ActivityRequest
+import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.utils.Utils
 import io.reactivex.Observable
 
@@ -21,7 +21,7 @@ internal fun SeriesViewModel.onShare(item: SeriesDownloadItem) {
             item.hosting
     ).filter { it.isNotBlank() }
     val text = shareResourceProvider.getEpisodeShareFormattedMessage(navigationData.name, episode!!, item.url, details)
-    localRouter?.navigateTo(KeyScreen(Screens.SHARE, text))
+    navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.Share(text)))
 }
 
 internal fun SeriesViewModel.showDownloadDialog(videos: List<TranslationVideo>) {

@@ -14,15 +14,17 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
+import com.gnoemes.shikimori.ui.common.NavigationEvent
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import io.reactivex.Single
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import ru.terrakok.cicerone.Router
 import javax.inject.Inject
 
 class SearchStateHolder @Inject constructor(
@@ -41,16 +43,14 @@ class SearchStateHolder @Inject constructor(
 
     private var payload: SearchPayload? = null
     private var paginator: PageOffsetPaginator<SearchItem>? = null
-    private lateinit var router: Router
-    private lateinit var navigator: SearchNavigator
+    private val _events = Channel<NavigationEvent>(Channel.UNLIMITED)
+    val events: Channel<NavigationEvent> = _events
     private val disposables = CompositeDisposable()
 
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state
 
-    fun init(router: Router, data: SearchNavigationData?) {
-        this.router = router
-        navigator = SearchNavigator(router, analyticInteractor)
+    fun init(data: SearchNavigationData?) {
         if (data != null) {
             payload = data.payload
             type = data.type
@@ -74,6 +74,13 @@ class SearchStateHolder @Inject constructor(
         disposables.clear()
     }
 
+    internal fun openContent(type: Type, id: Long) {
+        contentEvent(type, id)?.let { (analytic, event) ->
+            analyticInteractor.logEvent(analytic)
+            _events.trySend(event)
+        }
+    }
+
     internal fun setState(reducer: SearchUiState.() -> SearchUiState) {
         _state.update { it.reducer() }
     }
@@ -86,8 +93,8 @@ class SearchStateHolder @Inject constructor(
             SearchEvent.InputExpanded -> onInputExpanded()
             SearchEvent.LoadMore -> loadNextPage()
             SearchEvent.Refresh -> onRefresh()
-            is SearchEvent.ContentClicked -> navigator.openContent(event.item.type, event.item.id)
-            SearchEvent.BackClicked -> router.exit()
+            is SearchEvent.ContentClicked -> openContent(event.item.type, event.item.id)
+            SearchEvent.BackClicked -> _events.trySend(NavigationEvent.PopBack)
             SearchEvent.FilterClicked -> onFilterClicked()
             SearchEvent.FilterDialogClosed -> closeFilterDialog()
             is SearchEvent.FilterChipClicked -> onFilterChipClicked(event.key, event.item)

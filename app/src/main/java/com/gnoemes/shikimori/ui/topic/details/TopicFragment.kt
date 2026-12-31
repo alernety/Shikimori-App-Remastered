@@ -15,13 +15,15 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.components.ShikimoriTopBar
+import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.ui.topic.details.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
@@ -29,7 +31,8 @@ import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
-import ru.terrakok.cicerone.Router
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -58,13 +61,10 @@ class TopicFragment : Fragment() {
 
     private lateinit var viewModel: TopicDetailsViewModel
 
-    private val router: Router
-        get() = (parentFragment as RouterProvider).localRouter
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = arguments?.getLong(AppExtras.ARGUMENT_TOPIC_ID) ?: Constants.NO_ID
-        viewModel = TopicDetailsViewModel(interactor, commentInteractor, converter, resourceProvider, commentConverter, id, router, analytics) { message ->
+        viewModel = TopicDetailsViewModel(interactor, commentInteractor, converter, resourceProvider, commentConverter, id, analytics) { message ->
             message?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show() }
         }
     }
@@ -82,7 +82,7 @@ class TopicFragment : Fragment() {
                     Column(Modifier.fillMaxSize()) {
                         ShikimoriTopBar(
                             title = state.topic?.contentData?.title.orEmpty(),
-                            onBack = { router.exit() },
+                            onBack = { (requireActivity() as MainActivity).navController?.popBackStack() },
                         )
                         Box(Modifier.fillMaxWidth().weight(1f)) {
                             TopicDetailsScreen(viewModel, dateTimeConverter)
@@ -90,6 +90,13 @@ class TopicFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 

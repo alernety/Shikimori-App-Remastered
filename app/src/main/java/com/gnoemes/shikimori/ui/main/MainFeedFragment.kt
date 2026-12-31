@@ -8,10 +8,11 @@ import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
-import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.forum.ForumViewModel
 import com.gnoemes.shikimori.ui.forum.converter.ForumConverter
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
@@ -20,6 +21,8 @@ import com.gnoemes.shikimori.ui.topic.list.TopicListViewModel
 import com.gnoemes.shikimori.ui.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -49,17 +52,29 @@ class MainFeedFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val router = (parentFragment as RouterProvider).localRouter
         val showMessage: (String?) -> Unit = { message ->
             message?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show() }
         }
-        newsViewModel = TopicListViewModel(interactor, topicConverter, resourceProvider, ForumType.NEWS, router, analytics, showMessage)
-        myClubsViewModel = TopicListViewModel(interactor, topicConverter, resourceProvider, ForumType.MY_CLUBS, router, analytics, showMessage)
-        forumViewModel = ForumViewModel(interactor, forumConverter, router, analytics, showMessage)
+        newsViewModel = TopicListViewModel(interactor, topicConverter, resourceProvider, ForumType.NEWS, analytics, showMessage)
+        myClubsViewModel = TopicListViewModel(interactor, topicConverter, resourceProvider, ForumType.MY_CLUBS, analytics, showMessage)
+        forumViewModel = ForumViewModel(interactor, forumConverter, analytics, showMessage)
     }
 
     companion object {
         fun newInstance() = MainFeedFragment()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            newsViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            myClubsViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            forumViewModel.events.receiveAsFlow().collect { navigateNavigationEvent(it) }
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
