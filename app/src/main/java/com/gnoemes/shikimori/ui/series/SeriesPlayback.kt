@@ -47,8 +47,10 @@ internal fun SeriesViewModel.openEmbeddedPlayer(payload: Any?) {
 }
 
 internal fun SeriesViewModel.openWebPlayer(payload: Any?) {
-    (payload as? TranslationVideo)?.let {
-        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebPlayer(it)))
+    when (payload) {
+        is TranslationVideo -> navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebPlayer(payload)))
+        is String -> navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebUrl(payload)))
+        else -> return
     }
     logEvent(AnalyticEvent.PLAYER_OPENED_WEB)
 }

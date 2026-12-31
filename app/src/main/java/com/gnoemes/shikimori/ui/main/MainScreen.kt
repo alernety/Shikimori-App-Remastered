@@ -82,10 +82,9 @@ private class TabHostAdapter(
     }
 }
 
-@Suppress("DEPRECATION")
 private fun NavBackStackEntry.tabPayload(screenKey: String): Parcelable? = when (screenKey) {
-    BottomScreens.RATES -> arguments?.getParcelable<RateNavigationData>(ARG_RATE_DATA)?.also { arguments?.remove(ARG_RATE_DATA) }
-    BottomScreens.SEARCH -> arguments?.getParcelable<SearchNavigationData>(ARG_SEARCH_DATA)?.also { arguments?.remove(ARG_SEARCH_DATA) }
+    BottomScreens.RATES -> savedStateHandle.get<RateNavigationData>(ARG_RATE_DATA)?.also { savedStateHandle.remove<RateNavigationData>(ARG_RATE_DATA) }
+    BottomScreens.SEARCH -> savedStateHandle.get<SearchNavigationData>(ARG_SEARCH_DATA)?.also { savedStateHandle.remove<SearchNavigationData>(ARG_SEARCH_DATA) }
     else -> null
 }
 
@@ -144,7 +143,7 @@ fun MainScreen(
                         content?.invoke(tab.screenKey) ?: TabDestination(tab.screenKey, entry)
                     }
                 }
-                navigationDestinations()
+                navigationDestinations(controller)
             }
             LaunchedEffect(state.selectedTab, state.pendingSearchData, state.pendingRateData) {
                 controller.navigateTab(state.selectedTab, state.pendingSearchData, state.pendingRateData)

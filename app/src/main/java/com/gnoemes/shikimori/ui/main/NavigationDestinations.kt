@@ -1,14 +1,18 @@
 package com.gnoemes.shikimori.ui.main
 
-import android.os.Parcelable
+import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.bundleOf
 import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
@@ -34,13 +38,9 @@ import com.gnoemes.shikimori.ui.user.UserProfileFragment
 import com.gnoemes.shikimori.ui.userhistory.UserHistoryFragment
 
 @Suppress("DEPRECATION")
-private fun <T : Parcelable> NavBackStackEntry.takeParcelable(key: String): T? =
-        arguments?.getParcelable<T>(key)?.also { arguments?.remove(key) }
-
-@Suppress("DEPRECATION")
 private fun NavBackStackEntry.takeForumType(): ForumType? = arguments?.getSerializable("type") as? ForumType
 
-internal fun NavGraphBuilder.navigationDestinations() {
+internal fun NavGraphBuilder.navigationDestinations(controller: NavHostController) {
     composable(
             "${Screens.ANIME_DETAILS}/{animeId}",
             arguments = listOf(navArgument("animeId") { type = NavType.LongType })
@@ -54,7 +54,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
             Screens.MANGA_DETAILS,
             arguments = listOf(navArgument(ARG_DATA) { type = NavType.ParcelableType(MangaNavigationData::class.java); nullable = true })
     ) { entry ->
-        val data = remember(entry) { entry.takeParcelable<MangaNavigationData>(ARG_DATA) }
+        val data = remember(entry) { entry.savedStateHandle.get<MangaNavigationData>(ARG_DATA) }
         AndroidFragment(DetailsFragment::class.java, arguments = bundleOf(AppExtras.ARGUMENT_MANGA_DATA to data))
     }
     composable(
@@ -96,7 +96,13 @@ internal fun NavGraphBuilder.navigationDestinations() {
     composable(
             "${Screens.CLUB_DETAILS}/{clubId}",
             arguments = listOf(navArgument("clubId") { type = NavType.LongType })
-    ) { }
+    ) {
+        val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            Toast.makeText(context, context.getString(R.string.error_not_realized), Toast.LENGTH_LONG).show()
+            controller.popBackStack()
+        }
+    }
     composable(
             "${Screens.USER_FRIENDS}/{userId}",
             arguments = listOf(navArgument("userId") { type = NavType.LongType })
@@ -128,7 +134,7 @@ internal fun NavGraphBuilder.navigationDestinations() {
             Screens.USER_HISTORY,
             arguments = listOf(navArgument(ARG_DATA) { type = NavType.ParcelableType(UserHistoryNavigationData::class.java); nullable = true })
     ) { entry ->
-        val data = remember(entry) { entry.takeParcelable<UserHistoryNavigationData>(ARG_DATA) }
+        val data = remember(entry) { entry.savedStateHandle.get<UserHistoryNavigationData>(ARG_DATA) }
         AndroidFragment(
                 UserHistoryFragment::class.java,
                 arguments = bundleOf(
@@ -141,21 +147,21 @@ internal fun NavGraphBuilder.navigationDestinations() {
             Screens.SERIES,
             arguments = listOf(navArgument(ARG_DATA) { type = NavType.ParcelableType(SeriesNavigationData::class.java); nullable = true })
     ) { entry ->
-        val data = remember(entry) { entry.takeParcelable<SeriesNavigationData>(ARG_DATA) }
+        val data = remember(entry) { entry.savedStateHandle.get<SeriesNavigationData>(ARG_DATA) }
         AndroidFragment(SeriesFragment::class.java, arguments = bundleOf(SeriesFragment.SERIES_NAVIGATION_DATA to data))
     }
     composable(
             Screens.SIMILAR,
             arguments = listOf(navArgument(ARG_DATA) { type = NavType.ParcelableType(CommonNavigationData::class.java); nullable = true })
     ) { entry ->
-        val data = remember(entry) { entry.takeParcelable<CommonNavigationData>(ARG_DATA) }
+        val data = remember(entry) { entry.savedStateHandle.get<CommonNavigationData>(ARG_DATA) }
         AndroidFragment(SimilarFragment::class.java, arguments = bundleOf(SimilarFragment.DATA_KEY to data))
     }
     composable(
             Screens.CHRONOLOGY,
             arguments = listOf(navArgument(ARG_DATA) { type = NavType.ParcelableType(ChronologyNavigationData::class.java); nullable = true })
     ) { entry ->
-        val data = remember(entry) { entry.takeParcelable<ChronologyNavigationData>(ARG_DATA) }
+        val data = remember(entry) { entry.savedStateHandle.get<ChronologyNavigationData>(ARG_DATA) }
         AndroidFragment(ChronologyFragment::class.java, arguments = bundleOf(ChronologyFragment.DATA_KEY to data))
     }
     composable(
