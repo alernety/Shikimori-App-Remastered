@@ -31,24 +31,14 @@ import androidx.core.os.bundleOf
 import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
-import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
-import com.gnoemes.shikimori.entity.common.domain.Screens
-import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
-import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
-import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
-import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.ui.calendar.CalendarFragment
 import com.gnoemes.shikimori.ui.common.ARG_RATE_DATA
 import com.gnoemes.shikimori.ui.common.ARG_SEARCH_DATA
@@ -117,49 +107,6 @@ private fun TabDestination(screenKey: String, entry: NavBackStackEntry) {
     AndroidFragment(fragmentClass, arguments = arguments)
 }
 
-private fun NavGraphBuilder.idDestination(screenKey: String, argName: String) {
-    composable(
-            "$screenKey/{$argName}",
-            arguments = listOf(navArgument(argName) { type = NavType.LongType })
-    ) { }
-}
-
-private fun NavGraphBuilder.innerScreens() {
-    idDestination(Screens.ANIME_DETAILS, "animeId")
-    idDestination(Screens.CHARACTER_DETAILS, "characterId")
-    idDestination(Screens.PERSON_DETAILS, "personId")
-    idDestination(Screens.TOPIC_DETAILS, "topicId")
-    idDestination(Screens.USER_DETAILS, "userId")
-    idDestination(Screens.CLUB_DETAILS, "clubId")
-    idDestination(Screens.USER_FRIENDS, "userId")
-    idDestination(Screens.USER_CLUBS, "userId")
-    idDestination(Screens.USER_FAVORITES, "userId")
-    composable(
-            Screens.MANGA_DETAILS,
-            arguments = listOf(navArgument("data") { type = NavType.ParcelableType(MangaNavigationData::class.java); nullable = true })
-    ) { }
-    composable(
-            Screens.SERIES,
-            arguments = listOf(navArgument("data") { type = NavType.ParcelableType(SeriesNavigationData::class.java); nullable = true })
-    ) { }
-    composable(
-            Screens.USER_HISTORY,
-            arguments = listOf(navArgument("data") { type = NavType.ParcelableType(UserHistoryNavigationData::class.java); nullable = true })
-    ) { }
-    composable(
-            Screens.SIMILAR,
-            arguments = listOf(navArgument("data") { type = NavType.ParcelableType(CommonNavigationData::class.java); nullable = true })
-    ) { }
-    composable(
-            Screens.CHRONOLOGY,
-            arguments = listOf(navArgument("data") { type = NavType.ParcelableType(ChronologyNavigationData::class.java); nullable = true })
-    ) { }
-    composable(
-            Screens.TOPICS,
-            arguments = listOf(navArgument("type") { type = NavType.EnumType(ForumType::class.java); defaultValue = ForumType.ALL })
-    ) { }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
@@ -196,7 +143,7 @@ fun MainScreen(
                         content?.invoke(tab.screenKey) ?: TabDestination(tab.screenKey, entry)
                     }
                 }
-                innerScreens()
+                navigationDestinations()
             }
             LaunchedEffect(state.selectedTab, state.pendingSearchData, state.pendingRateData) {
                 controller.navigateTab(state.selectedTab, state.pendingSearchData, state.pendingRateData)
