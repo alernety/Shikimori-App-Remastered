@@ -21,7 +21,7 @@ internal fun SeriesViewModel.onShare(item: SeriesDownloadItem) {
             item.hosting
     ).filter { it.isNotBlank() }
     val text = shareResourceProvider.getEpisodeShareFormattedMessage(navigationData.name, episode!!, item.url, details)
-    _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Share(text)))
+    navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.Share(text)))
 }
 
 internal fun SeriesViewModel.showDownloadDialog(videos: List<TranslationVideo>) {

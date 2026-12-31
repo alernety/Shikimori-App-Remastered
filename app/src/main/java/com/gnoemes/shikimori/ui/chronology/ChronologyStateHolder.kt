@@ -60,7 +60,7 @@ class ChronologyStateHolder @Inject constructor(
     internal fun openContent(type: Type, id: Long) {
         contentEvent(type, id)?.let { (analytic, event) ->
             analyticInteractor.logEvent(analytic)
-            _events.tryEmit(event)
+            _events.trySend(event)
         }
     }
 
@@ -191,9 +191,9 @@ class ChronologyStateHolder @Inject constructor(
             ChronologyEvent.StatusDialogClosed -> setState { copy(statusDialogRequest = null) }
             ChronologyEvent.WebClicked -> getUrl()?.let {
                 analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_WEB)
-                _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Web(it)))
+                _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Web(it)))
             }
-            ChronologyEvent.ShareClicked -> _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Share(getUrl())))
+            ChronologyEvent.ShareClicked -> _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Share(getUrl())))
             ChronologyEvent.Refresh -> onRefresh()
         }
     }

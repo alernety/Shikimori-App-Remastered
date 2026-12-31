@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.ui.common.navigateNavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -44,7 +45,7 @@ class CalendarFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
-            stateHolder?.events?.collect { navigateNavigationEvent(it) }
+            stateHolder?.events?.receiveAsFlow()?.collect { navigateNavigationEvent(it) }
         }
     }
 

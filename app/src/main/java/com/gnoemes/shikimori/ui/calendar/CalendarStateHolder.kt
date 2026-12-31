@@ -58,7 +58,7 @@ class CalendarStateHolder(
     }
 
     fun onAnimeClicked(id: Long) {
-        _events.tryEmit(NavigationEvent.AnimeDetails(id))
+        _events.trySend(NavigationEvent.AnimeDetails(id))
     }
 
     fun dispose() = disposables.dispose()

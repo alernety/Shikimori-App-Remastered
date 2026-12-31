@@ -41,7 +41,7 @@ import com.gnoemes.shikimori.presentation.presenter.anime.converter.AnimeDetails
 import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
-import com.gnoemes.shikimori.ui.common.contentNavigation
+import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.webNavigation
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow
@@ -315,14 +315,14 @@ class DetailsViewModel @Inject constructor(
 
     fun onStudioClicked(id: Long) {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_STUDIO)
-        _navigationEvents.tryEmit(
+        _navigationEvents.trySend(
                 NavigationEvent.SelectTab(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(studioId = id), Type.ANIME))
         )
     }
 
     fun onGenreClicked(genre: Genre) {
         if (detailsType == Type.ANIME) analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_GENRE)
-        _navigationEvents.tryEmit(
+        _navigationEvents.trySend(
                 NavigationEvent.SelectTab(BottomScreens.SEARCH, SearchNavigationData(SearchPayload(genre), detailsType))
         )
     }
@@ -334,21 +334,21 @@ class DetailsViewModel @Inject constructor(
     }
 
     fun onContentClicked(item: ContentItem) {
-        navigate(contentNavigation(item))
+        navigate(contentEvent(item.entityType, item.entityId))
     }
 
     fun onInfoClicked(type: Type, id: Long) {
-        navigate(contentNavigation(type, id))
+        navigate(contentEvent(type, id))
     }
 
     fun onLinkClicked(type: Type, id: Long) {
-        navigate(contentNavigation(type, id))
+        navigate(contentEvent(type, id))
     }
 
     private fun onChronology() {
         val data = ChronologyNavigationData(id, detailsType, currentAnime?.franchise ?: currentManga?.franchise)
         analyticInteractor.logEvent(AnalyticEvent.ANIME_DETAILS_CHRONOLOGY)
-        _navigationEvents.tryEmit(NavigationEvent.Chronology(data))
+        _navigationEvents.trySend(NavigationEvent.Chronology(data))
     }
 
     private fun onWatchOnline() {
@@ -363,12 +363,12 @@ class DetailsViewModel @Inject constructor(
                 null
         )
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_ANIME_TRANSLATIONS)
-        _navigationEvents.tryEmit(NavigationEvent.Series(data))
+        _navigationEvents.trySend(NavigationEvent.Series(data))
     }
 
     private fun onSimilarClicked() {
         val type = if (detailsType == Type.ANIME) Type.ANIME else Type.MANGA
-        _navigationEvents.tryEmit(NavigationEvent.Similar(CommonNavigationData(id, type)))
+        _navigationEvents.trySend(NavigationEvent.Similar(CommonNavigationData(id, type)))
     }
 
     private fun onShareClicked() {
@@ -381,21 +381,21 @@ class DetailsViewModel @Inject constructor(
         val topicId = currentAnime?.topicId ?: currentManga?.topicId
         if (topicId != null) {
             analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
-            _navigationEvents.tryEmit(NavigationEvent.TopicDetails(topicId))
+            _navigationEvents.trySend(NavigationEvent.TopicDetails(topicId))
         } else {
             _events.trySend(DetailsEvent.SystemMessage(resourceProvider.topicNotFound))
         }
     }
 
     private fun onScreenshotsClicked(pos: Int) {
-        _navigationEvents.tryEmit(
+        _navigationEvents.trySend(
                 NavigationEvent.OpenActivity(ActivityRequest.Screenshots(ScreenshotsNavigationData(pos, screenshots)))
         )
     }
 
     private fun openWebPlayer(url: String) {
         analyticInteractor.logEvent(AnalyticEvent.PLAYER_OPENED_WEB)
-        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.WebUrl(url)))
+        _navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebUrl(url)))
     }
 
     private fun onStatisticClicked() {
@@ -429,10 +429,10 @@ class DetailsViewModel @Inject constructor(
     private fun navigate(navigation: Pair<AnalyticEvent, NavigationEvent>?) {
         navigation ?: return
         analyticInteractor.logEvent(navigation.first)
-        _navigationEvents.tryEmit(navigation.second)
+        _navigationEvents.trySend(navigation.second)
     }
 
     private fun emitOpenActivity(request: ActivityRequest) {
-        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(request))
+        _navigationEvents.trySend(NavigationEvent.OpenActivity(request))
     }
 }

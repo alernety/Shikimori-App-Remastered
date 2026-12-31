@@ -25,6 +25,7 @@ import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -81,7 +82,7 @@ class DetailsFragment : Fragment() {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.navigationEvents.collect { navigateNavigationEvent(it) }
+            viewModel.navigationEvents.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {

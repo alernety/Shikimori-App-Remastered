@@ -33,7 +33,7 @@ class FriendsViewModel @Inject constructor(
     val navigationEvents: Channel<NavigationEvent> = _navigationEvents
 
     fun onUserClicked(id: Long) {
-        _navigationEvents.tryEmit(NavigationEvent.UserDetails(id))
+        _navigationEvents.trySend(NavigationEvent.UserDetails(id))
     }
 
     private val _state = MutableStateFlow<ListUiState<FriendItem>>(ListUiState.Loading)

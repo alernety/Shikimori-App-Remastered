@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.entity.common.domain.KeyScreen
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.ContentItem
 import com.gnoemes.shikimori.ui.components.ContentSection
@@ -44,10 +43,10 @@ import com.gnoemes.shikimori.ui.components.DetailsNetworkError
 fun CharacterScreen(
         state: CharacterUiState,
         onBack: () -> Unit,
-        onContentClicked: (ContentItem) -> KeyScreen?,
-        onLinkClicked: (Type, Long) -> KeyScreen?,
-        onOpenInBrowser: () -> KeyScreen?,
-        onOpenSource: () -> KeyScreen?
+        onContentClicked: (ContentItem) -> Unit,
+        onLinkClicked: (Type, Long) -> Unit,
+        onOpenInBrowser: () -> Unit,
+        onOpenSource: () -> Unit
 ) {
     var overflowExpanded by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -122,8 +121,8 @@ fun CharacterScreen(
 @Composable
 private fun CharacterContent(
         state: CharacterUiState,
-        onContentClicked: (ContentItem) -> KeyScreen?,
-        onLinkClicked: (Type, Long) -> KeyScreen?
+        onContentClicked: (ContentItem) -> Unit,
+        onLinkClicked: (Type, Long) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         DetailsHeadCard(

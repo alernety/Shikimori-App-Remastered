@@ -41,14 +41,14 @@ internal fun SeriesViewModel.openPlayer(playerType: PlayerType, payload: Any?) {
 
 internal fun SeriesViewModel.openEmbeddedPlayer(payload: Any?) {
     (payload as? EmbeddedPlayerNavigationData)?.let {
-        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.EmbeddedPlayer(it)))
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.EmbeddedPlayer(it)))
     }
     logEvent(AnalyticEvent.PLAYER_OPENED_EMBEDDED)
 }
 
 internal fun SeriesViewModel.openWebPlayer(payload: Any?) {
     (payload as? TranslationVideo)?.let {
-        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.WebPlayer(it)))
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.WebPlayer(it)))
     }
     logEvent(AnalyticEvent.PLAYER_OPENED_WEB)
 }
@@ -61,7 +61,7 @@ internal fun SeriesViewModel.openExternalPlayer(payload: Any?) {
                 .let { backgroundDisposable.add(it) }
     }
     (payload as? String)?.let {
-        _navigationEvents.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.ExternalPlayer(it)))
+        navigationEvents.trySend(NavigationEvent.OpenActivity(ActivityRequest.ExternalPlayer(it)))
     }
     logEvent(AnalyticEvent.PLAYER_OPENED_EXTERNAL)
 }

@@ -53,7 +53,7 @@ class ForumViewModel(
 
     fun onForumClicked(type: ForumType) {
         analytics.logEvent(AnalyticEvent.NAVIGATION_TOPIC_LIST)
-        _events.tryEmit(NavigationEvent.Topics(type))
+        _events.trySend(NavigationEvent.Topics(type))
     }
 
     fun onDestroy() {

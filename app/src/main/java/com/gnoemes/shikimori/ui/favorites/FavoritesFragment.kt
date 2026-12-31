@@ -30,6 +30,7 @@ import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @AndroidEntryPoint
 class FavoritesFragment : Fragment(), BaseFragmentView {
@@ -75,7 +76,7 @@ class FavoritesFragment : Fragment(), BaseFragmentView {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.navigationEvents.collect { navigateNavigationEvent(it) }
+            viewModel.navigationEvents.receiveAsFlow().collect { navigateNavigationEvent(it) }
         }
     }
 

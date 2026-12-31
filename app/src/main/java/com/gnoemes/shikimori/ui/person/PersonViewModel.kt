@@ -118,12 +118,12 @@ class PersonViewModel @Inject constructor(
     fun onOpenInBrowser() {
         val url = _state.value.url ?: return
         analyticInteractor.logEvent(AnalyticEvent.NAVIGATION_WEB)
-        _events.tryEmit(NavigationEvent.OpenActivity(ActivityRequest.Web(url)))
+        _events.trySend(NavigationEvent.OpenActivity(ActivityRequest.Web(url)))
     }
 
     private fun navigate(navigation: Pair<AnalyticEvent, NavigationEvent>?) {
         navigation ?: return
         analyticInteractor.logEvent(navigation.first)
-        _events.tryEmit(navigation.second)
+        _events.trySend(navigation.second)
     }
 }

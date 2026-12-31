@@ -119,7 +119,7 @@ class MainStateHolder @Inject constructor(
         handler.removeCallbacks(resetExitHint)
     }
 
-    private fun selectTab(screenKey: String, searchData: SearchNavigationData?, rateData: RateNavigationData?) {
+    internal fun selectTab(screenKey: String, searchData: SearchNavigationData?, rateData: RateNavigationData?) {
         _state.update { it.copy(pendingSearchData = searchData, pendingRateData = rateData) }
         if (screenKey == BottomScreens.MORE) {
             tabHosts[screenKey]?.invokeTabRootActionOrClearBackStack()

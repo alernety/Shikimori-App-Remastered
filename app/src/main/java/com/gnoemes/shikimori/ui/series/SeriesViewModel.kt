@@ -128,7 +128,7 @@ class SeriesViewModel @Inject constructor(
     }
 
     fun onBack() {
-        _navigationEvents.tryEmit(NavigationEvent.PopBack)
+        _navigationEvents.trySend(NavigationEvent.PopBack)
     }
 
     fun onRefresh() = loadWithEpisode()
@@ -388,7 +388,7 @@ class SeriesViewModel @Inject constructor(
     }
 
     private fun onTopicClicked(id: Long) {
-        _navigationEvents.tryEmit(NavigationEvent.TopicDetails(id))
+        _navigationEvents.trySend(NavigationEvent.TopicDetails(id))
         logEvent(AnalyticEvent.NAVIGATION_DETAILS_TOPIC)
     }
 
