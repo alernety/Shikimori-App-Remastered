@@ -1,6 +1,6 @@
 package com.gnoemes.shikimori.entity.series.domain;
 
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.MimeTypes;
 
 public enum VideoFormat {
     MP4(MimeTypes.APPLICATION_MP4),

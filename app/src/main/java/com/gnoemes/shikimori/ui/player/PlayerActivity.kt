@@ -9,7 +9,6 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,10 +32,10 @@ import com.gnoemes.shikimori.entity.series.domain.VideoFormat
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.utils.exoplayer.MediaSourceHelper
 import com.gnoemes.shikimori.utils.toMinutesAndSeconds
-import com.google.android.exoplayer2.Format
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
-import com.google.android.exoplayer2.util.MimeTypes
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.ui.PlayerView
 import dagger.hilt.android.AndroidEntryPoint
 import org.joda.time.Duration
 import javax.inject.Inject
@@ -92,7 +91,7 @@ class PlayerActivity : ComponentActivity(), PlayerCommands, PlayerGestureEvents 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.ShikimoriAppTheme_Player)
         super.onCreate(savedInstanceState)
-        window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        hideSystemUi()
 
         currentVolume = audioManager().getStreamVolume(AudioManager.STREAM_MUSIC)
         currentBrightness = (window.attributes.screenBrightness / 2.55f).toInt()

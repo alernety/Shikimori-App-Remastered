@@ -3,15 +3,14 @@ package com.gnoemes.shikimori.ui.player
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.support.v4.media.session.MediaSessionCompat
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.session.MediaSession
 import com.gnoemes.shikimori.data.local.preference.PlayerSettingsSource
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.PlaybackException
-import com.google.android.exoplayer2.PlaybackParameters
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 
 class PlayerController(
     context: Context,
@@ -29,8 +28,7 @@ class PlayerController(
         .setTrackSelector(DefaultTrackSelector(context))
         .build()
 
-    private val mediaSession = MediaSessionCompat(context, context.packageName)
-    private val connector = MediaSessionConnector(mediaSession)
+    private val mediaSession = MediaSession.Builder(context, player).build()
     private val handler = Handler(Looper.getMainLooper())
 
     private val smallOffset get() = settingsSource.forwardRewindOffset
@@ -54,12 +52,12 @@ class PlayerController(
 
     fun addMediaSource(source: MediaSource?, playWhenReady: Boolean) {
         player.playWhenReady = playWhenReady
-        if (source != null) player.prepare(source)
+        if (source != null) player.setMediaSource(source)
     }
 
     fun updateTrack(source: MediaSource?) {
         player.playWhenReady = true
-        if (source != null) player.prepare(source, false, false)
+        if (source != null) player.setMediaSource(source)
     }
 
     fun fastForward(big: Boolean) {
@@ -87,25 +85,21 @@ class PlayerController(
     }
 
     fun onStart() {
-        connector.setPlayer(player)
-        connector.mediaSession.isActive = true
         handler.post(positionRunnable)
     }
 
     fun onStop() {
         player.playWhenReady = false
-        connector.setPlayer(null)
-        connector.mediaSession.isActive = false
         handler.removeCallbacks(positionRunnable)
     }
 
     fun destroy() {
         player.stop()
         player.release()
-        connector.mediaSession.release()
+        mediaSession.release()
     }
 
-    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, playbackSuppressionReason: Int) {
         onStateChanged(playWhenReady)
     }
 
