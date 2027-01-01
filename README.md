@@ -68,7 +68,7 @@ _Screenshots coming soon. Contributions welcome!_
 | **Async** | RxJava 2.2.21 | Reactive streams (`Single`, `Completable`, `Observable`) |
 | **Networking** | Retrofit 2.11.0 + OkHttp 4.12.0 | REST client with Gson converter and RxJava2 adapter |
 | **Serialization** | Gson 2.11.0 | JSON parsing |
-| **Local Database** | Room 2.7.1 + RxJava2 | SQLite ORM with reactive queries (migrated from StorIO) |
+| **Local Database** | Room 2.7.1 + RxJava2 | SQLite ORM with reactive queries |
 | **Image Loading** | Glide 4.16.0 + OkHttp | Efficient image caching and loading |
 | **Video Player** | ExoPlayer 2.19.1 | Video playback with media session extension |
 | **UI Components** | Material Design, ConstraintLayout, ViewPager2, Flexbox, Shimmer, CircleImageView | Modern adaptive UI |

@@ -26,7 +26,6 @@
 
 -dontwarn okio.**
 -dontwarn retrofit2.**
--dontwarn com.pushtorefresh.storio2.**
 -dontwarn com.squareup.picasso.**
 -dontwarn okhttp3.**
 -dontwarn kotlinx.atomicfu.**
