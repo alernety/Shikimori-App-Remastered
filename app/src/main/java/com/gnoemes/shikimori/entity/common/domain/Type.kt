@@ -27,6 +27,10 @@ enum class Type {
     COSPLAY,
     @SerializedName("Contest")
     CONTEST,
+    @SerializedName("Critique")
+    CRITIQUE,
+    @SerializedName("Article")
+    ARTICLE,
 
 
     @SerializedName("Topic")
