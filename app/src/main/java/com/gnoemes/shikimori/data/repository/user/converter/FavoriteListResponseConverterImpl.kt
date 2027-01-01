@@ -14,6 +14,7 @@ class FavoriteListResponseConverterImpl @Inject constructor() : FavoriteListResp
         val all = mutableListOf<Favorite>()
         val animes = t.animes.map { convertFavorite(it, FavoriteType.ANIME) }
         val mangas = t.mangas.map { convertFavorite(it, FavoriteType.MANGA) }
+        val ranobe = t.ranobe.map { convertFavorite(it, FavoriteType.RANOBE) }
         val characters = t.characters.map { convertFavorite(it, FavoriteType.CHARACTERS) }
         val people = t.people.map { convertFavorite(it, FavoriteType.PEOPLE) }
         val mangakas = t.mangakas.map { convertFavorite(it, FavoriteType.MANGAKAS) }
@@ -23,6 +24,7 @@ class FavoriteListResponseConverterImpl @Inject constructor() : FavoriteListResp
         all.apply {
             addAll(animes)
             addAll(mangas)
+            addAll(ranobe)
             addAll(characters)
             addAll(people)
             addAll(mangakas)
@@ -30,7 +32,7 @@ class FavoriteListResponseConverterImpl @Inject constructor() : FavoriteListResp
             addAll(producers)
         }
 
-        return FavoriteList(animes, mangas, characters, people, mangakas, seyu, producers, all)
+        return FavoriteList(animes, mangas, ranobe, characters, people, mangakas, seyu, producers, all)
     }
 
     private fun convertFavorite(it: FavoriteResponse, type: FavoriteType): Favorite = Favorite(

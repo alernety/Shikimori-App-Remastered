@@ -38,6 +38,7 @@ class FavoritesScreenTest {
             FavoriteList(
                 animes = listOf(Favorite(id = 1, name = "Anime fav", nameRu = null, image = "https://shikimori.one/a.png", url = null, type = FavoriteType.ANIME)),
                 mangas = emptyList(),
+                ranobe = emptyList(),
                 characters = emptyList(),
                 people = emptyList(),
                 mangakas = emptyList(),

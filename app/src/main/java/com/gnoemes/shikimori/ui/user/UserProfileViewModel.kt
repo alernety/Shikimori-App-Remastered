@@ -445,6 +445,7 @@ class UserProfileViewModel @Inject constructor(
             FavoriteType.ANIME -> Type.ANIME
             FavoriteType.CHARACTERS -> Type.CHARACTER
             FavoriteType.MANGA -> Type.MANGA
+            FavoriteType.RANOBE -> Type.RANOBE
             FavoriteType.MANGAKAS -> Type.PERSON
             FavoriteType.PEOPLE -> Type.PERSON
             FavoriteType.PRODUCERS -> Type.PERSON
