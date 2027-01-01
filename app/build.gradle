@@ -164,6 +164,7 @@ dependencies {
     implementation "com.google.dagger:hilt-android:" + versions.hilt
     ksp "com.google.dagger:hilt-compiler:" + versions.hilt
     implementation "androidx.hilt:hilt-lifecycle-viewmodel:" + versions.androidxHilt
+    implementation "androidx.hilt:hilt-navigation-compose:" + versions.androidxHilt
 
     implementation 'io.reactivex.rxjava2:rxandroid:' + versions.rxAndroid
     implementation "io.reactivex.rxjava2:rxjava:" + versions.rxJava
