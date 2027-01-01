@@ -11,10 +11,11 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeType
-import com.gnoemes.shikimori.entity.app.domain.AppExtras
+import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Image
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.user.domain.UserHistory
+import com.gnoemes.shikimori.ui.common.ARG_DATA
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.date.DateTimeUtils
@@ -74,7 +75,7 @@ class UserHistoryScreenTest {
         )
 
         val viewModel = UserHistoryViewModel(
-            savedStateHandle = SavedStateHandle(mapOf(AppExtras.ARGUMENT_USER_ID to 7L)),
+            savedStateHandle = SavedStateHandle(mapOf(ARG_DATA to UserHistoryNavigationData(7L, "name"))),
             interactor = interactor,
             settings = settings,
             dateTimeUtils = dateTimeUtils,

@@ -7,10 +7,11 @@ import com.gnoemes.shikimori.domain.app.AnalyticInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.app.domain.AnalyticEvent
-import com.gnoemes.shikimori.entity.app.domain.AppExtras
+import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.domain.Manga
+import com.gnoemes.shikimori.ui.common.ARG_DATA
 import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.entity.user.domain.UserHistory
@@ -45,7 +46,7 @@ class UserHistoryViewModel @Inject constructor(
     private val analyticInteractor: AnalyticInteractor,
 ) : ViewModel() {
 
-    private val userId: Long = savedStateHandle[AppExtras.ARGUMENT_USER_ID] ?: Constants.NO_ID
+    private val userId: Long = savedStateHandle.get<UserHistoryNavigationData>(ARG_DATA)?.id ?: Constants.NO_ID
 
     private val _state = MutableStateFlow<UserHistoryUiState>(UserHistoryUiState.Loading)
     val state: StateFlow<UserHistoryUiState> = _state.asStateFlow()
