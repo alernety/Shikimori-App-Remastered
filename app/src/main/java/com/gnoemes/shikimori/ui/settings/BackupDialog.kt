@@ -45,8 +45,8 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.presentation.view.base.fragment.ComposeBottomSheetDialogFragment
-import com.gnoemes.shikimori.presentation.view.base.fragment.SheetTopBar
+import com.gnoemes.shikimori.ui.common.ComposeBottomSheetDialogFragment
+import com.gnoemes.shikimori.ui.common.SheetTopBar
 import com.gnoemes.shikimori.ui.details.DialogDivider
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.network.MapDeserializerDoubleAsIntFix

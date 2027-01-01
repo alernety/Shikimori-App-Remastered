@@ -1,19 +1,21 @@
-package com.gnoemes.shikimori.presentation.view.common.fragment
+package com.gnoemes.shikimori.ui.series
 
 import android.app.Dialog
 import android.os.Build
 import android.os.Bundle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.presentation.view.base.fragment.MvpDialogFragment
+import com.gnoemes.shikimori.utils.withArgs
+import androidx.fragment.app.DialogFragment
 
-class MultiCheckDialogFragment : MvpDialogFragment() {
+class ListDialogFragment : DialogFragment() {
 
-    private var items: List<Pair<Boolean, Pair<String, String>>> = emptyList()
+    private var items: List<Pair<String, String>> = emptyList()
     private var title: String? = null
     private var titleRes: Int = Constants.NO_ID.toInt()
+    private var idCallback: DialogIdCallback? = null
     private var callback: DialogCallback? = null
+    private var isIdCallback: Boolean = false
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -23,10 +25,11 @@ class MultiCheckDialogFragment : MvpDialogFragment() {
     }
 
     companion object {
-        fun newInstance() = MultiCheckDialogFragment()
+        fun newInstance(isIdCallback: Boolean = false) = ListDialogFragment().withArgs { putBoolean(ARGUMENT_IS_IDS, isIdCallback) }
         private const val ARGUMENT_ITEMS = "ARGUMENT_ITEMS"
         private const val ARGUMENT_TITLE_ID = "ARGUMENT_TITLE_ID"
         private const val ARGUMENT_TITLE = "ARGUMENT_TITLE"
+        private const val ARGUMENT_IS_IDS = "ARGUMENT_IS_IDS"
     }
 
     fun setTitle(title: String) {
@@ -37,7 +40,7 @@ class MultiCheckDialogFragment : MvpDialogFragment() {
         this.titleRes = titleRes
     }
 
-    fun setItems(items: List<Pair<Boolean, Pair<String, String>>>) {
+    fun setItems(items: List<Pair<String, String>>) {
         this.items = items
     }
 
@@ -49,12 +52,15 @@ class MultiCheckDialogFragment : MvpDialogFragment() {
                 savedInstanceState.getSerializable(ARGUMENT_ITEMS, Array::class.java)
             } else {
                 savedInstanceState.getSerializable(ARGUMENT_ITEMS)
-            } as? Array<Pair<*, *>?>
-            items = raw?.toList() as? List<Pair<Boolean, Pair<String, String>>> ?: items
+            } as? Array<Pair<String, String>>
+            items = raw?.toList() ?: items
             titleRes = savedInstanceState.getInt(ARGUMENT_TITLE_ID, Constants.NO_ID.toInt())
             title = savedInstanceState.getString(ARGUMENT_TITLE, "").takeIf { !it.isNullOrBlank() }
         }
 
+        isIdCallback = arguments?.getBoolean(ARGUMENT_IS_IDS, false) ?: false
+
+        idCallback = parentFragment as? DialogIdCallback
         callback = parentFragment as? DialogCallback
 
         return MaterialAlertDialogBuilder(context!!).apply {
@@ -62,27 +68,22 @@ class MultiCheckDialogFragment : MvpDialogFragment() {
                 if (title != null) setTitle(title)
                 else setTitle(titleRes)
             }
-            val checkedItems = mutableListOf<Int>()
-            items.forEachIndexed { index, pair -> if (pair.first) checkedItems.add(index) }
-            setMultiChoiceItems(
-                    items.map { it.second.first }.toTypedArray(),
-                    BooleanArray(items.size) { index -> checkedItems.contains(index) }
-            ) { _, which, isChecked ->
-                if (isChecked) checkedItems.add(which)
-                else checkedItems.remove(which)
+            setItems(items.map { it.first }.toTypedArray()) { _, which ->
+                val action = items[which].second
+                if (isIdCallback) idCallback?.dialogItemIdCallback(this@ListDialogFragment.tag, action.toLongOrNull()
+                        ?: Constants.NO_ID)
+                else callback?.dialogItemCallback(this@ListDialogFragment.tag, action)
             }
-            setPositiveButton(R.string.common_accept) { _, _ ->
-                val callbackItems = mutableListOf<String>()
-                checkedItems.forEach { callbackItems.add(items[it].second.second) }
-                callback?.dialogItemCallback(this@MultiCheckDialogFragment.tag, callbackItems)
-            }
-            setNegativeButton(R.string.common_cancel, null)
         }.create()
     }
 
     private fun hasTitle() = title != null || titleRes != Constants.NO_ID.toInt()
 
+    interface DialogIdCallback {
+        fun dialogItemIdCallback(tag: String?, id: Long)
+    }
+
     interface DialogCallback {
-        fun dialogItemCallback(tag: String?, items: List<String>)
+        fun dialogItemCallback(tag: String?, url: String)
     }
 }

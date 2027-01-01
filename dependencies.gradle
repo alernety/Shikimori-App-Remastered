@@ -33,7 +33,6 @@ ext.versions = [
         urlConnection     : '5.3.0',
 
         jodaDateTime      : '2.12.7',
-        moxy              : '2.2.2',
         materialDialogs   : '3.3.0',
         glide             : '4.16.0',
         spinKit           : '1.4.0',

@@ -19,8 +19,8 @@ import com.gnoemes.shikimori.entity.common.presentation.RateSort
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.presentation.RateCategory
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.common.provider.SortResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.SortResourceProvider
 import com.gnoemes.shikimori.ui.rates.converter.RateCountConverter
 import com.gnoemes.shikimori.ui.rates.provider.RateResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme

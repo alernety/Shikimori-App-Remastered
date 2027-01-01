@@ -22,7 +22,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.entity.user.domain.UserImage
-import com.gnoemes.shikimori.presentation.presenter.common.converter.BBCodesTextProcessor
+import com.gnoemes.shikimori.ui.common.converter.BBCodesTextProcessor
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.ui.topic.converter.TopicViewModelConverterImpl
 import com.gnoemes.shikimori.ui.topic.details.converter.CommentViewModelConverterImpl

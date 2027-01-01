@@ -1,7 +1,7 @@
 package com.gnoemes.shikimori.di.similar
 
-import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverterImpl
+import com.gnoemes.shikimori.ui.similar.SimilarViewModelConverter
+import com.gnoemes.shikimori.ui.similar.SimilarViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

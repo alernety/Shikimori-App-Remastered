@@ -21,8 +21,8 @@ import com.gnoemes.shikimori.entity.series.presentation.EpisodesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.series.presentation.TranslationViewModel
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.common.provider.ShareResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.ShareResourceProvider
 import com.gnoemes.shikimori.ui.common.toListFailure
 import com.gnoemes.shikimori.ui.series.converter.TranslationsViewModelConverter
 import com.gnoemes.shikimori.utils.Utils

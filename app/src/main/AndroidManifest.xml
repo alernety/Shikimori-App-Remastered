@@ -81,7 +81,7 @@
 
         <!-- draws nothing: asks for the install permission if needed, then opens the installer -->
         <activity
-            android:name=".presentation.view.update.InstallActivity"
+            android:name=".ui.update.InstallActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />

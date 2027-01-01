@@ -13,11 +13,11 @@ import com.gnoemes.shikimori.entity.search.presentation.FilterCategory
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
-import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
+import com.gnoemes.shikimori.ui.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.common.toListFailure
-import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
+import com.gnoemes.shikimori.ui.common.paginator.ViewController
 import io.reactivex.Single
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable

@@ -22,9 +22,6 @@ import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
 import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.presentation.view.base.activity.BaseView
-import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
 
 fun String.appendHostIfNeed(host: String = BuildConfig.ShikimoriBaseUrl): String {
     return when {
@@ -183,26 +180,6 @@ fun Toolbar?.addBackButton(@DrawableRes icon: Int = R.drawable.ic_arrow_back, li
     this?.navigationIcon = this?.context?.drawable(icon)
     listener?.let { this?.setNavigationOnClickListener { listener.invoke() } }
 }
-
-fun <T> Single<T>.appendLoadingLogic(viewState: BaseView): Single<T> =
-        this.observeOn(AndroidSchedulers.mainThread())
-                .doOnSubscribe { viewState.onShowLoading() }
-                .doOnSubscribe { viewState.hideEmptyView() }
-                .doOnSubscribe { viewState.hideNetworkView() }
-                .doOnSubscribe { viewState.showContent(false) }
-                .doAfterTerminate { viewState.onHideLoading() }
-                .doOnEvent { _, _ -> viewState.onHideLoading() }
-                .doOnSuccess { viewState.showContent(true) }
-                //content was hidden on subscribe, so a failure that nobody recognises used to leave
-                //the screen blank for good. Errors that do have a view of their own - network and
-                //http codes - hide it again in the presenter's error handling.
-                .doOnError { viewState.showContent(true) }
-
-fun <T> Single<T>.appendLightLoadingLogic(viewState: BaseView): Single<T> =
-        this.observeOn(AndroidSchedulers.mainThread())
-                .doOnSubscribe { viewState.onShowLightLoading() }
-                .doAfterTerminate { viewState.onHideLightLoading() }
-                .doOnEvent { _, _ -> viewState.onHideLightLoading() }
 
 inline fun <T : Fragment> T.withArgs(
         argsBuilder: Bundle.() -> Unit): T =

@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.common.widget.shikimori
+package com.gnoemes.shikimori.ui.topic
 
 import android.content.Context
 import android.text.Html

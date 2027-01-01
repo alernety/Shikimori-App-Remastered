@@ -53,7 +53,7 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
-import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
+import com.gnoemes.shikimori.ui.topic.ShikimoriContentView
 import com.gnoemes.shikimori.ui.components.ShikimoriImage
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.unknownIfZero

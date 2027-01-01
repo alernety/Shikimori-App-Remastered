@@ -14,8 +14,8 @@ import com.gnoemes.shikimori.entity.series.domain.VideoHosting
 import com.gnoemes.shikimori.entity.series.presentation.SeriesDownloadItem
 import com.gnoemes.shikimori.entity.series.presentation.TranslationVideo
 import com.gnoemes.shikimori.entity.series.presentation.TranslationViewModel
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.common.provider.ShareResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.ShareResourceProvider
 import com.gnoemes.shikimori.ui.series.converter.TranslationsViewModelConverter
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import io.mockk.every
