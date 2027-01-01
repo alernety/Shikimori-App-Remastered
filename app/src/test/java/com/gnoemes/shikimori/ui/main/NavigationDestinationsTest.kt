@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
+import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.ui.common.ARG_DATA
 import com.gnoemes.shikimori.ui.common.ARG_SEARCH_DATA
 import com.gnoemes.shikimori.ui.common.NavigationEvent
@@ -60,6 +61,39 @@ class NavigationDestinationsTest {
         controller.restoreState(saved)
 
         assertEquals(data, controller.currentBackStackEntry!!.savedStateHandle.get<SeriesNavigationData>(ARG_DATA))
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `user-section routes carry their arguments`() {
+        val context = RuntimeEnvironment.getApplication()
+        val controller = controller()
+
+        controller.navigateEvent(NavigationEvent.UserClubs(5), context, onSelectTab = { _, _, _ -> }, onBack = { })
+        var entry = controller.currentBackStackEntry!!
+        assertEquals("${Screens.USER_CLUBS}/{userId}", entry.destination.route)
+        assertEquals(5L, entry.arguments?.getLong("userId"))
+
+        controller.navigateEvent(NavigationEvent.UserFriends(6), context, onSelectTab = { _, _, _ -> }, onBack = { })
+        entry = controller.currentBackStackEntry!!
+        assertEquals("${Screens.USER_FRIENDS}/{userId}", entry.destination.route)
+        assertEquals(6L, entry.arguments?.getLong("userId"))
+
+        controller.navigateEvent(NavigationEvent.UserFavorites(7), context, onSelectTab = { _, _, _ -> }, onBack = { })
+        entry = controller.currentBackStackEntry!!
+        assertEquals("${Screens.USER_FAVORITES}/{userId}", entry.destination.route)
+        assertEquals(7L, entry.arguments?.getLong("userId"))
+
+        controller.navigateEvent(NavigationEvent.UserDetails(8), context, onSelectTab = { _, _, _ -> }, onBack = { })
+        entry = controller.currentBackStackEntry!!
+        assertEquals("${Screens.USER_DETAILS}/{userId}", entry.destination.route)
+        assertEquals(8L, entry.arguments?.getLong("userId"))
+
+        val historyData = UserHistoryNavigationData(9, "name")
+        controller.navigateEvent(NavigationEvent.UserHistory(historyData), context, onSelectTab = { _, _, _ -> }, onBack = { })
+        entry = controller.currentBackStackEntry!!
+        assertEquals(Screens.USER_HISTORY, entry.destination.route)
+        assertEquals(historyData, entry.savedStateHandle.get<UserHistoryNavigationData>(ARG_DATA))
     }
 
     @Suppress("DEPRECATION")
