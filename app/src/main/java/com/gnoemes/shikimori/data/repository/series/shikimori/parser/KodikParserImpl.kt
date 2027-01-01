@@ -178,7 +178,7 @@ class KodikParserImpl @Inject constructor(
 
     private fun isLink(decoded: String): Boolean =
             (decoded.startsWith("//") || decoded.startsWith("http")) &&
-                    decoded.all { it.toInt() in 32..126 }
+                    decoded.all { it.code in 32..126 }
 
     private fun origin(url: String): String? {
         val uri = Uri.parse(if (url.startsWith("//")) "https:$url" else url)

@@ -412,7 +412,7 @@ class UserProfileViewModel @Inject constructor(
         )
     }
 
-    private inline fun List<Status>.countRate(crossinline block: (Status) -> Boolean): Int = sumBy { if (block.invoke(it)) it.size else 0 }
+    private inline fun List<Status>.countRate(crossinline block: (Status) -> Boolean): Int = sumOf { if (block.invoke(it)) it.size else 0 }
 
     private fun convertContentViewModel(type: UserContentType, items: List<UserContentItem>): UserContentViewModel {
         val initialCount = getInitial(type)

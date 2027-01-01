@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
@@ -53,7 +54,7 @@ class SearchFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         if (!initialized) {
             initialized = true
-            val data = arguments?.getParcelable<SearchNavigationData>(AppExtras.ARGUMENT_SEARCH_DATA)
+            val data = arguments?.let { BundleCompat.getParcelable(it, AppExtras.ARGUMENT_SEARCH_DATA, SearchNavigationData::class.java) }
             stateHolder.init(data)
         }
         viewLifecycleOwner.lifecycleScope.launch {

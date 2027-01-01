@@ -25,17 +25,17 @@ class GenreGraphQLSourceImpl @Inject constructor(
     }
 
     private fun AnimeGenresQuery.Genre.toGenreResponse(): GenreResponse = GenreResponse(
-            id = id?.toString()?.toLongOrNull() ?: 0L,
-            name = name ?: "",
+            id = id.toLongOrNull() ?: 0L,
+            name = name,
             nameRu = russian,
-            type = kind?.toGenreKindString()
+            type = kind.toGenreKindString()
     )
 
     private fun MangaGenresQuery.Genre.toGenreResponse(): GenreResponse = GenreResponse(
-            id = id?.toString()?.toLongOrNull() ?: 0L,
-            name = name ?: "",
+            id = id.toLongOrNull() ?: 0L,
+            name = name,
             nameRu = russian,
-            type = kind?.toGenreKindString()
+            type = kind.toGenreKindString()
     )
 
     private fun GenreKindEnum.toGenreKindString(): String = name.lowercase()

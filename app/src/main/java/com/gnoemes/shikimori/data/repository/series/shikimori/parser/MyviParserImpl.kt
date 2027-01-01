@@ -15,7 +15,7 @@ class MyviParserImpl @Inject constructor() : MyviParser {
         if (html.isNullOrEmpty()) return emptyList()
 
         val doc = Jsoup.parse(html)
-        val scriptString = doc.select("script").find { it.data().contains("CreatePlayer(\"v") }?.data()?.toString()
+        val scriptString = doc.select("script").find { it.data().contains("CreatePlayer(\"v") }?.data()
 
         val playlistUrl = scriptString
                 ?.substringAfter("\"v=")

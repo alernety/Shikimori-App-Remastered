@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.ui.update
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.unit.sp
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -41,7 +42,10 @@ class ChangelogMarkdownTest {
     }
 
     private fun AnnotatedString.linkAt(offset: Int): String =
-            getStringAnnotations(CHANGELOG_LINK_TAG, offset, offset).first().item
+            getLinkAnnotations(offset, offset + 1)
+                    .map { it.item }
+                    .filterIsInstance<LinkAnnotation.Url>()
+                    .first().url
 
     @Test
     fun `blank input renders nothing`() {

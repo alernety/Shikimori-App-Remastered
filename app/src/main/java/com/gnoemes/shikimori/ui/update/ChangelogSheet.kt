@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -18,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -42,7 +40,6 @@ fun ChangelogSheet(
     val baseSize = MaterialTheme.typography.bodyMedium.fontSize
     val body = remember(changelog, linkColor, baseSize) { renderChangelogMarkdown(changelog, linkColor, baseSize) }
     val emptyMessage = stringResource(R.string.update_changelog_empty)
-    val uriHandler = LocalUriHandler.current
 
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         Row(
@@ -70,13 +67,9 @@ fun ChangelogSheet(
                         modifier = Modifier.testTag(CHANGELOG_BODY_TAG)
                 )
             } else {
-                ClickableText(
+                Text(
                         text = body,
                         style = MaterialTheme.typography.bodyMedium,
-                        onClick = { offset ->
-                            body.getStringAnnotations(CHANGELOG_LINK_TAG, offset, offset)
-                                    .firstOrNull()?.item?.let(uriHandler::openUri)
-                        },
                         modifier = Modifier.testTag(CHANGELOG_BODY_TAG)
                 )
             }

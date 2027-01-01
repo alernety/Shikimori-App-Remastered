@@ -38,15 +38,15 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         @JvmField
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(ChapterTable.CREATE_QUERY)
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(ChapterTable.CREATE_QUERY)
             }
         }
 
         @JvmField
         val MIGRATION_2_3: Migration = object : Migration(2, 3) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(PinnedRateTable.CREATE_QUERY)
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(PinnedRateTable.CREATE_QUERY)
             }
         }
     }

@@ -71,7 +71,7 @@ class ShikimoriRateLimiter internal constructor(
 
         //window still full at that point, so wait for the oldest departure to age out of it
         if (window.size >= MAX_PER_WINDOW) {
-            slot = window.peekFirst() + WINDOW_NANOS
+            slot = window.peekFirst()!! + WINDOW_NANOS
             forgetDeparturesBefore(slot)
         }
 
@@ -81,7 +81,11 @@ class ShikimoriRateLimiter internal constructor(
     }
 
     private fun forgetDeparturesBefore(slot: Long) {
-        while (!window.isEmpty() && slot - window.peekFirst() >= WINDOW_NANOS) window.pollFirst()
+        while (true) {
+            val oldest = window.peekFirst() ?: break
+            if (slot - oldest < WINDOW_NANOS) break
+            window.pollFirst()
+        }
     }
 
     companion object {

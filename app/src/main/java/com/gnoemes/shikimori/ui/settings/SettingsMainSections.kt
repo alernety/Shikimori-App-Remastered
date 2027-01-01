@@ -1,7 +1,6 @@
 package com.gnoemes.shikimori.ui.settings
 
 import android.graphics.Typeface
-import android.text.Html
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.HtmlCompat
 import androidx.core.text.getSpans
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
@@ -74,7 +74,7 @@ internal fun RootScreen(holder: SettingsStateHolder) {
 private fun DonationGroup(holder: SettingsStateHolder) {
     val context = LocalContext.current
     val title = remember(context) { context.getText(R.string.settings_donation_title).toAnnotatedString() }
-    val message = remember(context) { Html.fromHtml(context.getString(R.string.settings_donation_message)).toAnnotatedString() }
+    val message = remember(context) { HtmlCompat.fromHtml(context.getString(R.string.settings_donation_message), HtmlCompat.FROM_HTML_MODE_LEGACY).toAnnotatedString() }
 
     Card(
         Modifier.padding(horizontal = 16.dp, vertical = 14.dp),

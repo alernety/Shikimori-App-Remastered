@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,7 +35,7 @@ class DetailsFragment : Fragment() {
     private val viewModel: DetailsViewModel by viewModels()
 
     private val navigationData: MangaNavigationData?
-        get() = arguments?.getParcelable(AppExtras.ARGUMENT_MANGA_DATA)
+        get() = arguments?.let { BundleCompat.getParcelable(it, AppExtras.ARGUMENT_MANGA_DATA, MangaNavigationData::class.java) }
 
     companion object {
         fun newInstance(id: Long) = DetailsFragment().withArgs { putLong(AppExtras.ARGUMENT_ANIME_ID, id) }

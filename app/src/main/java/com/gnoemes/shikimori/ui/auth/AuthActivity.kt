@@ -41,7 +41,7 @@ class AuthActivity : AppCompatActivity() {
     @Suppress("DEPRECATION")
     private fun readAuthType(): AuthType? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getSerializableExtra(AppExtras.ARGUMENT_AUTH_TYPE, AuthType::class.java) as? AuthType
+            intent.getSerializableExtra(AppExtras.ARGUMENT_AUTH_TYPE, AuthType::class.java)
         } else {
             intent.getSerializableExtra(AppExtras.ARGUMENT_AUTH_TYPE) as? AuthType
         }

@@ -1,7 +1,7 @@
 package com.gnoemes.shikimori.ui.topic
 
 import android.content.Context
-import android.text.Html
+import androidx.core.text.HtmlCompat
 import android.text.SpannableStringBuilder
 import android.util.AttributeSet
 import android.widget.TextView
@@ -62,7 +62,7 @@ class ShikimoriTextView @JvmOverloads constructor(
 
     private fun appendText(builder: SpannableStringBuilder, it: Text) {
         if (it.text.startsWith(" ")) builder.append(" ")
-        builder.append(Html.fromHtml(it.text))
+        builder.append(HtmlCompat.fromHtml(it.text, HtmlCompat.FROM_HTML_MODE_LEGACY))
     }
 
     private fun appendLink(builder: SpannableStringBuilder, it: Link) {

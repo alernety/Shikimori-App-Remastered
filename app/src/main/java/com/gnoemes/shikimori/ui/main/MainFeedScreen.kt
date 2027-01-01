@@ -7,7 +7,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,7 +33,7 @@ fun MainFeedScreen(
     val pagerState = rememberPagerState(pageCount = { 3 })
 
     Column(modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = pagerState.currentPage) {
+        PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
             FeedTab(pagerState, 0, R.string.topic_news)
             FeedTab(pagerState, 1, R.string.topic_my_feed)
             FeedTab(pagerState, 2, R.string.topic_forum)
