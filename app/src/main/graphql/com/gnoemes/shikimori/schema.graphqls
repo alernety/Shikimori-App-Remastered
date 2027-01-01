@@ -26,6 +26,9 @@ type Anime {
   licenseNameRu: String
   licensors: [String!]
   malId: ID
+
+  """MyAnimeList score (formerly returned as score)."""
+  malScore: Float
   name: String!
   nextEpisodeAt: ISO8601DateTime
   opengraphImageUrl: String
@@ -36,6 +39,8 @@ type Anime {
   related: [Related!]
   releasedOn: IncompleteDate
   russian: String
+
+  """Shikimori community score, or null until enough ratings are available."""
   score: Float
   scoresStats: [ScoreStat!]
   screenshots: [Screenshot!]!
@@ -531,6 +536,9 @@ type Manga {
   licenseNameRu: String
   licensors: [String!]
   malId: ID
+
+  """MyAnimeList score (formerly returned as score)."""
+  malScore: Float
   name: String!
   opengraphImageUrl: String
   personRoles: [PersonRole!]
@@ -539,6 +547,8 @@ type Manga {
   related: [Related!]
   releasedOn: IncompleteDate
   russian: String
+
+  """Shikimori community score, or null until enough ratings are available."""
   score: Float
   scoresStats: [ScoreStat!]
   status: MangaStatusEnum
@@ -807,8 +817,11 @@ type Query {
     status: AnimeStatusString
     season: SeasonString
 
-    """Minimal anime score"""
+    """Minimum Shikimori score (1–9)."""
     score: Int
+
+    """Minimum MyAnimeList score (1–9)."""
+    malScore: Int
     duration: DurationString
     rating: RatingString
     origin: OriginString
@@ -860,8 +873,11 @@ type Query {
     status: MangaStatusString
     season: SeasonString
 
-    """Minimal manga score"""
+    """Minimum Shikimori score (1–9)."""
     score: Int
+
+    """Minimum MyAnimeList score (1–9)."""
+    malScore: Int
 
     """List of comma separated genre ids"""
     genre: String
