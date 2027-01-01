@@ -4,7 +4,6 @@ Alternative Android client for Shikimori — an anime & manga community platform
 
 - Checks: `python3 tools/lint_comments.py` — comment count must stay ≤ the `.comment-ratchet` baseline.
 - Secrets are committed in `gradle.properties` on purpose; CI overrides each only when the matching GitHub secret is set.
-- Dead code to leave alone: `storio-*` dirs.
 - No formatter/linter configured — match existing code.
 - Coding standards (code, tests, PRs & reviews) → `CODING_STANDARDS.md`; `/code-review` reads it.
 - Pointers: issues → `docs/agents/issue-tracker.md`; labels → `docs/agents/triage-labels.md`; domain terms & decisions → `GLOSSARY.md` + `docs/adr/` (skill workflow: `docs/agents/domain.md`).
