@@ -18,8 +18,8 @@ import com.gnoemes.shikimori.entity.common.domain.Image
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.roles.domain.CharacterDetails
 import com.gnoemes.shikimori.entity.roles.domain.Person
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.common.converter.KefirBBCodesTextProcessorImpl
+import com.gnoemes.shikimori.ui.common.converter.DetailsContentViewModelConverterImpl
+import com.gnoemes.shikimori.ui.common.converter.KefirBBCodesTextProcessorImpl
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import io.mockk.every
 import io.mockk.mockk

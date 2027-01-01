@@ -33,7 +33,7 @@ import com.gnoemes.shikimori.entity.user.presentation.UserInfoViewModel
 import com.gnoemes.shikimori.entity.user.presentation.UserProfileAction
 import com.gnoemes.shikimori.entity.user.presentation.UserRateViewModel
 import com.gnoemes.shikimori.entity.user.presentation.UserStatisticItem
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.ui.common.ActivityRequest
 import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.contentEvent

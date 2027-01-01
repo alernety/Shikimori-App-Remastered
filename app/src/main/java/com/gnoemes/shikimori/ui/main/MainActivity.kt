@@ -17,7 +17,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
-import com.gnoemes.shikimori.presentation.view.base.activity.BaseThemedActivity
+import com.gnoemes.shikimori.ui.common.BaseThemedActivity
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.ui.update.ChangelogSheetFragment
 import com.gnoemes.shikimori.ui.update.UpdateCheckRepository

@@ -37,10 +37,10 @@ import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
-import com.gnoemes.shikimori.presentation.presenter.anime.converter.AnimeDetailsViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
+import com.gnoemes.shikimori.ui.details.converter.AnimeDetailsViewModelConverter
+import com.gnoemes.shikimori.ui.common.converter.DetailsContentViewModelConverter
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.details.converter.MangaDetailsViewModelConverter
 import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.ui.components.DetailsSection
 import com.gnoemes.shikimori.ui.components.asFlow

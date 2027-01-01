@@ -12,7 +12,7 @@ import android.webkit.URLUtil;
 import android.widget.TextView;
 
 import com.gnoemes.shikimori.entity.common.domain.Type;
-import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriTextView;
+import com.gnoemes.shikimori.ui.topic.ShikimoriTextView;
 
 import java.util.Arrays;
 import java.util.List;

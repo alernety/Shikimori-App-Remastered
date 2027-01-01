@@ -2,8 +2,8 @@ package com.gnoemes.shikimori.di.manga
 
 import com.gnoemes.shikimori.data.repository.manga.converter.MangaDetailsResponseConverter
 import com.gnoemes.shikimori.data.repository.manga.converter.MangaDetailsResponseConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverter
-import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverterImpl
+import com.gnoemes.shikimori.ui.details.converter.MangaDetailsViewModelConverter
+import com.gnoemes.shikimori.ui.details.converter.MangaDetailsViewModelConverterImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

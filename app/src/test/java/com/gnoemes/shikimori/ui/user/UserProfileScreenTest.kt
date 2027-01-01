@@ -23,7 +23,7 @@ import com.gnoemes.shikimori.entity.user.domain.UserStat
 import com.gnoemes.shikimori.entity.user.domain.UserStats
 import com.gnoemes.shikimori.entity.user.domain.Status
 import com.gnoemes.shikimori.entity.user.domain.UserStatus
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import io.mockk.every
 import io.mockk.mockk

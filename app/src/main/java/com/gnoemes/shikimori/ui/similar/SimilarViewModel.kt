@@ -13,9 +13,9 @@ import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.contentEvent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.ui.common.toListFailure
-import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverter
+import com.gnoemes.shikimori.ui.similar.SimilarViewModelConverter
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.Single

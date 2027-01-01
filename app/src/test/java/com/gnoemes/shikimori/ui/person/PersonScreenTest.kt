@@ -20,7 +20,7 @@ import com.gnoemes.shikimori.entity.roles.domain.Character
 import com.gnoemes.shikimori.entity.roles.domain.PersonDetails
 import com.gnoemes.shikimori.entity.roles.domain.PersonType
 import com.gnoemes.shikimori.entity.roles.domain.Work
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverterImpl
+import com.gnoemes.shikimori.ui.common.converter.DetailsContentViewModelConverterImpl
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import io.mockk.every

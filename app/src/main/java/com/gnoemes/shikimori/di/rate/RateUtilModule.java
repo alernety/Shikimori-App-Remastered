@@ -1,7 +1,7 @@
 package com.gnoemes.shikimori.di.rate;
 
-import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProvider;
-import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProviderImpl;
+import com.gnoemes.shikimori.ui.common.provider.RatingResourceProvider;
+import com.gnoemes.shikimori.ui.common.provider.RatingResourceProviderImpl;
 import com.gnoemes.shikimori.ui.rates.converter.RateViewModelConverter;
 import com.gnoemes.shikimori.ui.rates.converter.RateViewModelConverterImpl;
 import com.gnoemes.shikimori.ui.rates.provider.RateResourceProvider;

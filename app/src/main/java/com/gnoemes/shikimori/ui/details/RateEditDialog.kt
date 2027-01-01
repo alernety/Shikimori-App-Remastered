@@ -46,7 +46,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.domain.UserRate
-import com.gnoemes.shikimori.presentation.presenter.common.provider.RatingResourceProviderImpl
+import com.gnoemes.shikimori.ui.common.provider.RatingResourceProviderImpl
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)

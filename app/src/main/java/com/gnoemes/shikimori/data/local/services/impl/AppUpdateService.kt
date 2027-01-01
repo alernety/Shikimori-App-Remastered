@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.Constants
-import com.gnoemes.shikimori.presentation.view.update.InstallActivity
+import com.gnoemes.shikimori.ui.update.InstallActivity
 import com.gnoemes.shikimori.ui.main.MainActivity
 import com.gnoemes.shikimori.utils.ApkVerifier
 import com.gnoemes.shikimori.utils.notificationManager

@@ -10,8 +10,8 @@ import com.gnoemes.shikimori.entity.common.presentation.ContentItem
 import com.gnoemes.shikimori.entity.common.presentation.DetailsContentItem
 import com.gnoemes.shikimori.entity.common.presentation.DetailsContentType
 import com.gnoemes.shikimori.entity.roles.domain.CharacterDetails
-import com.gnoemes.shikimori.presentation.presenter.common.converter.BBCodesTextProcessor
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverter
+import com.gnoemes.shikimori.ui.common.converter.BBCodesTextProcessor
+import com.gnoemes.shikimori.ui.common.converter.DetailsContentViewModelConverter
 import com.gnoemes.shikimori.ui.common.ActivityRequest
 import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.common.contentEvent

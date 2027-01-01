@@ -21,8 +21,8 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.presentation.MangaNavigationData
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.similar.presentation.SimilarViewModel as SimilarItem
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.similar.converter.SimilarViewModelConverter
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.similar.SimilarViewModelConverter
 import com.gnoemes.shikimori.ui.common.NavigationEvent
 import com.gnoemes.shikimori.ui.theme.ShikimoriAppTheme
 import com.gnoemes.shikimori.utils.rx.GraphQLFallbackNotifier

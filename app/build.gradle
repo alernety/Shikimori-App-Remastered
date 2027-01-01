@@ -2,7 +2,6 @@ apply from: '../dependencies.gradle'
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
-apply plugin: 'kotlin-kapt'
 
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'kotlin-parcelize'
@@ -112,17 +111,7 @@ apollo {
     }
 }
 
-kapt {
-    correctErrorTypes = true
-    arguments {
-        arg("defaultMoxyStrategy", "moxy.viewstate.strategy.AddToEndSingleStrategy")
-        arg("disableEmptyStrategyCheck", "true")
-    }
-}
-
 ksp {
-    arg("defaultMoxyStrategy", "moxy.viewstate.strategy.AddToEndSingleStrategy")
-    arg("disableEmptyStrategyCheck", "true")
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
@@ -179,11 +168,6 @@ dependencies {
     implementation "com.squareup.okhttp3:okhttp:" + versions.okHttp
     implementation "com.squareup.okhttp3:logging-interceptor:" + versions.okHttp
     implementation 'com.squareup.okhttp3:okhttp-urlconnection:' + versions.urlConnection
-
-    implementation "com.github.moxy-community:moxy:" + versions.moxy
-    implementation "com.github.moxy-community:moxy-androidx:" + versions.moxy
-    kapt "com.github.moxy-community:moxy-compiler:" + versions.moxy
-    kapt "com.github.moxy-community:moxy:" + versions.moxy
 
     implementation "com.github.bumptech.glide:glide:" + versions.glide
     implementation "com.github.bumptech.glide:okhttp3-integration:" + versions.glide

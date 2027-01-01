@@ -23,11 +23,11 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.domain.UserRate
 import com.gnoemes.shikimori.entity.roles.domain.Character
-import com.gnoemes.shikimori.presentation.presenter.anime.converter.AnimeDetailsViewModelConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.common.converter.DetailsContentViewModelConverterImpl
-import com.gnoemes.shikimori.presentation.presenter.common.converter.KefirBBCodesTextProcessorImpl
-import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
-import com.gnoemes.shikimori.presentation.presenter.manga.converter.MangaDetailsViewModelConverterImpl
+import com.gnoemes.shikimori.ui.details.converter.AnimeDetailsViewModelConverterImpl
+import com.gnoemes.shikimori.ui.common.converter.DetailsContentViewModelConverterImpl
+import com.gnoemes.shikimori.ui.common.converter.KefirBBCodesTextProcessorImpl
+import com.gnoemes.shikimori.ui.common.provider.CommonResourceProvider
+import com.gnoemes.shikimori.ui.details.converter.MangaDetailsViewModelConverterImpl
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import io.mockk.every
 import io.mockk.mockk
