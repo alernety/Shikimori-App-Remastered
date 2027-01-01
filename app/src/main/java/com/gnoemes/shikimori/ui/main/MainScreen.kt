@@ -46,7 +46,7 @@ import com.gnoemes.shikimori.ui.common.ARG_SEARCH_DATA
 import com.gnoemes.shikimori.ui.common.navigateTab
 import com.gnoemes.shikimori.ui.rates.RateFragment
 import com.gnoemes.shikimori.ui.search.SearchFragment
-import com.gnoemes.shikimori.ui.user.UserProfileFragment
+import com.gnoemes.shikimori.ui.user.UserProfileDestination
 
 private val tabs = listOf(
         Tab(BottomScreens.RATES, R.drawable.ic_bookmark_filled, R.drawable.ic_bookmark, R.string.common_rates),
@@ -89,7 +89,11 @@ private fun NavBackStackEntry.tabPayload(screenKey: String): Parcelable? = when 
 }
 
 @Composable
-private fun TabDestination(screenKey: String, entry: NavBackStackEntry) {
+private fun TabDestination(screenKey: String, entry: NavBackStackEntry, controller: NavHostController) {
+    if (screenKey == BottomScreens.MORE) {
+        UserProfileDestination(controller)
+        return
+    }
     val payload = remember(entry) { entry.tabPayload(screenKey) }
     val arguments = when (screenKey) {
         BottomScreens.RATES -> bundleOf(AppExtras.ARGUMENT_RATE_DATA to payload)
@@ -101,7 +105,6 @@ private fun TabDestination(screenKey: String, entry: NavBackStackEntry) {
         BottomScreens.CALENDAR -> CalendarFragment::class.java
         BottomScreens.SEARCH -> SearchFragment::class.java
         BottomScreens.MAIN -> MainFeedFragment::class.java
-        BottomScreens.MORE -> UserProfileFragment::class.java
         else -> error("Unknown tab: $screenKey")
     }
     AndroidFragment(fragmentClass, arguments = arguments)
@@ -140,7 +143,7 @@ fun MainScreen(
             ) {
                 tabs.forEach { tab ->
                     composable(tab.screenKey) { entry ->
-                        content?.invoke(tab.screenKey) ?: TabDestination(tab.screenKey, entry)
+                        content?.invoke(tab.screenKey) ?: TabDestination(tab.screenKey, entry, controller)
                     }
                 }
                 navigationDestinations(controller)
