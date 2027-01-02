@@ -52,12 +52,12 @@ class PlayerController(
 
     fun addMediaSource(source: MediaSource?, playWhenReady: Boolean) {
         player.playWhenReady = playWhenReady
-        if (source != null) player.setMediaSource(source)
+        if (source != null) player.prepare(source)
     }
 
     fun updateTrack(source: MediaSource?) {
         player.playWhenReady = true
-        if (source != null) player.setMediaSource(source)
+        if (source != null) player.prepare(source, false, false)
     }
 
     fun fastForward(big: Boolean) {
