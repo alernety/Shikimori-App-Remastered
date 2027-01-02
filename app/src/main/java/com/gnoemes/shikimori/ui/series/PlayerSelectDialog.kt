@@ -22,7 +22,7 @@ class PlayerSelectDialog : AppCompatDialogFragment() {
 
         callback = parentFragment as? Callback
 
-        val players = resources!!.getStringArray(R.array.players)
+        val players = resources.getStringArray(R.array.players)
         val checkBox = MaterialCheckBox(context!!).apply {
             setText(R.string.common_remember_choice)
             val h = (24 * resources!!.displayMetrics.density).toInt()

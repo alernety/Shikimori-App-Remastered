@@ -1,6 +1,5 @@
 apply from: '../dependencies.gradle'
 apply plugin: 'com.android.application'
-apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 apply plugin: 'com.google.firebase.crashlytics'
@@ -184,8 +183,11 @@ dependencies {
 
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
 
-    implementation "com.google.android.exoplayer:exoplayer:" + versions.exoplayer
-    implementation "com.google.android.exoplayer:extension-mediasession:" + versions.exoplayer
+    implementation "androidx.media3:media3-exoplayer:" + versions.media3
+    implementation "androidx.media3:media3-exoplayer-hls:" + versions.media3
+    implementation "androidx.media3:media3-exoplayer-dash:" + versions.media3
+    implementation "androidx.media3:media3-ui:" + versions.media3
+    implementation "androidx.media3:media3-session:" + versions.media3
 
     implementation 'org.kefirsf:kefirbb:1.5'
 

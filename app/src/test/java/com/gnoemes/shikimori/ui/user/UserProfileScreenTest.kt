@@ -82,7 +82,7 @@ class UserProfileScreenTest {
     fun `renders profile nickname with last online status`() {
         every { interactor.getDetails(7) } returns Single.just(userDetails)
         every { interactor.getFavorites(7) } returns Single.just(
-            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         )
         every { interactor.getFriends(7) } returns Single.just(emptyList())
         every { interactor.getClubs(7) } returns Single.just(emptyList())
@@ -137,7 +137,7 @@ class UserProfileScreenTest {
         )
         every { interactor.getDetails(7) } returns Single.just(details)
         every { interactor.getFavorites(7) } returns Single.just(
-            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         )
         every { interactor.getFriends(7) } returns Single.just(emptyList())
         every { interactor.getClubs(7) } returns Single.just(emptyList())
@@ -186,7 +186,7 @@ class UserProfileScreenTest {
     fun `tapping avatar opens profile edit page on website`() {
         every { interactor.getDetails(7) } returns Single.just(userDetails.copy(isMe = true))
         every { interactor.getFavorites(7) } returns Single.just(
-            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+            FavoriteList(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         )
         every { interactor.getFriends(7) } returns Single.just(emptyList())
         every { interactor.getClubs(7) } returns Single.just(emptyList())

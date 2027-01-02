@@ -41,3 +41,6 @@ __pycache__/
 
 # Local verification artifacts (screenshots, test notes, credentials)
 .verify/
+
+# Scratch artifacts (fetched references, API payload dumps)
+.tmp/

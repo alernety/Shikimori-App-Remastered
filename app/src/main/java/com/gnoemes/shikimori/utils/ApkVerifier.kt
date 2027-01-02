@@ -48,7 +48,7 @@ object ApkVerifier {
 
         val downgrade = downloaded != null && downloaded.versionCode < installed.versionCode
         if (downgrade) {
-            Log.e(TAG, "downloaded version code ${downloaded!!.versionCode} is older than " +
+            Log.e(TAG, "downloaded version code ${downloaded.versionCode} is older than " +
                     "the installed ${installed.versionCode}")
         }
 

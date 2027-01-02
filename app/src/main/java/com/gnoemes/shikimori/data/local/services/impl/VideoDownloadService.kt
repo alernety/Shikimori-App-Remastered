@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.download.DownloadVideoData
 import com.gnoemes.shikimori.entity.download.PendingMux
@@ -70,7 +71,7 @@ class VideoDownloadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val data = intent?.getParcelableExtra<DownloadVideoData>(EXTRA_DATA)
+        val data = intent?.let { IntentCompat.getParcelableExtra(it, EXTRA_DATA, DownloadVideoData::class.java) }
         val folder = intent?.getStringExtra(EXTRA_FOLDER)
         val isCancel = intent?.getBooleanExtra(EXTRA_CANCEL, false) == true
 
@@ -91,14 +92,14 @@ class VideoDownloadService : Service() {
             executor.shutdownNow()
             notificationManager().notify(FOREGROUND_ID + 1, finishedNotification(
                     getString(R.string.download_notification_cancelled), ""))
-            stopForeground(true)
+            ServiceCompat.stopForeground(this, STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
 
         if (data == null || folder == null) {
             if (pending.get() == 0) {
-                stopForeground(true)
+                ServiceCompat.stopForeground(this, STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
             return START_NOT_STICKY
@@ -142,7 +143,7 @@ class VideoDownloadService : Service() {
             if (!cancelled) notifyFinished(title, result)
             currentTitle = null
             if (pending.decrementAndGet() == 0) {
-                stopForeground(true)
+                ServiceCompat.stopForeground(this, STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
         }

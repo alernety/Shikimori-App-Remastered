@@ -88,7 +88,7 @@ internal fun RateEditDialog(
             )
             if (rate?.status != null) {
                 IconButton(onClick = {
-                    onDeleteRate(rate?.id ?: Constants.NO_ID)
+                    onDeleteRate(rate.id ?: Constants.NO_ID)
                     onDismiss()
                 }) {
                     Icon(

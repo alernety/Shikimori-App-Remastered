@@ -52,8 +52,8 @@ class ListDialogFragment : DialogFragment() {
                 savedInstanceState.getSerializable(ARGUMENT_ITEMS, Array::class.java)
             } else {
                 savedInstanceState.getSerializable(ARGUMENT_ITEMS)
-            } as? Array<Pair<String, String>>
-            items = raw?.toList() ?: items
+            } as? Array<*>
+            items = raw?.filterIsInstance<Pair<String, String>>()?.toList() ?: items
             titleRes = savedInstanceState.getInt(ARGUMENT_TITLE_ID, Constants.NO_ID.toInt())
             title = savedInstanceState.getString(ARGUMENT_TITLE, "").takeIf { !it.isNullOrBlank() }
         }

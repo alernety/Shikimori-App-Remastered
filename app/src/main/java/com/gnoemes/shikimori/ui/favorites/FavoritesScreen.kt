@@ -107,6 +107,7 @@ private fun FavoriteCard(item: FavoriteCategoryItem, modifier: Modifier = Modifi
 private fun categoryTitle(type: FavoriteType): Int = when (type) {
     FavoriteType.ANIME -> R.string.common_anime
     FavoriteType.MANGA -> R.string.common_manga
+    FavoriteType.RANOBE -> R.string.common_ranobe
     FavoriteType.CHARACTERS -> R.string.common_characters
     FavoriteType.SEYU -> R.string.common_seyu
     FavoriteType.PRODUCERS -> R.string.favorites_producers
@@ -117,6 +118,7 @@ private fun categoryTitle(type: FavoriteType): Int = when (type) {
 private fun contentType(type: FavoriteType): Type = when (type) {
     FavoriteType.ANIME -> Type.ANIME
     FavoriteType.MANGA -> Type.MANGA
+    FavoriteType.RANOBE -> Type.RANOBE
     FavoriteType.CHARACTERS -> Type.CHARACTER
     else -> Type.PERSON
 }

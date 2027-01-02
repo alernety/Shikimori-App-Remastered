@@ -177,7 +177,7 @@ fun ViewGroup.inflate(@LayoutRes layoutResId: Int, attachToRoot: Boolean = false
         inflateView(context, layoutResId, this, attachToRoot)
 
 fun Toolbar?.addBackButton(@DrawableRes icon: Int = R.drawable.ic_arrow_back, listener: (() -> Unit)? = null) {
-    this?.navigationIcon = this?.context?.drawable(icon)
+    this?.navigationIcon = this.context.drawable(icon)
     listener?.let { this?.setNavigationOnClickListener { listener.invoke() } }
 }
 

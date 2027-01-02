@@ -234,8 +234,8 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
             chapters = chapters,
             text = text,
             textHtml = null,
-            dateCreated = createdAt?.toString()?.let { tryParseDateTime(it) },
-            dateUpdated = updatedAt?.toString()?.let { tryParseDateTime(it) }
+            dateCreated = tryParseDateTime(createdAt.toString()),
+            dateUpdated = tryParseDateTime(updatedAt.toString())
         )
     }
 
@@ -251,7 +251,7 @@ class GraphQLRanobeRepositoryImpl @Inject constructor(
 
 
     private fun MangaByIdQuery.ExternalLink.toDomainLink(): Link = Link(
-        id = id?.toString()?.toLongOrNull() ?: 0L,
+        id = id?.toLongOrNull() ?: 0L,
         name = kind.rawValue,
         url = url.appendHostIfNeed()
     )

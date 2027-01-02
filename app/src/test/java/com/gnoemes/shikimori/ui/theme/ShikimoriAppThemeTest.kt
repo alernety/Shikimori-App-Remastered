@@ -57,7 +57,7 @@ class ShikimoriAppThemeTest {
         composeRule.setContent {
             ShikimoriAppTheme {
                 scheme = LocalShikimoriColorScheme.current
-                Surface(color = scheme?.surface ?: Color.Unspecified, onClick = {}) {
+                Surface(color = scheme.surface, onClick = {}) {
                     contentColor = LocalContentColor.current
                 }
             }

@@ -226,7 +226,7 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
         return AnimeVideo(
                 id = id.toLongOrNull() ?: 0L,
                 name = name,
-                imageUrl = imageUrl?.appendHostIfNeed(),
+                imageUrl = imageUrl.appendHostIfNeed(),
                 url = playerUrl.appendHostIfNeed(),
                 type = kind.toAnimeVideoType(),
                 hosting = null
@@ -261,7 +261,7 @@ class GraphQLAnimeRepositoryImpl @Inject constructor(
 
     private fun AnimeByIdQuery.ExternalLink.toDomainLink(): Link {
         return Link(
-                id = id?.toString()?.toLongOrNull() ?: 0L,
+                id = id?.toLongOrNull() ?: 0L,
                 name = kind.rawValue,
                 url = url.appendHostIfNeed()
         )

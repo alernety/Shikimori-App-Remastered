@@ -88,6 +88,8 @@ fun AuthScreen(
 }
 
 private class AuthWebViewClient(private val viewModel: AuthViewModel) : WebViewClient() {
+    // Pre-API-24 fallback; the WebResourceRequest overload below covers 24+.
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
         viewModel.onNavigationRequested(url)
         return false

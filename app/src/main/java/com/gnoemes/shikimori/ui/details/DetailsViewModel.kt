@@ -136,7 +136,7 @@ class DetailsViewModel @Inject constructor(
                 loadDescription()
             }
             .flatMap { if (detailsType == Type.ANIME) loadScreenshots() else Single.just(Unit) }
-            .toCompletable()
+            .ignoreElement()
 
     private fun headFlow(): Single<DetailsHeadItem> = when (detailsType) {
         Type.ANIME -> animeInteractor.getDetails(id)

@@ -157,7 +157,7 @@ class UserHistoryViewModel @Inject constructor(
         items.forEach { item ->
             val hasDate = prevDate != null
 
-            val days = !hasDate || (isSameWeek(item.actionDateTime, now) && (!dateTimeUtils.isSameDay(item.actionDateTime, prevDate) && isHalfWeek(item.actionDateTime, now) || (!isHalfWeek(item.actionDateTime, now) && isHalfWeek(now, prevDate!!))))
+            val days = !hasDate || (isSameWeek(item.actionDateTime, now) && (!dateTimeUtils.isSameDay(item.actionDateTime, prevDate) && isHalfWeek(item.actionDateTime, now) || (!isHalfWeek(item.actionDateTime, now) && isHalfWeek(now, prevDate))))
             val weeks = hasDate && (isSameMonth(item.actionDateTime, now) && (!isSameWeek(item.actionDateTime, now) && Weeks.weeksBetween(item.actionDateTime, now).weeks != prevWeeks))
             val months = hasDate && (isSameYear(item.actionDateTime, now) && (!isSameMonth(item.actionDateTime, now) && Months.monthsBetween(item.actionDateTime, now).months != prevMonths))
             val years = hasDate && !dateTimeUtils.isSameYear(item.actionDateTime, prevDate)

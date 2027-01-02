@@ -133,7 +133,7 @@ class AppUpdateService : Service() {
 
         if (url.isNullOrBlank()) {
             Log.e(TAG, "no url to download")
-            stopForeground(true)
+            ServiceCompat.stopForeground(this, STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -190,7 +190,7 @@ class AppUpdateService : Service() {
             notifyResult(getString(R.string.update_download_failed), version, null)
         } finally {
             running = false
-            stopForeground(true)
+            ServiceCompat.stopForeground(this, STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
     }
@@ -206,10 +206,6 @@ class AppUpdateService : Service() {
                 }
 
                 val body = response.body
-                if (body == null) {
-                    Log.e(TAG, "download has no body")
-                    return false
-                }
 
                 val total = body.contentLength()
                 var received = 0L

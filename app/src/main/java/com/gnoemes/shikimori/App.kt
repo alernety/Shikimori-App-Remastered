@@ -9,7 +9,6 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
-import net.danlew.android.joda.JodaTimeAndroid
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -20,7 +19,6 @@ class App : Application() {
         super.onCreate()
         RxJavaPlugins.setErrorHandler(::logUndeliverable)
         UpdateFailureLogger.instance = UpdateFailureLogger { FirebaseCrashlytics.getInstance().recordException(it) }
-        JodaTimeAndroid.init(this)
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
         thread(name = "pending-mux-drain") { PendingMuxDrainer.drain(this) }
     }

@@ -298,7 +298,7 @@ private fun FrameSection(section: DetailsFrameSection, onAction: (DetailsAction)
                         item = item,
                         onClick = {
                             if (item.raw is AnimeVideo) {
-                                onAction(DetailsAction.Video((item.raw as AnimeVideo).url))
+                                onAction(DetailsAction.Video(item.raw.url))
                             } else {
                                 onAction(DetailsAction.Screenshots(index))
                             }

@@ -108,7 +108,7 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
 
     private fun syncRate(details: MangaDetails): Completable =
         Maybe.fromCallable { details.userRate }
-            .filter { it?.id != null && it.targetId != null && it.chapters != null }
+            .filter { it.id != null && it.targetId != null && it.chapters != null }
             .flatMapCompletable { syncDbSource.saveRate(it) }
 
 
@@ -254,7 +254,7 @@ class GraphQLMangaRepositoryImpl @Inject constructor(
 
 
     private fun MangaByIdQuery.ExternalLink.toDomainLink(): Link = Link(
-        id = id?.toString()?.toLongOrNull() ?: 0L,
+        id = id?.toLongOrNull() ?: 0L,
         name = kind.rawValue,
         url = url.appendHostIfNeed()
     )

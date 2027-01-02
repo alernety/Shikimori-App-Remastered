@@ -159,7 +159,6 @@ private fun WebView.configure(container: FrameLayout, video: WebPlayerVideo?, ho
         javaScriptEnabled = true
         domStorageEnabled = true
         allowContentAccess = true
-        allowUniversalAccessFromFileURLs = true
         userAgentString = DEFAULT_USER_AGENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
@@ -179,12 +178,12 @@ private fun WebView.configure(container: FrameLayout, video: WebPlayerVideo?, ho
 }
 
 private fun externalLinkClient(host: WebPlayerHost): WebViewClient = object : WebViewClient() {
-    @Suppress("DEPRECATION")
-    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
         return if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.LOLLIPOP) {
             openExternalIfVk(url.orEmpty(), host)
         } else {
-            super.shouldOverrideUrlLoading(view, url)
+            false
         }
     }
 

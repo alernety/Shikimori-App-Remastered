@@ -94,7 +94,7 @@ class VideoFileDownloader {
         val response = client.newCall(request(url, headers)).execute()
 
         return response.use {
-            if (!it.isSuccessful) null else it.body?.string()
+            if (!it.isSuccessful) null else it.body.string()
         }
     }
 
@@ -104,7 +104,7 @@ class VideoFileDownloader {
 
         return response.use outer@{
             val body = it.body
-            if (!it.isSuccessful || body == null) {
+            if (!it.isSuccessful) {
                 Log.e(TAG, "HTTP ${it.code} for $url")
                 return@outer false
             }

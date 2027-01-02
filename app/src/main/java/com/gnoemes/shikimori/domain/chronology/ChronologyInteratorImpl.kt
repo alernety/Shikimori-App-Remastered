@@ -62,9 +62,7 @@ class ChronologyInteratorImpl @Inject constructor(
         }
 
         return Single.zip(
-                Single.zip(singles) {
-                    results -> results.flatMap { it as List<LinkedContent> }
-                },
+        Single.zip(singles) { results -> results.filterIsInstance<List<LinkedContent>>().flatten() },
                 getRates(type),
                 converter.invoke(id, franchise, chronologyType)
         )

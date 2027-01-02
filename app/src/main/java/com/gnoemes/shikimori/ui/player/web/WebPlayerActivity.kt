@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -41,13 +42,20 @@ class WebPlayerActivity : ComponentActivity(), WebPlayerHost {
     private lateinit var overlay: WebPlayerOverlayState
     private var chromeClient: VideoWebChromeClient? = null
 
+    private val backCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (chromeClient?.onBackPressed() != true) finish()
+        }
+    }
+
     private val animeId: Long by lazy { intent.getLongExtra(AppExtras.ARGUMENT_ANIME_ID, -1L) }
     private val episodeId: Long by lazy { intent.getLongExtra(AppExtras.ARGUMENT_EPISODE_ID, -1L) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.ShikimoriAppTheme_Player)
         super.onCreate(savedInstanceState)
-        window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        onBackPressedDispatcher.addCallback(this, backCallback)
+        hideSystemUi()
 
         showMessage(getString(R.string.player_no_ads))
 
@@ -95,11 +103,6 @@ class WebPlayerActivity : ComponentActivity(), WebPlayerHost {
         }
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (chromeClient?.onBackPressed() != true) finish()
-    }
-
     override fun onDestroy() {
         compositeDisposable.clear()
         markEpisodeAsWatched()
@@ -120,9 +123,11 @@ class WebPlayerActivity : ComponentActivity(), WebPlayerHost {
 
     override fun onFullscreenModeChanged(fullscreen: Boolean) {
         if (fullscreen) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            hideSystemUi()
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            showSystemUi()
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 

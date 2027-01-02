@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.annotation.StyleRes
 import androidx.appcompat.view.ContextThemeWrapper
@@ -64,7 +65,7 @@ fun Context.resolveAppearance(): ResolvedAppearance = AppearanceResolver.resolve
 
 private fun dynamicOverlay(resolved: ResolvedAppearance): Int = when {
     resolved.palette is Palette.Dynamic &&
-            (resolved.palette as Palette.Dynamic).variant == PaletteVariant.DARK ->
+            resolved.palette.variant == PaletteVariant.DARK ->
         MaterialR.style.ThemeOverlay_Material3_DynamicColors_Dark
     else -> MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
 }
@@ -123,7 +124,7 @@ internal fun Activity.applyDynamicPalette(resolved: ResolvedAppearance) {
     if (resolved.theme == Theme.AMOLED) theme.applyStyle(R.style.ThemeOverlay_Shikimori_AmoledSurfaces, true)
 }
 
-val themeHandler: Handler by lazy { Handler() }
+val themeHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
 
 fun Activity.scheduleNightTheme(runnable: Runnable?) {
     if (runnable == null) return

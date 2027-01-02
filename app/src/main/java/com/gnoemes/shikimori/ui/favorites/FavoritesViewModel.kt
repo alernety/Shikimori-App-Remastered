@@ -66,6 +66,7 @@ class FavoritesViewModel @Inject constructor(
     private fun FavoriteList.toCategories(): List<FavoriteCategory> = listOf(
         FavoriteType.ANIME to animes,
         FavoriteType.MANGA to mangas,
+        FavoriteType.RANOBE to ranobe,
         FavoriteType.CHARACTERS to characters,
         FavoriteType.SEYU to seyu,
         FavoriteType.PRODUCERS to producers,
