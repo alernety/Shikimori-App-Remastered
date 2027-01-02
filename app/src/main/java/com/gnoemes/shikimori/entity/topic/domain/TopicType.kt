@@ -1,6 +1,6 @@
-package com.gnoemes.shikimori.entity.topic.domain;
+package com.gnoemes.shikimori.entity.topic.domain
 
-public enum TopicType {
+enum class TopicType(val type: String) {
     NEWS("Topics::NewsTopic"),
     NEWS_LINK_ONLY("Topics::NewsTopic"),
     ANIME("Topics::EntryTopics::AnimeTopic"),
@@ -17,17 +17,5 @@ public enum TopicType {
     CLUB_USER("Topics::ClubUserTopic"),
     DEFAULT("Topic");
 
-    private final String type;
-
-    TopicType(String type) {
-        this.type = type;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public boolean isEqualType(String otherType) {
-        return type.equals(otherType);
-    }
+    fun isEqualType(otherType: String?) = type == otherType
 }
